@@ -349,10 +349,16 @@
               </div>
             </div>
 
-            <div class="flex items-center gap-2">
-              <button id="startCallBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+            <div class="flex items-center gap-1.5">
+              <button id="startCallBtn" type="button" class="flex-1 py-2 px-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
                 <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
                 <span id="startCallLabel">Включить видеосвязь</span>
+              </button>
+              <button id="toggleMicBtn" type="button" title="Вкл/выкл микрофон" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition-colors">
+                <i data-lucide="mic" class="w-4 h-4"></i>
+              </button>
+              <button id="toggleCamBtn" type="button" title="Вкл/выкл камеру" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition-colors">
+                <i data-lucide="video" class="w-4 h-4"></i>
               </button>
               <button id="openVideoNewTabBtn" type="button" title="Открыть видеосвязь в отдельной вкладке" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors">
                 <i data-lucide="external-link" class="w-4 h-4"></i>
@@ -468,8 +474,56 @@
             <input id="stGrade" type="text" placeholder="Напр. 6 класс" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
           <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Страна</label>
+            <select id="stCountry" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Россия" data-code="+7">Россия (+7)</option>
+              <option value="Казахстан" data-code="+7">Казахстан (+7)</option>
+              <option value="Беларусь" data-code="+375">Беларусь (+375)</option>
+              <option value="Узбекистан" data-code="+998">Узбекистан (+998)</option>
+              <option value="Грузия" data-code="+995">Грузия (+995)</option>
+              <option value="Армения" data-code="+374">Армения (+374)</option>
+              <option value="Турция" data-code="+90">Турция (+90)</option>
+              <option value="ОАЭ" data-code="+971">ОАЭ (+971)</option>
+              <option value="Кипр" data-code="+357">Кипр (+357)</option>
+              <option value="Сербия" data-code="+381">Сербия (+381)</option>
+              <option value="Германия" data-code="+49">Германия (+49)</option>
+              <option value="Великобритания" data-code="+44">Великобритания (+44)</option>
+              <option value="США / Канада" data-code="+1">США / Канада (+1)</option>
+              <option value="Другая" data-code="+">Другая страна</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Город</label>
+            <input id="stCity" type="text" placeholder="Напр. Москва" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Часовой пояс от Москвы</label>
+            <select id="stTimezone" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="МСК -10">МСК -10</option>
+              <option value="МСК -9">МСК -9</option>
+              <option value="МСК -8">МСК -8</option>
+              <option value="МСК -7">МСК -7</option>
+              <option value="МСК -6">МСК -6</option>
+              <option value="МСК -5">МСК -5</option>
+              <option value="МСК -4">МСК -4</option>
+              <option value="МСК -3">МСК -3</option>
+              <option value="МСК -2">МСК -2</option>
+              <option value="МСК -1">МСК -1 (Калининград / Европа)</option>
+              <option value="МСК +0" selected>МСК +0 (Москва)</option>
+              <option value="МСК +1">МСК +1 (Самара / Дубай)</option>
+              <option value="МСК +2">МСК +2 (Екатеринбург)</option>
+              <option value="МСК +3">МСК +3 (Омск / Астана)</option>
+              <option value="МСК +4">МСК +4 (Новосибирск / Красноярск)</option>
+              <option value="МСК +5">МСК +5 (Иркутск)</option>
+              <option value="МСК +6">МСК +6 (Якутск)</option>
+              <option value="МСК +7">МСК +7 (Владивосток)</option>
+              <option value="МСК +8">МСК +8 (Магадан)</option>
+              <option value="МСК +9">МСК +9 (Камчатка)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
             <label class="block text-xs font-bold text-slate-600 mb-1">Номер телефона родителя</label>
-            <input id="stParentPhone" type="tel" placeholder="+7 (999) 123-45-67" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <input id="stParentPhone" type="tel" placeholder="+7(969)284-36-83" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-bold text-slate-600 mb-1">ФИО родителя</label>
@@ -674,6 +728,9 @@
         fullName: "Андрей",
         age: "12",
         level: "Starter",
+        country: "Россия",
+        city: "Москва",
+        timezone: "МСК +0",
         parentPhone: "",
         parentName: "",
         grade: "",
@@ -686,6 +743,9 @@
         fullName: "Софья",
         age: "",
         level: "A1",
+        country: "Россия",
+        city: "Москва",
+        timezone: "МСК +0",
         parentPhone: "",
         parentName: "",
         grade: "",
@@ -751,6 +811,8 @@
       videoCollapsed: false,
       videoExpanded: false,
       videoActive: false,
+      micOn: true,
+      camOn: true,
       lessonSessionActive: false,
       lessonStartedAt: null,
       lessonElapsedSeconds: 0,
@@ -1048,9 +1110,10 @@
       state.lessonStartedAt = null;
       updateLessonSessionUI();
 
+      if (state.videoActive) stopVideoCall(false);
       const durationStr = formatElapsed(state.lessonElapsedSeconds);
       if (broadcast) publishSync({ type: 'lesson_session', active: false, elapsed: state.lessonElapsedSeconds }, 1);
-      showToast(`⏹ Урок завершён (длительность: ${durationStr})`, 'info');
+      showToast(`⏹ Урок завершён, камера и звонок выключены (длительность: ${durationStr})`, 'info');
     }
 
     // ==================== ENTRY SCREEN & DYNAMIC STUDENTS ====================
@@ -1080,8 +1143,10 @@
         const card = document.createElement('div');
         card.className = 'group bg-white rounded-3xl p-5 border-2 border-slate-200 hover:border-indigo-400 hover:shadow-lg transition-all duration-200 flex flex-col justify-between relative overflow-hidden';
         const metaLine = [st.level ? `Уровень: ${st.level}` : '', st.age ? `Возраст: ${st.age}` : '', st.grade ? st.grade : ''].filter(Boolean).join(' · ');
-        const adminExtra = isTeacher && (st.parentName || st.parentPhone || st.goals)
+        const locText = [st.country, st.city, st.timezone ? `(${st.timezone})` : ''].filter(Boolean).join(', ');
+        const adminExtra = isTeacher && (locText || st.parentName || st.parentPhone || st.goals)
           ? `<div class="mt-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500 space-y-0.5">
+               ${locText ? `<div>📍 ${escapeHtml(locText)}</div>` : ''}
                ${st.parentName || st.parentPhone ? `<div>👨‍👩‍👧 ${escapeHtml(st.parentName || '')} ${escapeHtml(st.parentPhone || '')}</div>` : ''}
                ${st.goals ? `<div class="line-clamp-1">🎯 ${escapeHtml(st.goals)}</div>` : ''}
              </div>`
@@ -1150,7 +1215,10 @@
         document.getElementById('stAge').value = st.age || '';
         document.getElementById('stLevel').value = st.level || 'Starter';
         document.getElementById('stGrade').value = st.grade || '';
-        document.getElementById('stParentPhone').value = st.parentPhone || '';
+        document.getElementById('stCountry').value = st.country || 'Россия';
+        document.getElementById('stCity').value = st.city || '';
+        document.getElementById('stTimezone').value = st.timezone || 'МСК +0';
+        document.getElementById('stParentPhone').value = st.parentPhone ? formatPhoneByCountry(st.parentPhone, st.country || 'Россия') : getCountryDialCode(st.country || 'Россия');
         document.getElementById('stParentName').value = st.parentName || '';
         document.getElementById('stGoals').value = st.goals || '';
         document.getElementById('stNotes').value = st.notes || '';
@@ -1159,6 +1227,9 @@
         document.getElementById('studentModalTitle').textContent = 'Добавить нового ученика';
         document.getElementById('studentForm').reset();
         document.getElementById('stEditId').value = '';
+        document.getElementById('stCountry').value = 'Россия';
+        document.getElementById('stTimezone').value = 'МСК +0';
+        document.getElementById('stParentPhone').value = '+7';
         delBtn.classList.add('hidden');
       }
       modal.classList.remove('hidden');
@@ -1890,12 +1961,37 @@
       }
     }
 
-    // ==================== HD VIDEO CALL (VDO.NINJA WITH TURN) ====================
+    // ==================== HD VIDEO CALL (VDO.NINJA INSTANT WEBCAM + IFRAME API) ====================
     function getVdoNinjaUrl() {
       const room = getRoomKey();
       const curSt = getStudentById(state.studentId);
       const label = state.selectedRole === 'teacher' ? 'Евгений' : getStudentShortName(curSt);
-      return `https://vdo.ninja/?room=${encodeURIComponent(room)}&label=${encodeURIComponent(label)}&cleanoutput&autostart&denoise&autogain&hideheader&ln=ru`;
+      return `https://vdo.ninja/?room=${encodeURIComponent(room)}&label=${encodeURIComponent(label)}&webcam&autostart&cleanoutput&denoise&autogain&hideheader&ln=ru`;
+    }
+
+    function updateMediaButtonsUI() {
+      const micBtn = document.getElementById('toggleMicBtn');
+      const camBtn = document.getElementById('toggleCamBtn');
+      if (micBtn) {
+        micBtn.className = state.micOn
+          ? 'p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition-colors'
+          : 'p-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white transition-colors';
+        micBtn.innerHTML = state.micOn ? '<i data-lucide="mic" class="w-4 h-4"></i>' : '<i data-lucide="mic-off" class="w-4 h-4"></i>';
+      }
+      if (camBtn) {
+        camBtn.className = state.camOn
+          ? 'p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition-colors'
+          : 'p-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white transition-colors';
+        camBtn.innerHTML = state.camOn ? '<i data-lucide="video" class="w-4 h-4"></i>' : '<i data-lucide="video-off" class="w-4 h-4"></i>';
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function sendVdoCommand(cmd) {
+      const frame = document.getElementById('videoCallFrame');
+      if (frame && frame.contentWindow && state.videoActive) {
+        try { frame.contentWindow.postMessage(cmd, '*'); } catch (e) {}
+      }
     }
 
     function showIncomingCallBanner(partnerName) {
@@ -1911,19 +2007,23 @@
       const label = document.getElementById('startCallLabel');
 
       state.videoActive = true;
+      state.micOn = true;
+      state.camOn = true;
+      updateMediaButtonsUI();
+
       frame.src = getVdoNinjaUrl();
       frame.classList.remove('hidden');
       placeholder.classList.add('hidden');
       document.getElementById('incomingCallBanner').classList.add('hidden');
       document.getElementById('callQualityTag').classList.remove('hidden');
 
-      btn.className = 'flex-1 py-2 px-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors';
+      btn.className = 'flex-1 py-2 px-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors';
       label.textContent = 'Завершить звонок';
 
       const curSt = getStudentById(state.studentId);
       const myName = state.selectedRole === 'teacher' ? 'Евгений' : getStudentShortName(curSt);
       publishSync({ type: 'call_invite', from: myName }, 1);
-      showToast('Видеокомната запущена', 'success');
+      showToast('Камера и микрофон включаются...', 'success');
     }
 
     function stopVideoCall(notify = true) {
@@ -1932,15 +2032,20 @@
       const btn = document.getElementById('startCallBtn');
       const label = document.getElementById('startCallLabel');
 
+      sendVdoCommand({ close: true });
       state.videoActive = false;
+      state.micOn = true;
+      state.camOn = true;
+      updateMediaButtonsUI();
+
       frame.src = 'about:blank';
       frame.classList.add('hidden');
       placeholder.classList.remove('hidden');
       document.getElementById('callQualityTag').classList.add('hidden');
 
-      btn.className = 'flex-1 py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors';
+      btn.className = 'flex-1 py-2 px-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors';
       label.textContent = 'Включить видеосвязь';
-      if (notify) showToast('Звонок завершён');
+      if (notify) showToast('Звонок и камера выключены');
     }
 
     // ==================== LOSSLESS BATCHED DRAWING & WHITEBOARD ====================
@@ -2162,6 +2267,64 @@
       });
     }
 
+    const COUNTRY_DIAL_CODES = {
+      'Россия': '+7',
+      'Казахстан': '+7',
+      'Беларусь': '+375',
+      'Узбекистан': '+998',
+      'Грузия': '+995',
+      'Армения': '+374',
+      'Турция': '+90',
+      'ОАЭ': '+971',
+      'Кипр': '+357',
+      'Сербия': '+381',
+      'Германия': '+49',
+      'Великобритания': '+44',
+      'США / Канада': '+1',
+      'Другая': '+'
+    };
+
+    function getCountryDialCode(country) {
+      return COUNTRY_DIAL_CODES[country] || '+7';
+    }
+
+    function formatPhoneByCountry(rawValue, country) {
+      const code = getCountryDialCode(country);
+      const codeDigits = code.replace(/\D/g, '');
+      let digits = String(rawValue || '').replace(/\D/g, '');
+
+      if (codeDigits === '7' && digits.startsWith('8') && digits.length >= 1) {
+        digits = '7' + digits.slice(1);
+      }
+      if (codeDigits && digits.startsWith(codeDigits)) {
+        digits = digits.slice(codeDigits.length);
+      }
+
+      if (code === '+') {
+        return digits ? '+' + digits.slice(0, 15) : '+';
+      }
+
+      if (codeDigits.length <= 2) {
+        const d = digits.slice(0, 10);
+        if (!d.length) return code;
+        let out = `${code}(${d.slice(0, 3)}`;
+        if (d.length >= 3) out += ')';
+        if (d.length > 3) out += d.slice(3, 6);
+        if (d.length > 6) out += '-' + d.slice(6, 8);
+        if (d.length > 8) out += '-' + d.slice(8, 10);
+        return out;
+      }
+
+      const d = digits.slice(0, 9);
+      if (!d.length) return code;
+      let out = `${code}(${d.slice(0, 2)}`;
+      if (d.length >= 2) out += ')';
+      if (d.length > 2) out += d.slice(2, 5);
+      if (d.length > 5) out += '-' + d.slice(5, 7);
+      if (d.length > 7) out += '-' + d.slice(7, 9);
+      return out;
+    }
+
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
@@ -2211,6 +2374,9 @@
         age: document.getElementById('stAge').value.trim(),
         level: document.getElementById('stLevel').value,
         grade: document.getElementById('stGrade').value.trim(),
+        country: document.getElementById('stCountry').value,
+        city: document.getElementById('stCity').value.trim(),
+        timezone: document.getElementById('stTimezone').value,
         parentPhone: document.getElementById('stParentPhone').value.trim(),
         parentName: document.getElementById('stParentName').value.trim(),
         goals: document.getElementById('stGoals').value.trim(),
@@ -2442,6 +2608,42 @@
       else startVideoCall();
     });
     document.getElementById('acceptIncomingCallBtn').addEventListener('click', () => startVideoCall());
+    document.getElementById('stCountry').addEventListener('change', (e) => {
+      const country = e.target.value;
+      const phoneInput = document.getElementById('stParentPhone');
+      const code = getCountryDialCode(country);
+      const prevRaw = phoneInput.value.replace(/^\+\d{1,3}/, '');
+      phoneInput.value = formatPhoneByCountry(code + prevRaw.replace(/\D/g, ''), country);
+      phoneInput.placeholder = code === '+7' ? '+7(969)284-36-83' : `${code}(...)...`;
+    });
+
+    document.getElementById('stParentPhone').addEventListener('input', (e) => {
+      const country = document.getElementById('stCountry').value;
+      e.target.value = formatPhoneByCountry(e.target.value, country);
+    });
+
+    document.getElementById('toggleMicBtn').addEventListener('click', () => {
+      if (!state.videoActive) {
+        showToast('Сначала включите видеосвязь');
+        return;
+      }
+      state.micOn = !state.micOn;
+      sendVdoCommand({ mic: state.micOn });
+      updateMediaButtonsUI();
+      showToast(state.micOn ? 'Микрофон включён' : 'Микрофон выключен');
+    });
+
+    document.getElementById('toggleCamBtn').addEventListener('click', () => {
+      if (!state.videoActive) {
+        showToast('Сначала включите видеосвязь');
+        return;
+      }
+      state.camOn = !state.camOn;
+      sendVdoCommand({ camera: state.camOn });
+      updateMediaButtonsUI();
+      showToast(state.camOn ? 'Камера включена' : 'Камера выключена');
+    });
+
     document.getElementById('openVideoNewTabBtn').addEventListener('click', () => {
       window.open(getVdoNinjaUrl(), '_blank', 'noopener,noreferrer');
     });
