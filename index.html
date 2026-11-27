@@ -306,7 +306,11 @@
         <div id="lessonFooterBar" class="h-11 bg-white border-t border-slate-200 px-4 flex items-center justify-between text-xs shrink-0 z-30 gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span id="activeLessonTitle" class="font-bold text-slate-800 truncate">Урок не выбран</span>
-            <span id="activeSlideIndicator" class="hidden px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-extrabold shrink-0">Слайд 1</span>
+            <div id="slideNavControls" class="hidden items-center gap-1 bg-indigo-50 px-1.5 py-0.5 rounded-lg border border-indigo-100 shrink-0">
+              <button id="footerPrevSlideBtn" type="button" title="Предыдущий слайд" class="px-1.5 py-0.5 rounded hover:bg-indigo-100 text-indigo-700 font-extrabold">❮</button>
+              <span id="activeSlideIndicator" class="px-1 text-indigo-700 font-extrabold">Слайд 1</span>
+              <button id="footerNextSlideBtn" type="button" title="Следующий слайд" class="px-1.5 py-0.5 rounded hover:bg-indigo-100 text-indigo-700 font-extrabold">❯</button>
+            </div>
             <span id="activeLessonHwBadge" class="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 font-semibold truncate max-w-xs"></span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
@@ -1112,181 +1116,198 @@
       document.getElementById('lessonFooterBar').classList.add('hidden');
     }
 
-    function injectSyncBridge(rawHtml) {
-      const bridgeScript = `
-<script id="platform-sync-bridge">
-(function() {
-  let isRemote = false;
-  let lastSlideIdx = -1;
+    // ==================== DIRECT SAME-ORIGIN LESSON SYNC ENGINE ====================
+    let isApplyingRemoteLesson = false;
+    let activeSlideObserver = null;
+    let lastBroadcastSlide = -1;
 
-  function getElPath(el) {
-    if (!el || el === document.body || el === document.documentElement) return '';
-    if (el.id) return '#' + CSS.escape(el.id);
-    const parts = [];
-    let cur = el;
-    while (cur && cur !== document.body && cur.nodeType === 1) {
-      if (cur.id) {
-        parts.unshift('#' + CSS.escape(cur.id));
-        break;
-      }
-      let sel = cur.tagName.toLowerCase();
-      const parent = cur.parentElement;
-      if (parent) {
-        const same = Array.from(parent.children).filter(c => c.tagName === cur.tagName);
-        if (same.length > 1) sel += ':nth-of-type(' + (same.indexOf(cur) + 1) + ')';
-      }
-      parts.unshift(sel);
-      cur = parent;
-    }
-    return parts.join(' > ');
-  }
-
-  function detectSlide() {
-    const slides = document.querySelectorAll('.slide');
-    if (!slides.length) return { index: -1, total: 0 };
-    for (let i = 0; i < slides.length; i++) {
-      if (slides[i].classList.contains('active')) return { index: i, total: slides.length };
-    }
-    return { index: 0, total: slides.length };
-  }
-
-  function broadcastSlideIfChanged(force) {
-    const info = detectSlide();
-    if (info.index === -1) return;
-    if (force || info.index !== lastSlideIdx) {
-      lastSlideIdx = info.index;
-      if (!isRemote) {
-        window.parent.postMessage({ source: 'lesson-bridge', type: 'slide', index: info.index, total: info.total }, '*');
-      } else {
-        window.parent.postMessage({ source: 'lesson-bridge', type: 'slide_meta', index: info.index, total: info.total }, '*');
-      }
-    }
-  }
-
-  function isSlideNavButton(el) {
-    if (!el) return false;
-    const oc = (el.getAttribute('onclick') || '').toLowerCase();
-    if (oc.includes('nextslide') || oc.includes('prevslide') || oc.includes('showslide')) return true;
-    if (el.closest('.controls')) return true;
-    return false;
-  }
-
-  function syncSlideToTarget(targetIdx) {
-    const slides = document.querySelectorAll('.slide');
-    if (!slides.length || targetIdx < 0 || targetIdx >= slides.length) return;
-    let curIdx = detectSlide().index;
-    if (curIdx === targetIdx) return;
-
-    if (typeof window.nextSlide === 'function' && typeof window.prevSlide === 'function') {
-      let guard = 0;
-      while (curIdx < targetIdx && guard < 80) {
-        window.nextSlide();
-        curIdx = detectSlide().index;
-        guard++;
-      }
-      while (curIdx > targetIdx && guard < 80) {
-        window.prevSlide();
-        curIdx = detectSlide().index;
-        guard++;
-      }
-      lastSlideIdx = detectSlide().index;
-      window.parent.postMessage({ source: 'lesson-bridge', type: 'slide_meta', index: lastSlideIdx, total: slides.length }, '*');
-      return;
-    }
-
-    if (typeof window.showSlide === 'function') {
-      window.showSlide(targetIdx);
-      lastSlideIdx = targetIdx;
-      window.parent.postMessage({ source: 'lesson-bridge', type: 'slide_meta', index: lastSlideIdx, total: slides.length }, '*');
-      return;
-    }
-
-    slides.forEach((s, i) => s.classList.toggle('active', i === targetIdx));
-    lastSlideIdx = targetIdx;
-    window.parent.postMessage({ source: 'lesson-bridge', type: 'slide_meta', index: lastSlideIdx, total: slides.length }, '*');
-  }
-
-  // MutationObserver reliably catches ANY slide change (buttons, keyboard, JS calls)
-  function startSlideObserver() {
-    const slides = document.querySelectorAll('.slide');
-    if (!slides.length) return;
-    const initial = detectSlide();
-    lastSlideIdx = initial.index;
-    window.parent.postMessage({ source: 'lesson-bridge', type: 'slide_meta', index: initial.index, total: initial.total }, '*');
-
-    const observer = new MutationObserver(function() {
-      broadcastSlideIfChanged(false);
-    });
-    slides.forEach(s => observer.observe(s, { attributes: true, attributeFilter: ['class'] }));
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', startSlideObserver);
-  } else {
-    startSlideObserver();
-  }
-
-  document.addEventListener('click', function(e) {
-    if (isRemote) return;
-    const target = e.target.closest('button, a, [onclick], .chunk-card, .grammar-box, .gap-wrapper, .vocab-lookup, .verb-target, .num-pill, .stage-btn, .reset-btn, .spin-btn, .vocab-modal-close') || e.target;
-    if (isSlideNavButton(target)) {
-      setTimeout(function() { broadcastSlideIfChanged(false); }, 30);
-      return;
-    }
-    const path = getElPath(target);
-    if (path) {
-      window.parent.postMessage({ source: 'lesson-bridge', type: 'click', path: path }, '*');
-    }
-  }, true);
-
-  document.addEventListener('input', function(e) {
-    if (isRemote) return;
-    const el = e.target;
-    if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT')) {
-      const path = getElPath(el);
-      if (path) {
-        const isCheck = el.type === 'checkbox' || el.type === 'radio';
-        window.parent.postMessage({ source: 'lesson-bridge', type: 'input', path: path, value: isCheck ? el.checked : el.value, isCheck: isCheck }, '*');
-      }
-    }
-  }, true);
-
-  window.addEventListener('message', function(e) {
-    const msg = e.data;
-    if (!msg || msg.source !== 'platform-host') return;
-    isRemote = true;
-    try {
-      if (msg.type === 'click' && msg.path) {
-        const el = document.querySelector(msg.path);
-        if (el) el.click();
-      } else if (msg.type === 'slide' && typeof msg.index === 'number') {
-        syncSlideToTarget(msg.index);
-      } else if (msg.type === 'input' && msg.path) {
-        const el = document.querySelector(msg.path);
-        if (el) {
-          if (msg.isCheck) el.checked = !!msg.value;
-          else el.value = msg.value;
-          el.dispatchEvent(new Event('input', { bubbles: true }));
+    function getElPathInDoc(el, doc) {
+      if (!el || el === doc.body || el === doc.documentElement) return '';
+      if (el.id) return '#' + CSS.escape(el.id);
+      const parts = [];
+      let cur = el;
+      while (cur && cur !== doc.body && cur.nodeType === 1) {
+        if (cur.id) {
+          parts.unshift('#' + CSS.escape(cur.id));
+          break;
         }
+        let sel = cur.tagName.toLowerCase();
+        const parent = cur.parentElement;
+        if (parent) {
+          const same = Array.from(parent.children).filter(c => c.tagName === cur.tagName);
+          if (same.length > 1) sel += ':nth-of-type(' + (same.indexOf(cur) + 1) + ')';
+        }
+        parts.unshift(sel);
+        cur = parent;
       }
-    } catch (err) {}
-    setTimeout(function() { isRemote = false; }, 120);
-  });
-})();
-<\/script>`;
-      if (rawHtml.includes('</body>')) {
-        return rawHtml.replace('</body>', bridgeScript + '\n</body>');
+      return parts.join(' > ');
+    }
+
+    function detectIframeSlide(doc) {
+      const slides = doc.querySelectorAll('.slide');
+      if (!slides.length) return { index: -1, total: 0 };
+      for (let i = 0; i < slides.length; i++) {
+        if (slides[i].classList.contains('active')) return { index: i, total: slides.length };
       }
-      return rawHtml + bridgeScript;
+      return { index: 0, total: slides.length };
     }
 
     function updateSlideBadge() {
+      const wrap = document.getElementById('slideNavControls');
       const el = document.getElementById('activeSlideIndicator');
       if (state.totalSlides > 0) {
         el.textContent = `Слайд ${state.currentSlideIndex + 1} / ${state.totalSlides}`;
-        el.classList.remove('hidden');
+        wrap.classList.remove('hidden');
+        wrap.classList.add('flex');
       } else {
-        el.classList.add('hidden');
+        wrap.classList.add('hidden');
+        wrap.classList.remove('flex');
+      }
+    }
+
+    function applySlideToIframe(targetIdx) {
+      const frame = document.getElementById('lessonFrame');
+      if (!frame || !frame.contentDocument || !frame.contentWindow) return;
+      const doc = frame.contentDocument;
+      const win = frame.contentWindow;
+      const slides = doc.querySelectorAll('.slide');
+      if (!slides.length || targetIdx < 0 || targetIdx >= slides.length) return;
+
+      let curIdx = detectIframeSlide(doc).index;
+      if (curIdx === targetIdx) {
+        state.currentSlideIndex = targetIdx;
+        state.totalSlides = slides.length;
+        updateSlideBadge();
+        return;
+      }
+
+      isApplyingRemoteLesson = true;
+      try {
+        if (typeof win.nextSlide === 'function' && typeof win.prevSlide === 'function') {
+          let guard = 0;
+          while (curIdx < targetIdx && guard < 80) {
+            win.nextSlide();
+            curIdx = detectIframeSlide(doc).index;
+            guard++;
+          }
+          while (curIdx > targetIdx && guard < 80) {
+            win.prevSlide();
+            curIdx = detectIframeSlide(doc).index;
+            guard++;
+          }
+        } else if (typeof win.showSlide === 'function') {
+          win.showSlide(targetIdx);
+        } else {
+          slides.forEach((s, i) => s.classList.toggle('active', i === targetIdx));
+        }
+        const after = detectIframeSlide(doc);
+        state.currentSlideIndex = after.index;
+        state.totalSlides = after.total;
+        lastBroadcastSlide = after.index;
+        updateSlideBadge();
+      } catch (err) {}
+      setTimeout(() => { isApplyingRemoteLesson = false; }, 120);
+    }
+
+    function applyLessonEventToIframe(payload) {
+      const frame = document.getElementById('lessonFrame');
+      if (!frame || !frame.contentDocument || !frame.contentWindow || !payload) return;
+      const doc = frame.contentDocument;
+
+      if (payload.type === 'slide' && typeof payload.index === 'number') {
+        applySlideToIframe(payload.index);
+        return;
+      }
+
+      isApplyingRemoteLesson = true;
+      try {
+        if (payload.type === 'click' && payload.path) {
+          const el = doc.querySelector(payload.path);
+          if (el) el.click();
+        } else if (payload.type === 'input' && payload.path) {
+          const el = doc.querySelector(payload.path);
+          if (el) {
+            if (payload.isCheck) el.checked = !!payload.value;
+            else el.value = payload.value;
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        }
+      } catch (err) {}
+      setTimeout(() => { isApplyingRemoteLesson = false; }, 120);
+    }
+
+    function bindLessonIframe(frame, targetSlide = 0) {
+      if (activeSlideObserver) {
+        try { activeSlideObserver.disconnect(); } catch (e) {}
+        activeSlideObserver = null;
+      }
+      let doc, win;
+      try {
+        doc = frame.contentDocument;
+        win = frame.contentWindow;
+      } catch (e) {
+        return;
+      }
+      if (!doc || !win) return;
+
+      const info = detectIframeSlide(doc);
+      state.currentSlideIndex = info.index >= 0 ? info.index : 0;
+      state.totalSlides = info.total;
+      lastBroadcastSlide = state.currentSlideIndex;
+      updateSlideBadge();
+
+      const checkAndBroadcastSlide = () => {
+        const cur = detectIframeSlide(doc);
+        if (cur.index === -1) return;
+        state.currentSlideIndex = cur.index;
+        state.totalSlides = cur.total;
+        updateSlideBadge();
+        if (!isApplyingRemoteLesson && cur.index !== lastBroadcastSlide) {
+          lastBroadcastSlide = cur.index;
+          if (state.syncEnabled) {
+            publishSync({ type: 'lesson_event', payload: { type: 'slide', index: cur.index, total: cur.total } }, 1);
+          }
+        }
+      };
+
+      // MutationObserver reliably catches ANY slide change inside the HTML lesson
+      const slides = doc.querySelectorAll('.slide');
+      if (slides.length) {
+        activeSlideObserver = new MutationObserver(checkAndBroadcastSlide);
+        slides.forEach(s => activeSlideObserver.observe(s, { attributes: true, attributeFilter: ['class'] }));
+      }
+
+      // Capture interactive clicks inside the HTML lesson
+      doc.addEventListener('click', (e) => {
+        if (isApplyingRemoteLesson || !state.syncEnabled) return;
+        const target = e.target.closest('button, a, [onclick], .chunk-card, .grammar-box, .gap-wrapper, .vocab-lookup, .verb-target, .num-pill, .stage-btn, .reset-btn, .spin-btn, .vocab-modal-close') || e.target;
+        const oc = (target.getAttribute && (target.getAttribute('onclick') || '').toLowerCase()) || '';
+        const isSlideBtn = oc.includes('nextslide') || oc.includes('prevslide') || oc.includes('showslide') || !!(target.closest && target.closest('.controls'));
+        if (isSlideBtn) {
+          setTimeout(checkAndBroadcastSlide, 30);
+          return;
+        }
+        const path = getElPathInDoc(target, doc);
+        if (path) {
+          publishSync({ type: 'lesson_event', payload: { type: 'click', path } }, 1);
+        }
+      }, true);
+
+      // Capture form inputs for future HTML lessons
+      doc.addEventListener('input', (e) => {
+        if (isApplyingRemoteLesson || !state.syncEnabled) return;
+        const el = e.target;
+        if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT')) {
+          const path = getElPathInDoc(el, doc);
+          if (path) {
+            const isCheck = el.type === 'checkbox' || el.type === 'radio';
+            publishSync({ type: 'lesson_event', payload: { type: 'input', path, value: isCheck ? el.checked : el.value, isCheck } }, 1);
+          }
+        }
+      }, true);
+
+      if (targetSlide > 0) {
+        setTimeout(() => applySlideToIframe(targetSlide), 150);
       }
     }
 
@@ -1335,14 +1356,8 @@
       }
 
       const frame = document.getElementById('lessonFrame');
-      frame.onload = () => {
-        if (targetSlide > 0 && frame.contentWindow) {
-          setTimeout(() => {
-            frame.contentWindow.postMessage({ source: 'platform-host', type: 'slide', index: targetSlide }, '*');
-          }, 220);
-        }
-      };
-      frame.srcdoc = injectSyncBridge(htmlContent);
+      frame.onload = () => bindLessonIframe(frame, targetSlide);
+      frame.srcdoc = htmlContent;
 
       if (broadcast) {
         publishSync({
@@ -1367,25 +1382,6 @@
       }
       if (window.lucide) window.lucide.createIcons();
     }
-
-    // Listen for messages from the lesson iframe
-    window.addEventListener('message', (e) => {
-      const msg = e.data;
-      if (!msg || msg.source !== 'lesson-bridge') return;
-      if (msg.type === 'slide_meta') {
-        state.currentSlideIndex = msg.index;
-        state.totalSlides = msg.total || state.totalSlides;
-        updateSlideBadge();
-        return;
-      }
-      if (msg.type === 'slide' && typeof msg.index === 'number') {
-        state.currentSlideIndex = msg.index;
-        state.totalSlides = msg.total || state.totalSlides;
-        updateSlideBadge();
-      }
-      if (!state.syncEnabled) return;
-      publishSync({ type: 'lesson_event', payload: msg }, 1);
-    });
 
     // ==================== RELIABLE MQTT OVER WSS SYNC CHANNEL ====================
     function getRoomKey() {
@@ -1572,12 +1568,7 @@
         if (data.lessonId && data.lessonId !== state.activeLessonId) {
           openLesson(data.lessonId, false, data.slideIndex || 0);
         } else if (typeof data.slideIndex === 'number' && data.slideIndex !== state.currentSlideIndex) {
-          state.currentSlideIndex = data.slideIndex;
-          updateSlideBadge();
-          const frame = document.getElementById('lessonFrame');
-          if (frame && frame.contentWindow) {
-            frame.contentWindow.postMessage({ source: 'platform-host', type: 'slide', index: data.slideIndex }, '*');
-          }
+          applySlideToIframe(data.slideIndex);
         }
         if (typeof data.whiteboardOn === 'boolean' && data.whiteboardOn !== state.whiteboardOn) {
           setWhiteboard(data.whiteboardOn, false);
@@ -1593,16 +1584,7 @@
       }
 
       if (data.type === 'lesson_event' && state.syncEnabled) {
-        const payload = data.payload;
-        if (payload && payload.type === 'slide' && typeof payload.index === 'number') {
-          state.currentSlideIndex = payload.index;
-          if (payload.total) state.totalSlides = payload.total;
-          updateSlideBadge();
-        }
-        const frame = document.getElementById('lessonFrame');
-        if (frame && frame.contentWindow) {
-          frame.contentWindow.postMessage(Object.assign({ source: 'platform-host' }, payload), '*');
-        }
+        applyLessonEventToIframe(data.payload);
       } else if (data.type === 'open_lesson' && state.syncEnabled) {
         if (data.customLesson) {
           if (!state.customCatalog.some(l => l.id === data.customLesson.id)) {
@@ -2035,6 +2017,25 @@
       saveState();
       updateCompleteBtnUI();
       renderLessonsList();
+    });
+
+    document.getElementById('footerPrevSlideBtn').addEventListener('click', () => {
+      if (state.currentSlideIndex > 0) {
+        const target = state.currentSlideIndex - 1;
+        applySlideToIframe(target);
+        if (state.syncEnabled) {
+          publishSync({ type: 'lesson_event', payload: { type: 'slide', index: target, total: state.totalSlides } }, 1);
+        }
+      }
+    });
+    document.getElementById('footerNextSlideBtn').addEventListener('click', () => {
+      if (state.totalSlides > 0 && state.currentSlideIndex < state.totalSlides - 1) {
+        const target = state.currentSlideIndex + 1;
+        applySlideToIframe(target);
+        if (state.syncEnabled) {
+          publishSync({ type: 'lesson_event', payload: { type: 'slide', index: target, total: state.totalSlides } }, 1);
+        }
+      }
     });
 
     document.getElementById('nextLessonBtn').addEventListener('click', () => {
