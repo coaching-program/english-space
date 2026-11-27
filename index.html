@@ -35,6 +35,11 @@
       border-bottom: 2px solid #4f46e5;
       background: #eef2ff;
     }
+    .level-pill.active {
+      background: #4f46e5;
+      color: #ffffff;
+      border-color: #4f46e5;
+    }
     .remote-cursor {
       position: absolute;
       pointer-events: none;
@@ -80,7 +85,7 @@
           English<span class="text-indigo-600">Space</span>
         </h1>
         <p class="text-slate-500 mt-2 text-sm sm:text-base">
-          Выберите свой кабинет без регистрации - уроки, видеосвязь и интерактивная доска в одном окне
+          Выберите кабинет без регистрации - общий каталог уроков, синхронная работа и HD видеосвязь
         </p>
       </div>
 
@@ -132,7 +137,7 @@
       </div>
 
       <p class="text-center text-xs text-slate-400 mt-6">
-        Работает прямо в браузере на GitHub Pages - синхронизация через защищённый WebSocket и HD видеосвязь WebRTC
+        GitHub Pages - общий каталог по уровням, синхронизация в реальном времени и встроенная HD видеосвязь
       </p>
     </div>
   </div>
@@ -141,11 +146,12 @@
   <div id="classroomApp" class="hidden h-screen w-screen flex flex-col bg-slate-100">
     <!-- Top Bar -->
     <header class="h-14 bg-white border-b border-slate-200 px-3 flex items-center justify-between gap-2 shrink-0 z-30">
-      <div class="flex items-center gap-2 min-w-0">
+      <!-- Left: Sidebar toggle, Cabinet, Switcher, Online status -->
+      <div class="flex items-center gap-1.5 min-w-0">
         <button id="toggleLeftBtn" type="button" title="Список уроков" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600">
           <i data-lucide="panel-left" class="w-5 h-5"></i>
         </button>
-        <button id="backToEntryBtn" type="button" title="Сменить кабинет" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl hover:bg-slate-100 transition-colors">
+        <button id="backToEntryBtn" type="button" title="Сменить кабинет" class="flex items-center gap-2 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition-colors">
           <div id="headerAvatar" class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">А</div>
           <div class="text-left leading-tight hidden sm:block">
             <div id="headerCabinetName" class="text-sm font-bold text-slate-900">Андрей</div>
@@ -153,12 +159,12 @@
           </div>
         </button>
 
-        <div id="teacherStudentSwitcher" class="hidden items-center bg-slate-100 p-0.5 rounded-xl ml-1">
-          <button id="switchAndreyBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all">Андрей</button>
-          <button id="switchSofiaBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all">Софья</button>
+        <div id="teacherStudentSwitcher" class="hidden items-center bg-slate-100 p-0.5 rounded-xl">
+          <button id="switchAndreyBtn" type="button" class="px-2 py-1 rounded-lg text-xs font-bold transition-all">Андрей</button>
+          <button id="switchSofiaBtn" type="button" class="px-2 py-1 rounded-lg text-xs font-bold transition-all">Софья</button>
         </div>
 
-        <div id="connStatusPill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold ml-1">
+        <div id="connStatusPill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold">
           <span id="connDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
           <span id="connText" class="hidden md:inline">Подключение...</span>
         </div>
@@ -166,58 +172,70 @@
 
       <!-- Center: Interactive Classroom Tools -->
       <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl overflow-x-auto">
-        <button id="toolInteractBtn" type="button" title="Работа с уроком" class="tool-btn active px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap">
+        <button id="toolInteractBtn" type="button" title="Работа с уроком" class="tool-btn active px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 transition-all whitespace-nowrap">
           <i data-lucide="mouse-pointer-click" class="w-4 h-4"></i>
           <span class="hidden lg:inline">Урок</span>
         </button>
-        <button id="toolLaserBtn" type="button" title="Лазерная указка" class="tool-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-white flex items-center gap-1.5 transition-all whitespace-nowrap">
+        <button id="toolLaserBtn" type="button" title="Лазерная указка" class="tool-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-white flex items-center gap-1 transition-all whitespace-nowrap">
           <i data-lucide="crosshair" class="w-4 h-4"></i>
           <span class="hidden lg:inline">Указка</span>
         </button>
-        <button id="toolDrawBtn" type="button" title="Маркер поверх урока" class="tool-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-white flex items-center gap-1.5 transition-all whitespace-nowrap">
+        <button id="toolDrawBtn" type="button" title="Маркер поверх урока" class="tool-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-white flex items-center gap-1 transition-all whitespace-nowrap">
           <i data-lucide="pen-tool" class="w-4 h-4"></i>
           <span class="hidden lg:inline">Маркер</span>
         </button>
-        <input id="penColorPicker" type="color" value="#ef4444" title="Цвет маркера" class="w-7 h-7 rounded-lg cursor-pointer border-0 bg-transparent p-0.5">
+        <input id="penColorPicker" type="color" value="#ef4444" title="Цвет маркера" class="w-6 h-6 rounded-lg cursor-pointer border-0 bg-transparent p-0">
         <button id="clearDrawBtn" type="button" title="Очистить рисунки" class="p-1.5 rounded-xl text-slate-500 hover:bg-white hover:text-rose-600 transition-colors">
           <i data-lucide="eraser" class="w-4 h-4"></i>
         </button>
         <div class="w-px h-5 bg-slate-300 mx-0.5"></div>
-        <button id="toggleWhiteboardBtn" type="button" title="Переключить чистую доску" class="tool-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-white flex items-center gap-1.5 transition-all whitespace-nowrap">
+        <button id="toggleWhiteboardBtn" type="button" title="Переключить чистую доску" class="tool-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-white flex items-center gap-1 transition-all whitespace-nowrap">
           <i data-lucide="presentation" class="w-4 h-4"></i>
           <span class="hidden xl:inline">Доска</span>
         </button>
-        <button id="toggleSyncBtn" type="button" title="Синхронизация действий в реальном времени" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-100 text-emerald-700 flex items-center gap-1.5 transition-all whitespace-nowrap">
+        <button id="toggleSyncBtn" type="button" title="Синхронизация действий в реальном времени" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-100 text-emerald-700 flex items-center gap-1 transition-all whitespace-nowrap">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span class="hidden xl:inline">Синхр: ВКЛ</span>
         </button>
-        <button id="pushSyncNowBtn" type="button" title="Принудительно перенести ученика на мой текущий слайд" class="hidden px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-100 hover:bg-indigo-200 text-indigo-700 items-center gap-1 transition-all whitespace-nowrap">
+        <button id="pushSyncNowBtn" type="button" title="Синхронизировать слайд и доску с учеником" class="hidden px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-100 hover:bg-indigo-200 text-indigo-700 items-center gap-1 transition-all whitespace-nowrap">
           <i data-lucide="cast" class="w-3.5 h-3.5"></i>
           <span class="hidden 2xl:inline">На мой слайд</span>
         </button>
       </div>
 
-      <!-- Right: Stars, Timer, Share, Right Panel Toggle -->
+      <!-- Right: Start/Finish Lesson + Live Timer, Stars, Share Link, Right Panel Toggle -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <div class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 font-bold text-xs">
-          <span>⭐</span>
-          <span id="starsCount">0</span>
-          <button id="awardStarBtn" type="button" title="Начислить звезду ученику" class="hidden ml-1 w-5 h-5 rounded-md bg-amber-500 hover:bg-amber-600 text-white flex items-center justify-center transition-transform active:scale-90">+</button>
+        <!-- Lesson Session Control (Start / Finish + Continuous Timer) -->
+        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+          <button id="startLessonSessionBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold items-center gap-1 transition-colors whitespace-nowrap">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span>Начать урок</span>
+          </button>
+          <button id="finishLessonSessionBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold items-center gap-1 transition-colors whitespace-nowrap">
+            <i data-lucide="square" class="w-3 h-3"></i>
+            <span>Завершить урок</span>
+          </button>
+          <div id="lessonTimerPill" class="flex items-center gap-1 px-2 py-1 rounded-lg bg-white text-slate-700 text-xs font-extrabold tabular-nums border border-slate-200">
+            <span id="timerLiveDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+            <span id="timerDisplay">00:00</span>
+          </div>
         </div>
 
-        <button id="timerToggleBtn" type="button" title="Таймер урока (клик: старт/пауза, двойной клик: сброс 50:00)" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold tabular-nums transition-colors">
-          <i data-lucide="clock" class="w-3.5 h-3.5 text-indigo-600"></i>
-          <span id="timerDisplay">50:00</span>
-        </button>
+        <!-- Stars Gamification -->
+        <div class="flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 font-bold text-xs">
+          <span>⭐</span>
+          <span id="starsCount">0</span>
+          <button id="awardStarBtn" type="button" title="Начислить звезду ученику" class="hidden ml-0.5 w-5 h-5 rounded-md bg-amber-500 hover:bg-amber-600 text-white flex items-center justify-center transition-transform active:scale-90">+</button>
+        </div>
 
-        <button id="copyStudentLinkBtn" type="button" title="Скопировать прямую ссылку для ученика" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition-colors">
+        <!-- Copy Direct Lesson Link (Teacher) -->
+        <button id="copyStudentLinkBtn" type="button" title="Скопировать прямую ссылку на этот урок для ученика" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition-colors whitespace-nowrap">
           <i data-lucide="link" class="w-3.5 h-3.5"></i>
-          <span class="hidden md:inline">Ссылка ученику</span>
+          <span class="hidden xl:inline">Ссылка на урок</span>
         </button>
 
         <button id="toggleRightBtn" type="button" title="Видео, чат и словарь" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600 relative">
           <i data-lucide="panel-right" class="w-5 h-5"></i>
-          <span id="chatUnreadBadge" class="hidden absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-rose-500"></span>
         </button>
       </div>
     </header>
@@ -225,11 +243,11 @@
     <!-- Main Workspace (3 Columns) -->
     <div class="flex-1 flex min-h-0 overflow-hidden">
 
-      <!-- LEFT SIDEBAR: Sequential Lessons -->
+      <!-- LEFT SIDEBAR: Assigned Student Lessons + Shared Catalog Button -->
       <aside id="leftSidebar" class="w-72 bg-white border-r border-slate-200 flex flex-col shrink-0 transition-all duration-200 z-20">
         <div class="p-3.5 border-b border-slate-100">
           <div class="flex items-center justify-between mb-2">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Программа уроков</h2>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Уроки ученика</h2>
             <span id="progressText" class="text-xs font-bold text-indigo-600">0 / 1</span>
           </div>
           <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
@@ -239,14 +257,15 @@
 
         <div id="lessonsList" class="flex-1 overflow-y-auto p-2.5 space-y-2"></div>
 
+        <!-- Bottom Teacher Controls -->
         <div id="teacherLessonControls" class="hidden p-3 border-t border-slate-100 space-y-2 bg-slate-50/70">
-          <button id="openAddLessonModalBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-colors">
-            <i data-lucide="plus-circle" class="w-4 h-4"></i>
-            Добавить HTML-урок
+          <button id="openCatalogBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-colors">
+            <i data-lucide="library" class="w-4 h-4"></i>
+            Общий каталог уроков
           </button>
-          <button id="openDeployHelpBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
-            <i data-lucide="github" class="w-3.5 h-3.5"></i>
-            Инструкция GitHub Pages
+          <button id="openAddLessonModalBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center justify-center gap-2 transition-colors">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+            Загрузить HTML-урок
           </button>
         </div>
       </aside>
@@ -255,13 +274,13 @@
       <main class="flex-1 relative bg-slate-200/70 flex flex-col min-w-0 overflow-hidden">
         <div id="emptyLessonState" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center">
           <div class="w-20 h-20 rounded-3xl bg-white shadow-sm border border-slate-200 flex items-center justify-center text-4xl mb-4">📚</div>
-          <h3 class="text-xl font-extrabold text-slate-800">Пока нет загруженных уроков</h3>
-          <p id="emptyLessonHint" class="text-sm text-slate-500 max-w-md mt-2">
-            Учитель скоро добавит первый интерактивный HTML-урок в этот кабинет.
+          <h3 class="text-xl font-extrabold text-slate-800">Пока нет назначенных уроков</h3>
+          <p class="text-sm text-slate-500 max-w-md mt-2">
+            Выберите урок из общего каталога по уровням или загрузите новый HTML-урок.
           </p>
-          <button id="emptyAddLessonBtn" type="button" class="hidden mt-5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold items-center gap-2 shadow-sm">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            Загрузить первый HTML-урок
+          <button id="emptyOpenCatalogBtn" type="button" class="hidden mt-5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold items-center gap-2 shadow-sm">
+            <i data-lucide="library" class="w-4 h-4"></i>
+            Открыть каталог уроков
           </button>
         </div>
 
@@ -271,7 +290,7 @@
           <div id="whiteboardBackdrop" class="hidden absolute inset-0 bg-white z-10" style="background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 24px 24px;">
             <div class="absolute top-3 left-3 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold flex items-center gap-1.5">
               <i data-lucide="presentation" class="w-3.5 h-3.5"></i>
-              Интерактивная доска (синхронизируется онлайн)
+              Интерактивная доска (полная синхронизация штрихов)
             </div>
           </div>
 
@@ -283,15 +302,17 @@
           </div>
         </div>
 
-        <div id="lessonFooterBar" class="h-11 bg-white border-t border-slate-200 px-4 flex items-center justify-between text-xs shrink-0 z-30">
+        <!-- Bottom Lesson Footer Bar -->
+        <div id="lessonFooterBar" class="h-11 bg-white border-t border-slate-200 px-4 flex items-center justify-between text-xs shrink-0 z-30 gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span id="activeLessonTitle" class="font-bold text-slate-800 truncate">Урок не выбран</span>
-            <span id="activeLessonHwBadge" class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 font-semibold truncate max-w-xs"></span>
+            <span id="activeSlideIndicator" class="hidden px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-extrabold shrink-0">Слайд 1</span>
+            <span id="activeLessonHwBadge" class="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 font-semibold truncate max-w-xs"></span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button id="markCompleteBtn" type="button" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 font-bold flex items-center gap-1.5 transition-colors">
               <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-              <span>Отметить пройденным</span>
+              <span>Пройден</span>
             </button>
             <button id="nextLessonBtn" type="button" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold flex items-center gap-1 transition-colors">
               <span>Следующий</span>
@@ -315,7 +336,7 @@
               <button id="expandVideoBtn" type="button" title="Увеличить/уменьшить окно видео" class="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
                 <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
               </button>
-              <button id="openCallSettingsBtn" type="button" title="Настройки связи и резервная ссылка" class="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+              <button id="openCallSettingsBtn" type="button" title="Настройки связи" class="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
                 <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
               </button>
               <button id="collapseVideoBtn" type="button" title="Свернуть/развернуть видео" class="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
@@ -325,23 +346,20 @@
           </div>
 
           <div id="videoBody">
-            <!-- Incoming Call Banner -->
             <div id="incomingCallBanner" class="hidden mb-2 p-2.5 rounded-xl bg-emerald-600 text-white flex items-center justify-between gap-2 animate-pulse">
               <span id="incomingCallText" class="text-xs font-bold">📞 Партнёр в видеокомнате!</span>
               <button id="acceptIncomingCallBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white text-emerald-700 text-xs font-extrabold shrink-0">Войти</button>
             </div>
 
-            <!-- Video Frame / Placeholder -->
             <div id="videoBoxContainer" class="relative w-full h-48 bg-slate-800 rounded-2xl overflow-hidden mb-2.5 border border-slate-700 transition-all duration-200">
               <iframe id="videoCallFrame" title="HD Видеосвязь" class="hidden w-full h-full border-0" allow="camera; microphone; fullscreen; display-capture; autoplay; speaker-selection"></iframe>
               <div id="videoIdlePlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
                 <div class="w-12 h-12 rounded-full bg-slate-700/80 flex items-center justify-center text-2xl mb-2">🎥</div>
                 <div class="text-xs font-bold text-slate-200">Общая HD видеокомната</div>
-                <div class="text-[11px] text-slate-400 mt-1">Нажмите кнопку ниже - вы и партнёр автоматически попадёте в одну комнату</div>
+                <div class="text-[11px] text-slate-400 mt-1">Нажмите кнопку ниже - вы и партнёр попадёте в одну комнату</div>
               </div>
             </div>
 
-            <!-- Call Controls -->
             <div class="flex items-center gap-2">
               <button id="startCallBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
                 <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
@@ -425,25 +443,71 @@
 
   <!-- ==================== MODALS ==================== -->
 
+  <!-- SHARED LESSON CATALOG BY LEVELS MODAL (Teacher) -->
+  <div id="catalogModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full p-6 shadow-2xl max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between gap-3 mb-4 shrink-0">
+        <div>
+          <h3 class="text-xl font-extrabold text-slate-900">Общий каталог уроков по уровням</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Выбирайте урок, назначайте ученику или сразу копируйте прямую ссылку на урок</p>
+        </div>
+        <button data-close-modal="catalogModal" type="button" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 shrink-0">
+        <div id="catalogLevelFilters" class="flex flex-wrap gap-1.5">
+          <button data-level="ALL" type="button" class="level-pill active px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold transition-colors">Все</button>
+          <button data-level="Starter" type="button" class="level-pill px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">Starter</button>
+          <button data-level="A1" type="button" class="level-pill px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">A1</button>
+          <button data-level="A2" type="button" class="level-pill px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">A2</button>
+          <button data-level="B1" type="button" class="level-pill px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">B1</button>
+          <button data-level="B2" type="button" class="level-pill px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">B2</button>
+          <button data-level="C1" type="button" class="level-pill px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">C1</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="catalogSearchInput" type="text" placeholder="Поиск урока..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <button id="catalogAddNewBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold whitespace-nowrap">+ Загрузить HTML</button>
+        </div>
+      </div>
+
+      <!-- Catalog Cards Grid -->
+      <div id="catalogGrid" class="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3 pr-1"></div>
+    </div>
+  </div>
+
   <!-- Add HTML Lesson Modal (Teacher) -->
   <div id="addLessonModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-extrabold text-slate-900">Добавить HTML-урок</h3>
+        <h3 class="text-lg font-extrabold text-slate-900">Добавить HTML-урок в каталог</h3>
         <button data-close-modal="addLessonModal" type="button" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       <form id="addLessonForm" class="space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
             <label class="block text-xs font-bold text-slate-600 mb-1">Название урока</label>
             <input id="newLessonTitle" type="text" required placeholder="Напр. Starter Lesson 2: Friends" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Краткая тема</label>
-            <input id="newLessonSubtitle" type="text" placeholder="Напр. Глагол to be, диалоги" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Уровень</label>
+            <select id="newLessonLevel" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Starter">Starter</option>
+              <option value="A1">A1</option>
+              <option value="A2">A2</option>
+              <option value="B1">B1</option>
+              <option value="B2">B2</option>
+              <option value="C1">C1</option>
+            </select>
           </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Краткая тема</label>
+          <input id="newLessonSubtitle" type="text" placeholder="Напр. Глагол to be, диалоги и практика" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Загрузить .html файл с компьютера</label>
@@ -454,7 +518,7 @@
           <textarea id="newLessonHtmlInput" rows="5" placeholder="<!DOCTYPE html>..." class="w-full p-3 rounded-xl border border-slate-200 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
         </div>
         <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-3 text-xs text-indigo-800">
-          Урок сразу откроется в кабинете и отправится подключённому ученику. Для постоянного хранения на GitHub положите файл в папку <code class="font-bold">lessons/</code> и добавьте его в <code class="font-bold">lessons.js</code>.
+          Урок сразу добавится в общий каталог, закрепится за текущим учеником и откроется у него на экране. Для постоянного хранения на GitHub положите файл в <code class="font-bold">lessons/catalog/</code> и допишите его в <code class="font-bold">lessons.js</code>.
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button data-close-modal="addLessonModal" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Отмена</button>
@@ -485,7 +549,6 @@
             <input id="backupCallUrlInput" type="url" placeholder="https://telemost.yandex.ru/j/..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <button id="openBackupCallBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold">Открыть</button>
           </div>
-          <p class="text-[11px] text-slate-400 mt-1">Если встроенная видеокомната не откроется в сети ученика, можно быстро перейти на Яндекс Телемост.</p>
         </div>
         <div class="flex justify-between items-center pt-2">
           <button id="reconnectSyncBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">Переподключить синхр.</button>
@@ -516,27 +579,6 @@
     </div>
   </div>
 
-  <!-- GitHub Pages Deploy Help Modal -->
-  <div id="deployHelpModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-extrabold text-slate-900">Публикация на GitHub Pages</h3>
-        <button data-close-modal="deployHelpModal" type="button" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <ol class="list-decimal list-inside space-y-2 text-xs text-slate-600 leading-relaxed">
-        <li>Создайте публичный репозиторий на GitHub и загрузите файлы из архива <code class="font-bold text-slate-800">english-platform-github.zip</code>.</li>
-        <li>Включите <strong>Settings - Pages - Branch: main / (root)</strong>.</li>
-        <li>Чтобы добавить новый урок, положите HTML-файл в <code class="font-bold text-slate-800">lessons/andrey/</code> или <code class="font-bold text-slate-800">lessons/sofia/</code> и допишите 1 запись в <code class="font-bold text-slate-800">lessons.js</code>.</li>
-        <li>Отправьте ученику прямую ссылку кнопкой <strong>Ссылка ученику</strong> в верхней панели.</li>
-      </ol>
-      <div class="mt-4 flex justify-end">
-        <button data-close-modal="deployHelpModal" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Понятно</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -550,20 +592,22 @@
       return new TextDecoder('utf-8').decode(bytes);
     }
 
-    const DEFAULT_LESSONS = {
-      andrey: [
-        {
-          id: "andrey-lesson-1",
-          number: 1,
-          title: "Starter Lesson 1: Hi! I am...",
-          subtitle: "Глагол to be (I am / It is), первые US-фразы и цифры 1-12",
-          level: "Starter",
-          duration: "50 мин",
-          file: "lessons/andrey/starter_lesson_1.html",
-          homework: "Рассказ Сэма (Слайд 7) + 3 предложения про себя",
-          embeddedB64: EMBEDDED_LESSON_1_B64
-        }
-      ],
+    const DEFAULT_CATALOG = [
+      {
+        id: "starter-1",
+        level: "Starter",
+        number: 1,
+        title: "Starter Lesson 1: Hi! I am...",
+        subtitle: "Глагол to be (I am / It is), первые US-фразы и цифры 1-12",
+        duration: "50 мин",
+        file: "lessons/andrey/starter_lesson_1.html",
+        homework: "Рассказ Сэма (Слайд 7) + 3 предложения про себя",
+        embeddedB64: EMBEDDED_LESSON_1_B64
+      }
+    ];
+
+    const DEFAULT_ASSIGNMENTS = {
+      andrey: ["starter-1"],
       sofia: []
     };
 
@@ -620,6 +664,7 @@
       studentId: null,
       activeLessonId: null,
       currentSlideIndex: 0,
+      totalSlides: 0,
       tool: 'interact',
       whiteboardOn: false,
       syncEnabled: true,
@@ -628,12 +673,20 @@
       videoCollapsed: false,
       videoExpanded: false,
       videoActive: false,
-      timerSeconds: 50 * 60,
-      timerRunning: false,
+      // Lesson Session Timer (runs continuously from "Начать урок" until "Завершить урок")
+      lessonSessionActive: false,
+      lessonStartedAt: null,
+      lessonElapsedSeconds: 0,
       timerInterval: null,
-      quizIndex: 0,
-      customLessons: { andrey: [], sofia: [] },
+      // Catalog & Assignments
+      catalogFilterLevel: 'ALL',
+      customCatalog: [],
+      studentAssignments: JSON.parse(JSON.stringify(DEFAULT_ASSIGNMENTS)),
       completedLessons: { andrey: [], sofia: [] },
+      // Whiteboard & Marker strokes history (for lossless sync & resize redraw)
+      drawStrokes: [],
+      // Gamification, Vocab, Notes, Chat
+      quizIndex: 0,
       stars: { andrey: 3, sofia: 0 },
       vocab: JSON.parse(JSON.stringify(DEFAULT_VOCAB)),
       notes: { andrey: 'Урок 1: отрабатываем I am и It is, обращаем внимание на произношение [ай эм] и [ит из].', sofia: '' },
@@ -661,49 +714,80 @@
     let partnerWatchdog = null;
     let brokerFailoverTimer = null;
 
+    // Drawing batching state (fixes dropped lines on MQTT broker!)
     let isDrawing = false;
-    let lastDrawPt = null;
+    let activeStroke = null;
+    let pendingChunkPts = [];
+    let drawBatchTimer = null;
     let cursorHideTimer = null;
+    let lastCursorSent = 0;
+
+    // ==================== CATALOG HELPERS ====================
+    function getFullCatalog() {
+      const baseRaw = Array.isArray(window.LESSON_CATALOG) ? window.LESSON_CATALOG : DEFAULT_CATALOG;
+      const base = baseRaw.map(l => {
+        if ((l.id === 'starter-1' || l.id === 'andrey-lesson-1') && !l.embeddedB64) {
+          return Object.assign({}, l, { embeddedB64: EMBEDDED_LESSON_1_B64 });
+        }
+        return l;
+      });
+      const map = new Map();
+      base.forEach(l => map.set(l.id, l));
+      (state.customCatalog || []).forEach(l => map.set(l.id, l));
+      return Array.from(map.values());
+    }
+
+    function getStudentAssignedIds(sid) {
+      const baseAssign = (window.STUDENT_ASSIGNMENTS && window.STUDENT_ASSIGNMENTS[sid]) ? window.STUDENT_ASSIGNMENTS[sid] : (DEFAULT_ASSIGNMENTS[sid] || []);
+      const savedAssign = (state.studentAssignments && state.studentAssignments[sid]) ? state.studentAssignments[sid] : [];
+      return Array.from(new Set([...baseAssign, ...savedAssign]));
+    }
+
+    function getStudentLessons(sid) {
+      const catalog = getFullCatalog();
+      const ids = getStudentAssignedIds(sid);
+      const list = ids.map(id => catalog.find(l => l.id === id)).filter(Boolean);
+      return list;
+    }
+
+    function assignLessonToStudent(sid, lessonId) {
+      const arr = state.studentAssignments[sid] || [];
+      if (!arr.includes(lessonId)) {
+        arr.push(lessonId);
+        state.studentAssignments[sid] = arr;
+        saveState();
+      }
+    }
 
     // ==================== SAFE STORAGE ====================
     function saveState() {
       try {
         const payload = {
-          customLessons: state.customLessons,
+          customCatalog: state.customCatalog,
+          studentAssignments: state.studentAssignments,
           completedLessons: state.completedLessons,
           stars: state.stars,
           vocab: state.vocab,
           notes: state.notes,
           backupCallUrl: state.backupCallUrl
         };
-        localStorage.setItem('englishspace_v2', JSON.stringify(payload));
+        localStorage.setItem('englishspace_v3', JSON.stringify(payload));
       } catch (e) {}
     }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem('englishspace_v2');
+        const raw = localStorage.getItem('englishspace_v3');
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (parsed.customLessons) state.customLessons = parsed.customLessons;
+        if (Array.isArray(parsed.customCatalog)) state.customCatalog = parsed.customCatalog;
+        if (parsed.studentAssignments) state.studentAssignments = parsed.studentAssignments;
         if (parsed.completedLessons) state.completedLessons = parsed.completedLessons;
         if (parsed.stars) state.stars = parsed.stars;
         if (parsed.vocab) state.vocab = parsed.vocab;
         if (parsed.notes) state.notes = parsed.notes;
         if (parsed.backupCallUrl) state.backupCallUrl = parsed.backupCallUrl;
       } catch (e) {}
-    }
-
-    function getStudentLessons(sid) {
-      const base = (window.PLATFORM_LESSONS && window.PLATFORM_LESSONS[sid]) ? window.PLATFORM_LESSONS[sid] : DEFAULT_LESSONS[sid];
-      const merged = base.map(l => {
-        if (l.id === 'andrey-lesson-1' && !l.embeddedB64) {
-          return Object.assign({}, l, { embeddedB64: EMBEDDED_LESSON_1_B64 });
-        }
-        return l;
-      });
-      const custom = (state.customLessons && state.customLessons[sid]) ? state.customLessons[sid] : [];
-      return [...merged, ...custom];
     }
 
     // ==================== TOASTS & AUDIO ====================
@@ -758,6 +842,76 @@
       } catch (e) {}
     }
 
+    // ==================== LESSON SESSION TIMER (START / FINISH) ====================
+    function formatElapsed(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      if (h > 0) {
+        return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateLessonSessionUI() {
+      const isTeacher = state.selectedRole === 'teacher';
+      const startBtn = document.getElementById('startLessonSessionBtn');
+      const finishBtn = document.getElementById('finishLessonSessionBtn');
+      const dot = document.getElementById('timerLiveDot');
+      const pill = document.getElementById('lessonTimerPill');
+
+      startBtn.classList.toggle('hidden', !isTeacher || state.lessonSessionActive);
+      startBtn.classList.toggle('flex', isTeacher && !state.lessonSessionActive);
+      finishBtn.classList.toggle('hidden', !isTeacher || !state.lessonSessionActive);
+      finishBtn.classList.toggle('flex', isTeacher && state.lessonSessionActive);
+
+      if (state.lessonSessionActive) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 pulse-ring';
+        pill.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-extrabold tabular-nums border border-emerald-200';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-300';
+        pill.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white text-slate-700 text-xs font-extrabold tabular-nums border border-slate-200';
+      }
+      document.getElementById('timerDisplay').textContent = formatElapsed(state.lessonElapsedSeconds);
+    }
+
+    function startLessonSession(startedAtTs = null, broadcast = true) {
+      clearInterval(state.timerInterval);
+      state.lessonSessionActive = true;
+      state.lessonStartedAt = startedAtTs || Date.now();
+      state.lessonElapsedSeconds = Math.max(0, Math.floor((Date.now() - state.lessonStartedAt) / 1000));
+      updateLessonSessionUI();
+
+      state.timerInterval = setInterval(() => {
+        if (!state.lessonSessionActive) return;
+        state.lessonElapsedSeconds = Math.max(0, Math.floor((Date.now() - state.lessonStartedAt) / 1000));
+        document.getElementById('timerDisplay').textContent = formatElapsed(state.lessonElapsedSeconds);
+      }, 1000);
+
+      if (broadcast) {
+        publishSync({ type: 'lesson_session', active: true, startedAt: state.lessonStartedAt }, 1);
+        showToast('▶ Урок начат! Таймер запущен', 'success');
+      }
+    }
+
+    function finishLessonSession(elapsedOverride = null, broadcast = true) {
+      clearInterval(state.timerInterval);
+      state.lessonSessionActive = false;
+      if (typeof elapsedOverride === 'number') {
+        state.lessonElapsedSeconds = elapsedOverride;
+      } else if (state.lessonStartedAt) {
+        state.lessonElapsedSeconds = Math.max(0, Math.floor((Date.now() - state.lessonStartedAt) / 1000));
+      }
+      state.lessonStartedAt = null;
+      updateLessonSessionUI();
+
+      const durationStr = formatElapsed(state.lessonElapsedSeconds);
+      if (broadcast) {
+        publishSync({ type: 'lesson_session', active: false, elapsed: state.lessonElapsedSeconds }, 1);
+      }
+      showToast(`⏹ Урок завершён (длительность: ${durationStr})`, 'info');
+    }
+
     // ==================== ENTRY SCREEN ====================
     function updateEntryUI() {
       const isTeacher = state.selectedRole === 'teacher';
@@ -778,10 +932,16 @@
       document.getElementById('sofiaBadgeCount').textContent = sCount === 0 ? 'Готов к урокам' : `${sCount} уроков`;
     }
 
-    function enterCabinet(studentId) {
+    function enterCabinet(studentId, initialLessonId = null) {
       stopVideoCall(false);
+      clearInterval(state.timerInterval);
+      state.lessonSessionActive = false;
+      state.lessonStartedAt = null;
+      state.lessonElapsedSeconds = 0;
+
       state.studentId = studentId;
       state.currentSlideIndex = 0;
+      state.drawStrokes = [];
       document.getElementById('entryScreen').classList.add('hidden');
       document.getElementById('classroomApp').classList.remove('hidden');
 
@@ -802,12 +962,20 @@
       document.getElementById('pushSyncNowBtn').classList.toggle('hidden', !isTeacher);
       document.getElementById('pushSyncNowBtn').classList.toggle('flex', isTeacher);
       document.getElementById('teacherLessonControls').classList.toggle('hidden', !isTeacher);
-      document.getElementById('emptyAddLessonBtn').classList.toggle('hidden', !isTeacher);
-      document.getElementById('emptyAddLessonBtn').classList.toggle('inline-flex', isTeacher);
+      document.getElementById('emptyOpenCatalogBtn').classList.toggle('hidden', !isTeacher);
+      document.getElementById('emptyOpenCatalogBtn').classList.toggle('inline-flex', isTeacher);
       document.getElementById('incomingCallBanner').classList.add('hidden');
 
+      updateLessonSessionUI();
       updateTeacherSwitcherStyles();
       renderStars();
+
+      // If opened via direct lesson link (?student=andrey&lesson=starter-1), ensure it's in the student's list
+      if (initialLessonId) {
+        const inCatalog = getFullCatalog().find(l => l.id === initialLessonId);
+        if (inCatalog) assignLessonToStudent(studentId, initialLessonId);
+      }
+
       renderLessonsList();
       renderChat();
       renderVocab();
@@ -815,7 +983,9 @@
       document.getElementById('backupCallUrlInput').value = state.backupCallUrl || '';
 
       const lessons = getStudentLessons(studentId);
-      if (lessons.length > 0) {
+      if (initialLessonId && lessons.some(l => l.id === initialLessonId)) {
+        openLesson(initialLessonId, false);
+      } else if (lessons.length > 0) {
         openLesson(lessons[0].id, false);
       } else {
         showEmptyLessonState();
@@ -830,14 +1000,14 @@
       const aBtn = document.getElementById('switchAndreyBtn');
       const sBtn = document.getElementById('switchSofiaBtn');
       aBtn.className = state.studentId === 'andrey'
-        ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-indigo-600 shadow-sm'
-        : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800';
+        ? 'px-2 py-1 rounded-lg text-xs font-bold bg-white text-indigo-600 shadow-sm'
+        : 'px-2 py-1 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800';
       sBtn.className = state.studentId === 'sofia'
-        ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-pink-600 shadow-sm'
-        : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800';
+        ? 'px-2 py-1 rounded-lg text-xs font-bold bg-white text-pink-600 shadow-sm'
+        : 'px-2 py-1 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800';
     }
 
-    // ==================== LESSONS & FIXED UNIVERSAL SYNC BRIDGE ====================
+    // ==================== LESSONS & ROCK-SOLID SYNC BRIDGE ====================
     function renderLessonsList() {
       const sid = state.studentId;
       const lessons = getStudentLessons(sid);
@@ -851,7 +1021,7 @@
       document.getElementById('progressBarFill').style.width = `${pct}%`;
 
       if (!lessons.length) {
-        container.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Пока нет уроков для ${STUDENTS_META[sid].name}</div>`;
+        container.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Пока нет назначенных уроков для ${STUDENTS_META[sid].name}</div>`;
         return;
       }
 
@@ -871,18 +1041,67 @@
               <span class="w-6 h-6 rounded-lg text-xs font-extrabold flex items-center justify-center shrink-0 ${
                 isDone ? 'bg-emerald-500 text-white' : isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
               }">${isDone ? '✓' : (lesson.number || idx + 1)}</span>
-              <span class="text-xs font-extrabold text-slate-800 leading-snug">${lesson.title}</span>
+              <span class="text-xs font-extrabold text-slate-800 leading-snug">${escapeHtml(lesson.title)}</span>
             </div>
           </div>
-          <p class="text-[11px] text-slate-500 mt-1.5 line-clamp-2">${lesson.subtitle || 'Интерактивный HTML-урок'}</p>
+          <p class="text-[11px] text-slate-500 mt-1.5 line-clamp-2">${escapeHtml(lesson.subtitle || 'Интерактивный HTML-урок')}</p>
           <div class="flex items-center gap-2 mt-2">
-            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">${lesson.level || 'Урок'}</span>
-            <span class="text-[10px] text-slate-400 font-semibold">${lesson.duration || '50 мин'}</span>
+            <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-bold">${escapeHtml(lesson.level || 'Урок')}</span>
+            <span class="text-[10px] text-slate-400 font-semibold">${escapeHtml(lesson.duration || '50 мин')}</span>
             ${isDone ? '<span class="ml-auto text-[10px] font-bold text-emerald-600">Пройден</span>' : ''}
           </div>
         `;
         btn.addEventListener('click', () => openLesson(lesson.id, true));
         container.appendChild(btn);
+      });
+    }
+
+    function renderCatalogModal() {
+      const filterLevel = state.catalogFilterLevel;
+      const query = (document.getElementById('catalogSearchInput').value || '').trim().toLowerCase();
+      const catalog = getFullCatalog();
+      const andreyIds = getStudentAssignedIds('andrey');
+      const sofiaIds = getStudentAssignedIds('sofia');
+      const grid = document.getElementById('catalogGrid');
+      grid.innerHTML = '';
+
+      const filtered = catalog.filter(l => {
+        const matchLevel = filterLevel === 'ALL' || (l.level || '').toLowerCase() === filterLevel.toLowerCase();
+        const matchQuery = !query || (l.title + ' ' + (l.subtitle || '') + ' ' + (l.level || '')).toLowerCase().includes(query);
+        return matchLevel && matchQuery;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full py-10 text-center text-xs text-slate-400">В уровне <b>${escapeHtml(filterLevel)}</b> пока нет уроков. Нажмите «+ Загрузить HTML» или добавьте файл в <code>lessons.js</code>.</div>`;
+        return;
+      }
+
+      filtered.forEach(lesson => {
+        const inAndrey = andreyIds.includes(lesson.id);
+        const inSofia = sofiaIds.includes(lesson.id);
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between gap-3';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 text-[11px] font-extrabold">${escapeHtml(lesson.level || 'Урок')}</span>
+              <span class="text-[11px] text-slate-400 font-semibold">${escapeHtml(lesson.duration || '50 мин')}</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-900">${escapeHtml(lesson.title)}</h4>
+            <p class="text-xs text-slate-500 mt-1">${escapeHtml(lesson.subtitle || '')}</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200/80">
+            <button data-cat-open="${lesson.id}" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">Открыть сейчас</button>
+            <button data-cat-assign="andrey" data-cat-id="${lesson.id}" type="button" class="px-2.5 py-1.5 rounded-xl ${inAndrey ? 'bg-emerald-100 text-emerald-700' : 'bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50'} text-[11px] font-bold">
+              ${inAndrey ? '✓ У Андрея' : '+ Андрею'}
+            </button>
+            <button data-cat-assign="sofia" data-cat-id="${lesson.id}" type="button" class="px-2.5 py-1.5 rounded-xl ${inSofia ? 'bg-emerald-100 text-emerald-700' : 'bg-white border border-slate-200 text-slate-700 hover:bg-pink-50'} text-[11px] font-bold">
+              ${inSofia ? '✓ У Софьи' : '+ Софье'}
+            </button>
+            <button data-cat-link="${lesson.id}" type="button" class="ml-auto px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-bold">🔗 Ссылка</button>
+          </div>
+        `;
+        grid.appendChild(card);
       });
     }
 
@@ -898,7 +1117,7 @@
 <script id="platform-sync-bridge">
 (function() {
   let isRemote = false;
-  let lastSlideIdx = 0;
+  let lastSlideIdx = -1;
 
   function getElPath(el) {
     if (!el || el === document.body || el === document.documentElement) return '';
@@ -924,11 +1143,24 @@
 
   function detectSlide() {
     const slides = document.querySelectorAll('.slide');
-    if (!slides.length) return -1;
+    if (!slides.length) return { index: -1, total: 0 };
     for (let i = 0; i < slides.length; i++) {
-      if (slides[i].classList.contains('active')) return i;
+      if (slides[i].classList.contains('active')) return { index: i, total: slides.length };
     }
-    return 0;
+    return { index: 0, total: slides.length };
+  }
+
+  function broadcastSlideIfChanged(force) {
+    const info = detectSlide();
+    if (info.index === -1) return;
+    if (force || info.index !== lastSlideIdx) {
+      lastSlideIdx = info.index;
+      if (!isRemote) {
+        window.parent.postMessage({ source: 'lesson-bridge', type: 'slide', index: info.index, total: info.total }, '*');
+      } else {
+        window.parent.postMessage({ source: 'lesson-bridge', type: 'slide_meta', index: info.index, total: info.total }, '*');
+      }
+    }
   }
 
   function isSlideNavButton(el) {
@@ -942,47 +1174,63 @@
   function syncSlideToTarget(targetIdx) {
     const slides = document.querySelectorAll('.slide');
     if (!slides.length || targetIdx < 0 || targetIdx >= slides.length) return;
-    let curIdx = detectSlide();
+    let curIdx = detectSlide().index;
     if (curIdx === targetIdx) return;
 
-    // Prefer calling lesson's own nextSlide/prevSlide so internal let currentSlide stays in sync!
     if (typeof window.nextSlide === 'function' && typeof window.prevSlide === 'function') {
       let guard = 0;
-      while (curIdx < targetIdx && guard < 60) {
+      while (curIdx < targetIdx && guard < 80) {
         window.nextSlide();
-        curIdx = detectSlide();
+        curIdx = detectSlide().index;
         guard++;
       }
-      while (curIdx > targetIdx && guard < 60) {
+      while (curIdx > targetIdx && guard < 80) {
         window.prevSlide();
-        curIdx = detectSlide();
+        curIdx = detectSlide().index;
         guard++;
       }
-      lastSlideIdx = detectSlide();
+      lastSlideIdx = detectSlide().index;
+      window.parent.postMessage({ source: 'lesson-bridge', type: 'slide_meta', index: lastSlideIdx, total: slides.length }, '*');
       return;
     }
 
     if (typeof window.showSlide === 'function') {
       window.showSlide(targetIdx);
       lastSlideIdx = targetIdx;
+      window.parent.postMessage({ source: 'lesson-bridge', type: 'slide_meta', index: lastSlideIdx, total: slides.length }, '*');
       return;
     }
 
     slides.forEach((s, i) => s.classList.toggle('active', i === targetIdx));
     lastSlideIdx = targetIdx;
+    window.parent.postMessage({ source: 'lesson-bridge', type: 'slide_meta', index: lastSlideIdx, total: slides.length }, '*');
+  }
+
+  // MutationObserver reliably catches ANY slide change (buttons, keyboard, JS calls)
+  function startSlideObserver() {
+    const slides = document.querySelectorAll('.slide');
+    if (!slides.length) return;
+    const initial = detectSlide();
+    lastSlideIdx = initial.index;
+    window.parent.postMessage({ source: 'lesson-bridge', type: 'slide_meta', index: initial.index, total: initial.total }, '*');
+
+    const observer = new MutationObserver(function() {
+      broadcastSlideIfChanged(false);
+    });
+    slides.forEach(s => observer.observe(s, { attributes: true, attributeFilter: ['class'] }));
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startSlideObserver);
+  } else {
+    startSlideObserver();
   }
 
   document.addEventListener('click', function(e) {
     if (isRemote) return;
     const target = e.target.closest('button, a, [onclick], .chunk-card, .grammar-box, .gap-wrapper, .vocab-lookup, .verb-target, .num-pill, .stage-btn, .reset-btn, .spin-btn, .vocab-modal-close') || e.target;
     if (isSlideNavButton(target)) {
-      setTimeout(function() {
-        const idx = detectSlide();
-        if (idx !== -1 && idx !== lastSlideIdx) {
-          lastSlideIdx = idx;
-          window.parent.postMessage({ source: 'lesson-bridge', type: 'slide', index: idx }, '*');
-        }
-      }, 40);
+      setTimeout(function() { broadcastSlideIfChanged(false); }, 30);
       return;
     }
     const path = getElPath(target);
@@ -990,19 +1238,6 @@
       window.parent.postMessage({ source: 'lesson-bridge', type: 'click', path: path }, '*');
     }
   }, true);
-
-  document.addEventListener('keydown', function(e) {
-    if (isRemote) return;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      setTimeout(function() {
-        const idx = detectSlide();
-        if (idx !== -1 && idx !== lastSlideIdx) {
-          lastSlideIdx = idx;
-          window.parent.postMessage({ source: 'lesson-bridge', type: 'slide', index: idx }, '*');
-        }
-      }, 40);
-    }
-  });
 
   document.addEventListener('input', function(e) {
     if (isRemote) return;
@@ -1035,7 +1270,7 @@
         }
       }
     } catch (err) {}
-    setTimeout(function() { isRemote = false; }, 80);
+    setTimeout(function() { isRemote = false; }, 120);
   });
 })();
 <\/script>`;
@@ -1045,13 +1280,27 @@
       return rawHtml + bridgeScript;
     }
 
+    function updateSlideBadge() {
+      const el = document.getElementById('activeSlideIndicator');
+      if (state.totalSlides > 0) {
+        el.textContent = `Слайд ${state.currentSlideIndex + 1} / ${state.totalSlides}`;
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
     async function openLesson(lessonId, broadcast = true, targetSlide = 0) {
-      const lessons = getStudentLessons(state.studentId);
-      const lesson = lessons.find(l => l.id === lessonId);
+      const catalog = getFullCatalog();
+      const lesson = catalog.find(l => l.id === lessonId);
       if (!lesson) return;
 
+      assignLessonToStudent(state.studentId, lesson.id);
       state.activeLessonId = lesson.id;
       state.currentSlideIndex = targetSlide || 0;
+      state.totalSlides = 0;
+      updateSlideBadge();
+
       document.getElementById('emptyLessonState').classList.add('hidden');
       document.getElementById('lessonStage').classList.remove('hidden');
       document.getElementById('lessonFooterBar').classList.remove('hidden');
@@ -1090,7 +1339,7 @@
         if (targetSlide > 0 && frame.contentWindow) {
           setTimeout(() => {
             frame.contentWindow.postMessage({ source: 'platform-host', type: 'slide', index: targetSlide }, '*');
-          }, 180);
+          }, 220);
         }
       };
       frame.srcdoc = injectSyncBridge(htmlContent);
@@ -1101,7 +1350,7 @@
           lessonId: lesson.id,
           slideIndex: targetSlide || 0,
           customLesson: lesson.rawHtml ? lesson : null
-        });
+        }, 1);
       }
     }
 
@@ -1114,7 +1363,7 @@
         btn.innerHTML = '<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Пройден</span>';
       } else {
         btn.className = 'px-3 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 font-bold flex items-center gap-1.5 transition-colors';
-        btn.innerHTML = '<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Отметить пройденным</span>';
+        btn.innerHTML = '<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Пройден</span>';
       }
       if (window.lucide) window.lucide.createIcons();
     }
@@ -1123,11 +1372,19 @@
     window.addEventListener('message', (e) => {
       const msg = e.data;
       if (!msg || msg.source !== 'lesson-bridge') return;
+      if (msg.type === 'slide_meta') {
+        state.currentSlideIndex = msg.index;
+        state.totalSlides = msg.total || state.totalSlides;
+        updateSlideBadge();
+        return;
+      }
       if (msg.type === 'slide' && typeof msg.index === 'number') {
         state.currentSlideIndex = msg.index;
+        state.totalSlides = msg.total || state.totalSlides;
+        updateSlideBadge();
       }
       if (!state.syncEnabled) return;
-      publishSync({ type: 'lesson_event', payload: msg });
+      publishSync({ type: 'lesson_event', payload: msg }, 1);
     });
 
     // ==================== RELIABLE MQTT OVER WSS SYNC CHANNEL ====================
@@ -1143,13 +1400,13 @@
       const text = document.getElementById('connText');
       text.textContent = label;
       if (status === 'online') {
-        pill.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold ml-1';
+        pill.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold';
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500 pulse-ring';
       } else if (status === 'waiting') {
-        pill.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold ml-1';
+        pill.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold';
         dot.className = 'w-2 h-2 rounded-full bg-amber-500';
       } else {
-        pill.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-xs font-semibold ml-1';
+        pill.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-xs font-semibold';
         dot.className = 'w-2 h-2 rounded-full bg-slate-400';
       }
     }
@@ -1169,7 +1426,7 @@
       teardownSyncChannel();
       mqttBrokerIdx = brokerIndex % MQTT_BROKERS.length;
       const roomKey = getRoomKey();
-      mqttTopic = `englishspace/v2/${roomKey}/events`;
+      mqttTopic = `englishspace/v3/${roomKey}/events`;
       document.getElementById('roomIdDisplay').textContent = roomKey;
 
       if (typeof mqtt === 'undefined') {
@@ -1200,7 +1457,7 @@
         mqttClient.on('connect', () => {
           connected = true;
           clearTimeout(brokerFailoverTimer);
-          mqttClient.subscribe(mqttTopic, { qos: 0 });
+          mqttClient.subscribe(mqttTopic, { qos: 1 });
           const partnerName = state.selectedRole === 'teacher' ? STUDENTS_META[state.studentId].name : 'Евгений';
           setConnectionStatus('waiting', `Ожидание: ${partnerName}`);
           document.getElementById('brokerStatusDisplay').textContent = `Подключено (${broker.name})`;
@@ -1235,7 +1492,7 @@
       }
     }
 
-    function publishSync(payload) {
+    function publishSync(payload, qos = 0) {
       if (!mqttClient || !mqttClient.connected || !mqttTopic) return;
       try {
         const full = Object.assign({
@@ -1243,26 +1500,29 @@
           role: state.selectedRole,
           ts: Date.now()
         }, payload);
-        mqttClient.publish(mqttTopic, JSON.stringify(full), { qos: 0 });
+        mqttClient.publish(mqttTopic, JSON.stringify(full), { qos });
       } catch (e) {}
     }
 
     function sendHello() {
       const myName = state.selectedRole === 'teacher' ? 'Евгений' : STUDENTS_META[state.studentId].name;
-      publishSync({ type: 'hello', name: myName, videoActive: state.videoActive });
+      publishSync({ type: 'hello', name: myName, videoActive: state.videoActive }, 0);
     }
 
     function pushFullStateToStudent() {
       if (state.selectedRole !== 'teacher' || !state.activeLessonId) return;
-      const lessons = getStudentLessons(state.studentId);
-      const lesson = lessons.find(l => l.id === state.activeLessonId);
+      const catalog = getFullCatalog();
+      const lesson = catalog.find(l => l.id === state.activeLessonId);
       publishSync({
         type: 'state_sync',
         lessonId: state.activeLessonId,
         slideIndex: state.currentSlideIndex || 0,
         whiteboardOn: state.whiteboardOn,
+        drawStrokes: state.drawStrokes,
+        lessonSessionActive: state.lessonSessionActive,
+        lessonStartedAt: state.lessonStartedAt,
         customLesson: (lesson && lesson.rawHtml) ? lesson : null
-      });
+      }, 1);
     }
 
     function handleSyncMessage(data) {
@@ -1292,12 +1552,20 @@
         return;
       }
 
+      if (data.type === 'lesson_session') {
+        if (data.active) {
+          startLessonSession(data.startedAt, false);
+          showToast('▶ Учитель начал урок!', 'success');
+        } else {
+          finishLessonSession(data.elapsed, false);
+        }
+        return;
+      }
+
       if (data.type === 'state_sync' && state.syncEnabled) {
         if (data.customLesson) {
-          const list = state.customLessons[state.studentId] || [];
-          if (!list.some(l => l.id === data.customLesson.id)) {
-            list.push(data.customLesson);
-            state.customLessons[state.studentId] = list;
+          if (!state.customCatalog.some(l => l.id === data.customLesson.id)) {
+            state.customCatalog.push(data.customLesson);
             saveState();
           }
         }
@@ -1305,6 +1573,7 @@
           openLesson(data.lessonId, false, data.slideIndex || 0);
         } else if (typeof data.slideIndex === 'number' && data.slideIndex !== state.currentSlideIndex) {
           state.currentSlideIndex = data.slideIndex;
+          updateSlideBadge();
           const frame = document.getElementById('lessonFrame');
           if (frame && frame.contentWindow) {
             frame.contentWindow.postMessage({ source: 'platform-host', type: 'slide', index: data.slideIndex }, '*');
@@ -1313,6 +1582,13 @@
         if (typeof data.whiteboardOn === 'boolean' && data.whiteboardOn !== state.whiteboardOn) {
           setWhiteboard(data.whiteboardOn, false);
         }
+        if (Array.isArray(data.drawStrokes)) {
+          state.drawStrokes = data.drawStrokes;
+          redrawAllStrokes();
+        }
+        if (data.lessonSessionActive && !state.lessonSessionActive && data.lessonStartedAt) {
+          startLessonSession(data.lessonStartedAt, false);
+        }
         return;
       }
 
@@ -1320,6 +1596,8 @@
         const payload = data.payload;
         if (payload && payload.type === 'slide' && typeof payload.index === 'number') {
           state.currentSlideIndex = payload.index;
+          if (payload.total) state.totalSlides = payload.total;
+          updateSlideBadge();
         }
         const frame = document.getElementById('lessonFrame');
         if (frame && frame.contentWindow) {
@@ -1327,18 +1605,22 @@
         }
       } else if (data.type === 'open_lesson' && state.syncEnabled) {
         if (data.customLesson) {
-          const list = state.customLessons[state.studentId] || [];
-          if (!list.some(l => l.id === data.customLesson.id)) {
-            list.push(data.customLesson);
-            state.customLessons[state.studentId] = list;
+          if (!state.customCatalog.some(l => l.id === data.customLesson.id)) {
+            state.customCatalog.push(data.customLesson);
             saveState();
           }
         }
         openLesson(data.lessonId, false, data.slideIndex || 0);
       } else if (data.type === 'cursor') {
         showRemoteCursor(data.x, data.y, data.name);
-      } else if (data.type === 'draw') {
-        drawSegmentNormalized(data.x1, data.y1, data.x2, data.y2, data.color);
+      } else if (data.type === 'draw_chunk' && Array.isArray(data.points)) {
+        drawPolylineNormalized(data.points, data.color);
+      } else if (data.type === 'draw_stroke_complete' && data.stroke) {
+        const exists = state.drawStrokes.some(s => s.id === data.stroke.id);
+        if (!exists) {
+          state.drawStrokes.push(data.stroke);
+        }
+        redrawAllStrokes();
       } else if (data.type === 'clear_draw') {
         clearCanvas(false);
       } else if (data.type === 'whiteboard') {
@@ -1361,7 +1643,7 @@
       }
     }
 
-    // ==================== HD VIDEO CALL (EMBEDDED VDO.NINJA WITH TURN) ====================
+    // ==================== HD VIDEO CALL (VDO.NINJA WITH TURN) ====================
     function getVdoNinjaUrl() {
       const room = getRoomKey();
       const label = state.selectedRole === 'teacher' ? 'Евгений' : STUDENTS_META[state.studentId].name;
@@ -1391,8 +1673,8 @@
       label.textContent = 'Завершить звонок';
 
       const myName = state.selectedRole === 'teacher' ? 'Евгений' : STUDENTS_META[state.studentId].name;
-      publishSync({ type: 'call_invite', from: myName });
-      showToast('Видеокомната запущена - разрешите камеру и микрофон', 'success');
+      publishSync({ type: 'call_invite', from: myName }, 1);
+      showToast('Видеокомната запущена', 'success');
     }
 
     function stopVideoCall(notify = true) {
@@ -1412,7 +1694,7 @@
       if (notify) showToast('Звонок завершён');
     }
 
-    // ==================== ANNOTATION, LASER & WHITEBOARD ====================
+    // ==================== LOSSLESS BATCHED DRAWING & WHITEBOARD ====================
     const canvas = document.getElementById('annotationCanvas');
     const ctx2d = canvas.getContext('2d');
 
@@ -1421,6 +1703,28 @@
       if (!stage) return;
       canvas.width = stage.clientWidth || 800;
       canvas.height = stage.clientHeight || 600;
+      redrawAllStrokes();
+    }
+
+    function drawPolylineNormalized(points, color) {
+      if (!points || points.length < 2) return;
+      ctx2d.strokeStyle = color || '#ef4444';
+      ctx2d.lineWidth = 3.5;
+      ctx2d.lineCap = 'round';
+      ctx2d.lineJoin = 'round';
+      ctx2d.beginPath();
+      ctx2d.moveTo(points[0][0] * canvas.width, points[0][1] * canvas.height);
+      for (let i = 1; i < points.length; i++) {
+        ctx2d.lineTo(points[i][0] * canvas.width, points[i][1] * canvas.height);
+      }
+      ctx2d.stroke();
+    }
+
+    function redrawAllStrokes() {
+      ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+      (state.drawStrokes || []).forEach(stroke => {
+        drawPolylineNormalized(stroke.points, stroke.color);
+      });
     }
 
     function setTool(toolName) {
@@ -1448,22 +1752,13 @@
       document.getElementById('toggleWhiteboardBtn').classList.toggle('active', on);
       if (on) setTool('draw');
       else setTool('interact');
-      if (broadcast) publishSync({ type: 'whiteboard', on });
+      if (broadcast) publishSync({ type: 'whiteboard', on }, 1);
     }
 
     function clearCanvas(broadcast = true) {
+      state.drawStrokes = [];
       ctx2d.clearRect(0, 0, canvas.width, canvas.height);
-      if (broadcast) publishSync({ type: 'clear_draw' });
-    }
-
-    function drawSegmentNormalized(x1, y1, x2, y2, color) {
-      ctx2d.strokeStyle = color || '#ef4444';
-      ctx2d.lineWidth = 3.5;
-      ctx2d.lineCap = 'round';
-      ctx2d.beginPath();
-      ctx2d.moveTo(x1 * canvas.width, y1 * canvas.height);
-      ctx2d.lineTo(x2 * canvas.width, y2 * canvas.height);
-      ctx2d.stroke();
+      if (broadcast) publishSync({ type: 'clear_draw' }, 1);
     }
 
     function showRemoteCursor(nx, ny, name) {
@@ -1480,43 +1775,65 @@
       const rect = canvas.getBoundingClientRect();
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return {
-        x: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
-        y: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height))
-      };
+      return [
+        Math.round(Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * 10000) / 10000,
+        Math.round(Math.max(0, Math.min(1, (clientY - rect.top) / rect.height)) * 10000) / 10000
+      ];
     }
 
-    let lastCursorSent = 0;
+    function flushDrawChunk() {
+      if (!activeStroke || pendingChunkPts.length < 2) return;
+      publishSync({ type: 'draw_chunk', color: activeStroke.color, points: pendingChunkPts }, 0);
+      pendingChunkPts = [pendingChunkPts[pendingChunkPts.length - 1]];
+    }
+
     canvas.addEventListener('pointerdown', (e) => {
-      if (state.tool === 'draw') {
-        isDrawing = true;
-        lastDrawPt = getCanvasNormPoint(e);
-      }
+      if (state.tool !== 'draw') return;
+      isDrawing = true;
+      const pt = getCanvasNormPoint(e);
+      const color = document.getElementById('penColorPicker').value;
+      activeStroke = { id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), color, points: [pt] };
+      pendingChunkPts = [pt];
+      clearInterval(drawBatchTimer);
+      drawBatchTimer = setInterval(flushDrawChunk, 85);
     });
 
     canvas.addEventListener('pointermove', (e) => {
       const pt = getCanvasNormPoint(e);
       const myName = state.selectedRole === 'teacher' ? 'Евгений' : STUDENTS_META[state.studentId].name;
       if (state.tool === 'laser') {
-        showRemoteCursor(pt.x, pt.y, myName);
-        if (Date.now() - lastCursorSent > 50) {
+        showRemoteCursor(pt[0], pt[1], myName);
+        if (Date.now() - lastCursorSent > 70) {
           lastCursorSent = Date.now();
-          publishSync({ type: 'cursor', x: pt.x, y: pt.y, name: myName });
+          publishSync({ type: 'cursor', x: pt[0], y: pt[1], name: myName }, 0);
         }
-      } else if (state.tool === 'draw' && isDrawing && lastDrawPt) {
-        const color = document.getElementById('penColorPicker').value;
-        drawSegmentNormalized(lastDrawPt.x, lastDrawPt.y, pt.x, pt.y, color);
-        publishSync({ type: 'draw', x1: lastDrawPt.x, y1: lastDrawPt.y, x2: pt.x, y2: pt.y, color });
-        lastDrawPt = pt;
+      } else if (state.tool === 'draw' && isDrawing && activeStroke) {
+        const prev = activeStroke.points[activeStroke.points.length - 1];
+        const dist = Math.hypot(pt[0] - prev[0], pt[1] - prev[1]);
+        if (dist < 0.002) return;
+        activeStroke.points.push(pt);
+        pendingChunkPts.push(pt);
+        drawPolylineNormalized([prev, pt], activeStroke.color);
       }
     });
 
-    window.addEventListener('pointerup', () => {
+    function finishStroke() {
+      if (!isDrawing || !activeStroke) return;
       isDrawing = false;
-      lastDrawPt = null;
-    });
+      clearInterval(drawBatchTimer);
+      if (activeStroke.points.length >= 2) {
+        state.drawStrokes.push(activeStroke);
+        // Send complete final stroke with QoS 1 so 100% of the drawing is guaranteed to render on partner's screen!
+        publishSync({ type: 'draw_stroke_complete', stroke: activeStroke }, 1);
+      }
+      activeStroke = null;
+      pendingChunkPts = [];
+    }
 
-    // ==================== GAMIFICATION, CHAT, VOCAB, VERBS, TIMER ====================
+    window.addEventListener('pointerup', finishStroke);
+    window.addEventListener('pointercancel', finishStroke);
+
+    // ==================== GAMIFICATION, CHAT, VOCAB, VERBS ====================
     function renderStars() {
       document.getElementById('starsCount').textContent = state.stars[state.studentId] || 0;
     }
@@ -1556,7 +1873,7 @@
       const msg = { sender, role: state.selectedRole, text: text.trim(), time };
       state.chat[state.studentId].push(msg);
       renderChat();
-      publishSync({ type: 'chat', msg });
+      publishSync({ type: 'chat', msg }, 1);
     }
 
     function renderVocab() {
@@ -1601,30 +1918,24 @@
       });
     }
 
-    function updateTimerDisplay() {
-      const m = Math.floor(state.timerSeconds / 60);
-      const s = state.timerSeconds % 60;
-      document.getElementById('timerDisplay').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
-
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
-    function copyTextSafe(text) {
+    function copyTextSafe(text, toastMsg = 'Ссылка скопирована!') {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('Ссылка скопирована!', 'success')).catch(() => fallbackCopy(text));
+        navigator.clipboard.writeText(text).then(() => showToast(toastMsg, 'success')).catch(() => fallbackCopy(text, toastMsg));
       } else {
-        fallbackCopy(text);
+        fallbackCopy(text, toastMsg);
       }
     }
 
-    function fallbackCopy(text) {
+    function fallbackCopy(text, toastMsg) {
       const ta = document.createElement('textarea');
       ta.value = text;
       document.body.appendChild(ta);
       ta.select();
-      try { document.execCommand('copy'); showToast('Ссылка скопирована!', 'success'); } catch (e) {}
+      try { document.execCommand('copy'); showToast(toastMsg, 'success'); } catch (e) {}
       ta.remove();
     }
 
@@ -1637,6 +1948,8 @@
     document.getElementById('backToEntryBtn').addEventListener('click', () => {
       stopVideoCall(false);
       teardownSyncChannel();
+      clearInterval(state.timerInterval);
+      state.lessonSessionActive = false;
       document.getElementById('classroomApp').classList.add('hidden');
       document.getElementById('entryScreen').classList.remove('hidden');
       updateEntryUI();
@@ -1669,6 +1982,11 @@
       box.classList.toggle('h-80', state.videoExpanded);
     });
 
+    // Start / Finish Lesson buttons
+    document.getElementById('startLessonSessionBtn').addEventListener('click', () => startLessonSession(null, true));
+    document.getElementById('finishLessonSessionBtn').addEventListener('click', () => finishLessonSession(null, true));
+
+    // Toolbar
     document.getElementById('toolInteractBtn').addEventListener('click', () => setTool('interact'));
     document.getElementById('toolLaserBtn').addEventListener('click', () => setTool('laser'));
     document.getElementById('toolDrawBtn').addEventListener('click', () => setTool('draw'));
@@ -1679,10 +1997,10 @@
       state.syncEnabled = !state.syncEnabled;
       const btn = document.getElementById('toggleSyncBtn');
       if (state.syncEnabled) {
-        btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-100 text-emerald-700 flex items-center gap-1.5 transition-all whitespace-nowrap';
+        btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-100 text-emerald-700 flex items-center gap-1 transition-all whitespace-nowrap';
         btn.innerHTML = '<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span class="hidden xl:inline">Синхр: ВКЛ</span>';
       } else {
-        btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 text-slate-600 flex items-center gap-1.5 transition-all whitespace-nowrap';
+        btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 text-slate-600 flex items-center gap-1 transition-all whitespace-nowrap';
         btn.innerHTML = '<i data-lucide="refresh-cw-off" class="w-3.5 h-3.5"></i><span class="hidden xl:inline">Синхр: ВЫКЛ</span>';
       }
       if (window.lucide) window.lucide.createIcons();
@@ -1690,7 +2008,7 @@
 
     document.getElementById('pushSyncNowBtn').addEventListener('click', () => {
       pushFullStateToStudent();
-      showToast('Отправлена синхронизация на ваш текущий слайд', 'success');
+      showToast('Синхронизация слайда и доски отправлена ученику!', 'success');
     });
 
     document.getElementById('awardStarBtn').addEventListener('click', () => {
@@ -1698,39 +2016,13 @@
       saveState();
       renderStars();
       celebrateStar();
-      publishSync({ type: 'star', count: state.stars[state.studentId] });
-    });
-
-    document.getElementById('timerToggleBtn').addEventListener('click', () => {
-      if (state.timerRunning) {
-        clearInterval(state.timerInterval);
-        state.timerRunning = false;
-      } else {
-        state.timerRunning = true;
-        state.timerInterval = setInterval(() => {
-          if (state.timerSeconds > 0) {
-            state.timerSeconds--;
-            updateTimerDisplay();
-          } else {
-            clearInterval(state.timerInterval);
-            state.timerRunning = false;
-            showToast('⏰ Время урока вышло!', 'info');
-          }
-        }, 1000);
-      }
-    });
-
-    document.getElementById('timerToggleBtn').addEventListener('dblclick', () => {
-      clearInterval(state.timerInterval);
-      state.timerRunning = false;
-      state.timerSeconds = 50 * 60;
-      updateTimerDisplay();
-      showToast('Таймер сброшен на 50:00');
+      publishSync({ type: 'star', count: state.stars[state.studentId] }, 1);
     });
 
     document.getElementById('copyStudentLinkBtn').addEventListener('click', () => {
       const base = location.origin + location.pathname;
-      copyTextSafe(`${base}?student=${state.studentId}`);
+      const lessonParam = state.activeLessonId ? `&lesson=${encodeURIComponent(state.activeLessonId)}` : '';
+      copyTextSafe(`${base}?student=${state.studentId}${lessonParam}`, 'Прямая ссылка на урок скопирована!');
     });
 
     document.getElementById('markCompleteBtn').addEventListener('click', () => {
@@ -1751,7 +2043,58 @@
       if (idx >= 0 && idx < lessons.length - 1) {
         openLesson(lessons[idx + 1].id, true);
       } else {
-        showToast('Это последний доступный урок в программе');
+        showToast('Это последний назначенный урок - выберите новый в каталоге');
+      }
+    });
+
+    // Catalog modal events
+    function openCatalog() {
+      renderCatalogModal();
+      document.getElementById('catalogModal').classList.remove('hidden');
+    }
+    document.getElementById('openCatalogBtn').addEventListener('click', openCatalog);
+    document.getElementById('emptyOpenCatalogBtn').addEventListener('click', openCatalog);
+
+    document.getElementById('catalogLevelFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.level-pill');
+      if (!btn) return;
+      state.catalogFilterLevel = btn.dataset.level;
+      document.querySelectorAll('.level-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCatalogModal();
+    });
+
+    document.getElementById('catalogSearchInput').addEventListener('input', renderCatalogModal);
+    document.getElementById('catalogAddNewBtn').addEventListener('click', () => {
+      document.getElementById('catalogModal').classList.add('hidden');
+      document.getElementById('addLessonModal').classList.remove('hidden');
+    });
+
+    document.getElementById('catalogGrid').addEventListener('click', (e) => {
+      const openBtn = e.target.closest('[data-cat-open]');
+      if (openBtn) {
+        const lid = openBtn.dataset.catOpen;
+        document.getElementById('catalogModal').classList.add('hidden');
+        openLesson(lid, true);
+        showToast('Урок открыт и синхронизирован с учеником', 'success');
+        return;
+      }
+      const assignBtn = e.target.closest('[data-cat-assign]');
+      if (assignBtn) {
+        const sid = assignBtn.dataset.catAssign;
+        const lid = assignBtn.dataset.catId;
+        assignLessonToStudent(sid, lid);
+        renderCatalogModal();
+        if (sid === state.studentId) renderLessonsList();
+        showToast(`Урок добавлен в кабинет: ${STUDENTS_META[sid].name}`, 'success');
+        return;
+      }
+      const linkBtn = e.target.closest('[data-cat-link]');
+      if (linkBtn) {
+        const lid = linkBtn.dataset.catLink;
+        const base = location.origin + location.pathname;
+        const url = `${base}?student=${state.studentId}&lesson=${encodeURIComponent(lid)}`;
+        copyTextSafe(url, `Ссылка на урок для ${STUDENTS_META[state.studentId].name} скопирована!`);
       }
     });
 
@@ -1760,9 +2103,7 @@
       if (state.videoActive) stopVideoCall(true);
       else startVideoCall();
     });
-    document.getElementById('acceptIncomingCallBtn').addEventListener('click', () => {
-      startVideoCall();
-    });
+    document.getElementById('acceptIncomingCallBtn').addEventListener('click', () => startVideoCall());
     document.getElementById('openVideoNewTabBtn').addEventListener('click', () => {
       window.open(getVdoNinjaUrl(), '_blank', 'noopener,noreferrer');
     });
@@ -1800,7 +2141,7 @@
       state.vocab[state.studentId] = list;
       saveState();
       renderVocab();
-      publishSync({ type: 'vocab_sync', list });
+      publishSync({ type: 'vocab_sync', list }, 1);
       document.getElementById('vocabEnInput').value = '';
       document.getElementById('vocabRuInput').value = '';
     });
@@ -1816,7 +2157,7 @@
           item.learned = !item.learned;
           saveState();
           renderVocab();
-          publishSync({ type: 'vocab_sync', list });
+          publishSync({ type: 'vocab_sync', list }, 1);
         }
         return;
       }
@@ -1825,7 +2166,7 @@
         state.vocab[state.studentId] = (state.vocab[state.studentId] || []).filter(x => x.id !== delBtn.dataset.del);
         saveState();
         renderVocab();
-        publishSync({ type: 'vocab_sync', list: state.vocab[state.studentId] });
+        publishSync({ type: 'vocab_sync', list: state.vocab[state.studentId] }, 1);
       }
     });
 
@@ -1864,18 +2205,17 @@
     document.getElementById('sharedNotesArea').addEventListener('input', (e) => {
       state.notes[state.studentId] = e.target.value;
       saveState();
-      publishSync({ type: 'notes_sync', text: e.target.value });
+      publishSync({ type: 'notes_sync', text: e.target.value }, 0);
     });
 
     document.getElementById('verbSearchInput').addEventListener('input', (e) => {
       renderIrregularVerbs(e.target.value);
     });
 
-    function openAddLessonModal() {
+    // Add HTML Lesson Modal
+    document.getElementById('openAddLessonModalBtn').addEventListener('click', () => {
       document.getElementById('addLessonModal').classList.remove('hidden');
-    }
-    document.getElementById('openAddLessonModalBtn').addEventListener('click', openAddLessonModal);
-    document.getElementById('emptyAddLessonBtn').addEventListener('click', openAddLessonModal);
+    });
 
     document.getElementById('newLessonFileInput').addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
@@ -1893,35 +2233,33 @@
     document.getElementById('addLessonForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const title = document.getElementById('newLessonTitle').value.trim();
+      const level = document.getElementById('newLessonLevel').value;
       const subtitle = document.getElementById('newLessonSubtitle').value.trim();
       const rawHtml = document.getElementById('newLessonHtmlInput').value.trim();
       if (!title || !rawHtml) {
         showToast('Укажите название и загрузите HTML-код урока', 'error');
         return;
       }
-      const existing = getStudentLessons(state.studentId);
       const newLesson = {
-        id: `${state.studentId}-custom-${Date.now()}`,
-        number: existing.length + 1,
+        id: `${level.toLowerCase()}-${Date.now()}`,
+        level,
+        number: getFullCatalog().length + 1,
         title,
         subtitle: subtitle || 'Интерактивный HTML-урок',
-        level: 'Урок',
         duration: '50 мин',
         rawHtml
       };
-      state.customLessons[state.studentId].push(newLesson);
+      state.customCatalog.push(newLesson);
+      assignLessonToStudent(state.studentId, newLesson.id);
       saveState();
       document.getElementById('addLessonModal').classList.add('hidden');
       document.getElementById('addLessonForm').reset();
       openLesson(newLesson.id, true);
-      showToast('Урок добавлен и открыт!', 'success');
+      showToast('Урок добавлен в каталог и открыт!', 'success');
     });
 
     document.getElementById('openCallSettingsBtn').addEventListener('click', () => {
       document.getElementById('callSettingsModal').classList.remove('hidden');
-    });
-    document.getElementById('openDeployHelpBtn').addEventListener('click', () => {
-      document.getElementById('deployHelpModal').classList.remove('hidden');
     });
     document.getElementById('openBackupCallBtn').addEventListener('click', () => {
       const url = document.getElementById('backupCallUrlInput').value.trim();
@@ -1951,18 +2289,18 @@
       loadState();
       updateEntryUI();
       renderIrregularVerbs();
-      updateTimerDisplay();
       if (window.lucide) window.lucide.createIcons();
 
       const params = new URLSearchParams(location.search);
       const qStudent = params.get('student');
       const qRole = params.get('role');
+      const qLesson = params.get('lesson');
       if (qRole === 'teacher' || qRole === 'student') {
         state.selectedRole = qRole;
         updateEntryUI();
       }
       if (qStudent === 'andrey' || qStudent === 'sofia') {
-        enterCabinet(qStudent);
+        enterCabinet(qStudent, qLesson);
       }
     });
   </script>
