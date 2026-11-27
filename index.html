@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script src="lessons.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -25,10 +25,6 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-    .glass-card {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-    }
     .tool-btn.active {
       background: #4f46e5;
       color: #ffffff;
@@ -75,7 +71,6 @@
   <!-- ==================== 1. ENTRY / CABINET SELECTION SCREEN ==================== -->
   <div id="entryScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-indigo-50 via-white to-sky-50 flex flex-col items-center justify-center p-4 overflow-y-auto">
     <div class="max-w-3xl w-full">
-      <!-- Brand Header -->
       <div class="text-center mb-8">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-100 text-indigo-700 font-semibold text-xs mb-3">
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
@@ -89,7 +84,6 @@
         </p>
       </div>
 
-      <!-- Role Toggle -->
       <div class="flex justify-center mb-6">
         <div class="inline-flex bg-white p-1 rounded-2xl shadow-sm border border-slate-200">
           <button id="roleStudentBtn" type="button" class="px-5 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm flex items-center gap-2">
@@ -103,19 +97,13 @@
         </div>
       </div>
 
-      <!-- Two Cabinets Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <!-- Andrey Card -->
         <button id="enterAndreyBtn" type="button" class="group text-left bg-white rounded-3xl p-6 border-2 border-slate-200 hover:border-indigo-500 hover:shadow-xl transition-all duration-200 flex flex-col justify-between relative overflow-hidden">
           <div class="absolute top-0 right-0 w-28 h-28 bg-indigo-50 rounded-bl-full -mr-6 -mt-6 transition-transform group-hover:scale-110"></div>
           <div class="relative z-10">
             <div class="flex items-center justify-between mb-4">
-              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center text-2xl font-extrabold shadow-md">
-                А
-              </div>
-              <span id="andreyBadgeCount" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
-                1 урок готов
-              </span>
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center text-2xl font-extrabold shadow-md">А</div>
+              <span id="andreyBadgeCount" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">1 урок готов</span>
             </div>
             <h2 class="text-2xl font-extrabold text-slate-900">Андрей</h2>
             <p class="text-sm text-slate-500 mt-1">Уровень Starter - интерактивные слайды, диалоги и игры</p>
@@ -126,17 +114,12 @@
           </div>
         </button>
 
-        <!-- Sofia Card -->
         <button id="enterSofiaBtn" type="button" class="group text-left bg-white rounded-3xl p-6 border-2 border-slate-200 hover:border-pink-500 hover:shadow-xl transition-all duration-200 flex flex-col justify-between relative overflow-hidden">
           <div class="absolute top-0 right-0 w-28 h-28 bg-pink-50 rounded-bl-full -mr-6 -mt-6 transition-transform group-hover:scale-110"></div>
           <div class="relative z-10">
             <div class="flex items-center justify-between mb-4">
-              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 text-white flex items-center justify-center text-2xl font-extrabold shadow-md">
-                С
-              </div>
-              <span id="sofiaBadgeCount" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200">
-                Готов к урокам
-              </span>
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 text-white flex items-center justify-center text-2xl font-extrabold shadow-md">С</div>
+              <span id="sofiaBadgeCount" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200">Готов к урокам</span>
             </div>
             <h2 class="text-2xl font-extrabold text-slate-900">Софья</h2>
             <p class="text-sm text-slate-500 mt-1">Персональный кабинет - HTML-уроки, словарь и видеосвязь</p>
@@ -149,7 +132,7 @@
       </div>
 
       <p class="text-center text-xs text-slate-400 mt-6">
-        Работает прямо в браузере на GitHub Pages - синхронизация действий и видеосвязь WebRTC P2P
+        Работает прямо в браузере на GitHub Pages - синхронизация через защищённый WebSocket и HD видеосвязь WebRTC
       </p>
     </div>
   </div>
@@ -158,7 +141,6 @@
   <div id="classroomApp" class="hidden h-screen w-screen flex flex-col bg-slate-100">
     <!-- Top Bar -->
     <header class="h-14 bg-white border-b border-slate-200 px-3 flex items-center justify-between gap-2 shrink-0 z-30">
-      <!-- Left: Logo + Cabinet + Sidebar Toggle -->
       <div class="flex items-center gap-2 min-w-0">
         <button id="toggleLeftBtn" type="button" title="Список уроков" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600">
           <i data-lucide="panel-left" class="w-5 h-5"></i>
@@ -171,16 +153,14 @@
           </div>
         </button>
 
-        <!-- Teacher Quick Switch Student -->
         <div id="teacherStudentSwitcher" class="hidden items-center bg-slate-100 p-0.5 rounded-xl ml-1">
           <button id="switchAndreyBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all">Андрей</button>
           <button id="switchSofiaBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all">Софья</button>
         </div>
 
-        <!-- Online Connection Status -->
         <div id="connStatusPill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold ml-1">
           <span id="connDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span id="connText" class="hidden md:inline">Ожидание партнёра</span>
+          <span id="connText" class="hidden md:inline">Подключение...</span>
         </div>
       </div>
 
@@ -211,26 +191,25 @@
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span class="hidden xl:inline">Синхр: ВКЛ</span>
         </button>
+        <button id="pushSyncNowBtn" type="button" title="Принудительно перенести ученика на мой текущий слайд" class="hidden px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-100 hover:bg-indigo-200 text-indigo-700 items-center gap-1 transition-all whitespace-nowrap">
+          <i data-lucide="cast" class="w-3.5 h-3.5"></i>
+          <span class="hidden 2xl:inline">На мой слайд</span>
+        </button>
       </div>
 
       <!-- Right: Stars, Timer, Share, Right Panel Toggle -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <!-- Stars Gamification -->
         <div class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 font-bold text-xs">
           <span>⭐</span>
           <span id="starsCount">0</span>
-          <button id="awardStarBtn" type="button" title="Начислить звезду ученику" class="hidden ml-1 w-5 h-5 rounded-md bg-amber-500 hover:bg-amber-600 text-white flex items-center justify-center transition-transform active:scale-90">
-            +
-          </button>
+          <button id="awardStarBtn" type="button" title="Начислить звезду ученику" class="hidden ml-1 w-5 h-5 rounded-md bg-amber-500 hover:bg-amber-600 text-white flex items-center justify-center transition-transform active:scale-90">+</button>
         </div>
 
-        <!-- Timer -->
         <button id="timerToggleBtn" type="button" title="Таймер урока (клик: старт/пауза, двойной клик: сброс 50:00)" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold tabular-nums transition-colors">
           <i data-lucide="clock" class="w-3.5 h-3.5 text-indigo-600"></i>
           <span id="timerDisplay">50:00</span>
         </button>
 
-        <!-- Copy Student Link (Teacher) -->
         <button id="copyStudentLinkBtn" type="button" title="Скопировать прямую ссылку для ученика" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition-colors">
           <i data-lucide="link" class="w-3.5 h-3.5"></i>
           <span class="hidden md:inline">Ссылка ученику</span>
@@ -258,10 +237,8 @@
           </div>
         </div>
 
-        <!-- Lessons List -->
         <div id="lessonsList" class="flex-1 overflow-y-auto p-2.5 space-y-2"></div>
 
-        <!-- Bottom Teacher Actions -->
         <div id="teacherLessonControls" class="hidden p-3 border-t border-slate-100 space-y-2 bg-slate-50/70">
           <button id="openAddLessonModalBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-colors">
             <i data-lucide="plus-circle" class="w-4 h-4"></i>
@@ -276,7 +253,6 @@
 
       <!-- CENTER STAGE: HTML Lesson Iframe + Annotation Overlay + Whiteboard -->
       <main class="flex-1 relative bg-slate-200/70 flex flex-col min-w-0 overflow-hidden">
-        <!-- Empty State (e.g. Sofia before lessons added) -->
         <div id="emptyLessonState" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center">
           <div class="w-20 h-20 rounded-3xl bg-white shadow-sm border border-slate-200 flex items-center justify-center text-4xl mb-4">📚</div>
           <h3 class="text-xl font-extrabold text-slate-800">Пока нет загруженных уроков</h3>
@@ -289,12 +265,9 @@
           </button>
         </div>
 
-        <!-- Active Lesson Stage -->
         <div id="lessonStage" class="flex-1 relative w-full h-full overflow-hidden">
-          <!-- HTML Lesson Iframe -->
           <iframe id="lessonFrame" title="Интерактивный урок" class="w-full h-full border-0 bg-white" allow="autoplay; microphone; camera"></iframe>
 
-          <!-- Clean Whiteboard Layer (toggled over iframe) -->
           <div id="whiteboardBackdrop" class="hidden absolute inset-0 bg-white z-10" style="background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 24px 24px;">
             <div class="absolute top-3 left-3 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold flex items-center gap-1.5">
               <i data-lucide="presentation" class="w-3.5 h-3.5"></i>
@@ -302,17 +275,14 @@
             </div>
           </div>
 
-          <!-- Transparent Drawing & Laser Canvas Overlay -->
           <canvas id="annotationCanvas" class="absolute inset-0 w-full h-full z-20 pointer-events-none"></canvas>
 
-          <!-- Partner Live Cursor / Laser -->
           <div id="remoteCursor" class="remote-cursor opacity-0">
             <div id="remoteCursorDot" class="laser-dot"></div>
             <div id="remoteCursorLabel" class="mt-1 px-2 py-0.5 rounded-md bg-slate-900 text-white text-[11px] font-bold shadow whitespace-nowrap">Партнёр</div>
           </div>
         </div>
 
-        <!-- Bottom Lesson Footer Bar -->
         <div id="lessonFooterBar" class="h-11 bg-white border-t border-slate-200 px-4 flex items-center justify-between text-xs shrink-0 z-30">
           <div class="flex items-center gap-2 min-w-0">
             <span id="activeLessonTitle" class="font-bold text-slate-800 truncate">Урок не выбран</span>
@@ -331,18 +301,21 @@
         </div>
       </main>
 
-      <!-- RIGHT SIDEBAR: Video Call + Chat + Dictionary + Notes/Verbs -->
+      <!-- RIGHT SIDEBAR: Embedded HD Video Call + Chat + Dictionary + Notes/Verbs -->
       <aside id="rightSidebar" class="w-80 bg-white border-l border-slate-200 flex flex-col shrink-0 transition-all duration-200 z-20">
-        <!-- Video Call Dock (Always accessible at top of right sidebar) -->
+        <!-- Video Call Dock -->
         <div id="videoSection" class="p-3 border-b border-slate-200 bg-slate-900 text-white shrink-0">
           <div class="flex items-center justify-between mb-2">
             <div class="flex items-center gap-1.5 text-xs font-bold">
               <i data-lucide="video" class="w-3.5 h-3.5 text-emerald-400"></i>
               <span>Видеосвязь HD</span>
-              <span id="callQualityTag" class="hidden px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">WebRTC</span>
+              <span id="callQualityTag" class="hidden px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">В эфире</span>
             </div>
             <div class="flex items-center gap-1">
-              <button id="openCallSettingsBtn" type="button" title="Резервная ссылка / настройки связи" class="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+              <button id="expandVideoBtn" type="button" title="Увеличить/уменьшить окно видео" class="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+              </button>
+              <button id="openCallSettingsBtn" type="button" title="Настройки связи и резервная ссылка" class="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
                 <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
               </button>
               <button id="collapseVideoBtn" type="button" title="Свернуть/развернуть видео" class="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
@@ -352,34 +325,30 @@
           </div>
 
           <div id="videoBody">
-            <!-- Video Streams Container -->
-            <div class="relative w-full h-40 bg-slate-800 rounded-2xl overflow-hidden mb-2.5 border border-slate-700">
-              <video id="remoteVideo" autoplay playsinline class="w-full h-full object-cover hidden"></video>
-              <div id="remoteVideoPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-3">
-                <div class="w-12 h-12 rounded-full bg-slate-700 flex items-center justify-center text-xl mb-1.5">🎧</div>
-                <div id="remotePlaceholderText" class="text-xs font-semibold text-slate-300">Нажмите «Позвонить» для старта урока</div>
-              </div>
-              <!-- Self PiP -->
-              <div class="absolute bottom-2 right-2 w-20 h-14 bg-slate-950 rounded-xl overflow-hidden border border-slate-600 shadow-lg">
-                <video id="localVideo" autoplay muted playsinline class="w-full h-full object-cover hidden"></video>
-                <div id="localVideoPlaceholder" class="w-full h-full flex items-center justify-center text-[10px] text-slate-400 font-semibold">Вы</div>
+            <!-- Incoming Call Banner -->
+            <div id="incomingCallBanner" class="hidden mb-2 p-2.5 rounded-xl bg-emerald-600 text-white flex items-center justify-between gap-2 animate-pulse">
+              <span id="incomingCallText" class="text-xs font-bold">📞 Партнёр в видеокомнате!</span>
+              <button id="acceptIncomingCallBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white text-emerald-700 text-xs font-extrabold shrink-0">Войти</button>
+            </div>
+
+            <!-- Video Frame / Placeholder -->
+            <div id="videoBoxContainer" class="relative w-full h-48 bg-slate-800 rounded-2xl overflow-hidden mb-2.5 border border-slate-700 transition-all duration-200">
+              <iframe id="videoCallFrame" title="HD Видеосвязь" class="hidden w-full h-full border-0" allow="camera; microphone; fullscreen; display-capture; autoplay; speaker-selection"></iframe>
+              <div id="videoIdlePlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
+                <div class="w-12 h-12 rounded-full bg-slate-700/80 flex items-center justify-center text-2xl mb-2">🎥</div>
+                <div class="text-xs font-bold text-slate-200">Общая HD видеокомната</div>
+                <div class="text-[11px] text-slate-400 mt-1">Нажмите кнопку ниже - вы и партнёр автоматически попадёте в одну комнату</div>
               </div>
             </div>
 
             <!-- Call Controls -->
-            <div class="flex items-center justify-center gap-2">
+            <div class="flex items-center gap-2">
               <button id="startCallBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
                 <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
-                <span id="startCallLabel">Позвонить</span>
+                <span id="startCallLabel">Включить видеосвязь</span>
               </button>
-              <button id="toggleMicBtn" type="button" title="Микрофон" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition-colors">
-                <i data-lucide="mic" class="w-4 h-4"></i>
-              </button>
-              <button id="toggleCamBtn" type="button" title="Камера" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition-colors">
-                <i data-lucide="camera" class="w-4 h-4"></i>
-              </button>
-              <button id="shareScreenBtn" type="button" title="Демонстрация экрана" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition-colors">
-                <i data-lucide="monitor-up" class="w-4 h-4"></i>
+              <button id="openVideoNewTabBtn" type="button" title="Открыть видеосвязь в отдельной вкладке" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors">
+                <i data-lucide="external-link" class="w-4 h-4"></i>
               </button>
             </div>
           </div>
@@ -401,7 +370,6 @@
         <!-- TAB 1: CHAT -->
         <div id="tabChat" class="flex-1 flex flex-col min-h-0">
           <div id="chatMessages" class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-slate-50/60"></div>
-          <!-- Quick Reactions -->
           <div class="px-3 py-1.5 border-t border-slate-100 flex items-center gap-1.5 bg-white">
             <button data-react="🔥" type="button" class="quick-react px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-indigo-50 text-sm transition-transform active:scale-90">🔥</button>
             <button data-react="🙌" type="button" class="quick-react px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-indigo-50 text-sm transition-transform active:scale-90">🙌</button>
@@ -425,12 +393,8 @@
               <input id="vocabRuInput" type="text" placeholder="Перевод" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
             <div class="flex gap-1.5">
-              <button type="submit" class="flex-1 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
-                + Добавить в словарь
-              </button>
-              <button id="openVocabQuizBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold">
-                Тренажёр
-              </button>
+              <button type="submit" class="flex-1 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Добавить в словарь</button>
+              <button id="openVocabQuizBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold">Тренажёр</button>
             </div>
           </form>
           <div id="vocabList" class="flex-1 overflow-y-auto p-2.5 space-y-2"></div>
@@ -500,7 +464,7 @@
     </div>
   </div>
 
-  <!-- Call Settings & Fallback Modal -->
+  <!-- Call Settings & Diagnostics Modal -->
   <div id="callSettingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
@@ -510,20 +474,21 @@
         </button>
       </div>
       <div class="space-y-3 text-xs">
-        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-          <div class="font-bold text-slate-700 mb-1">ID комнаты синхронизации</div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="font-bold text-slate-700">Канал синхронизации (WebSocket WSS)</div>
           <div id="roomIdDisplay" class="font-mono text-indigo-600 break-all">...</div>
+          <div id="brokerStatusDisplay" class="text-[11px] text-slate-500">Статус: подключение...</div>
         </div>
         <div>
-          <label class="block font-bold text-slate-600 mb-1">Резервная ссылка на звонок (Яндекс Телемост / VDO.Ninja)</label>
+          <label class="block font-bold text-slate-600 mb-1">Резервная ссылка на звонок (Яндекс Телемост и др.)</label>
           <div class="flex gap-1.5">
             <input id="backupCallUrlInput" type="url" placeholder="https://telemost.yandex.ru/j/..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <button id="openBackupCallBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold">Открыть</button>
           </div>
-          <p class="text-[11px] text-slate-400 mt-1">На случай если мобильный оператор или корпоративная сеть блокируют P2P WebRTC.</p>
+          <p class="text-[11px] text-slate-400 mt-1">Если встроенная видеокомната не откроется в сети ученика, можно быстро перейти на Яндекс Телемост.</p>
         </div>
         <div class="flex justify-between items-center pt-2">
-          <button id="reconnectPeerBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">Переподключить связь</button>
+          <button id="reconnectSyncBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">Переподключить синхр.</button>
           <button data-close-modal="callSettingsModal" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold">Готово</button>
         </div>
       </div>
@@ -648,16 +613,21 @@
     ];
 
     // ==================== APP STATE ====================
+    const TAB_CLIENT_ID = 'es26_' + Math.random().toString(36).slice(2, 10);
+
     const state = {
-      selectedRole: 'student', // 'student' | 'teacher'
-      studentId: null,         // 'andrey' | 'sofia'
+      selectedRole: 'student',
+      studentId: null,
       activeLessonId: null,
-      tool: 'interact',        // 'interact' | 'laser' | 'draw'
+      currentSlideIndex: 0,
+      tool: 'interact',
       whiteboardOn: false,
       syncEnabled: true,
       leftOpen: true,
       rightOpen: true,
       videoCollapsed: false,
+      videoExpanded: false,
+      videoActive: false,
       timerSeconds: 50 * 60,
       timerRunning: false,
       timerInterval: null,
@@ -678,13 +648,19 @@
       backupCallUrl: ''
     };
 
-    // PeerJS / WebRTC state
-    let peer = null;
-    let dataConn = null;
-    let mediaCall = null;
-    let localStream = null;
-    let micEnabled = true;
-    let camEnabled = true;
+    // MQTT Real-Time Sync State
+    const MQTT_BROKERS = [
+      { name: 'EMQX WSS', url: 'wss://broker.emqx.io:8084/mqtt' },
+      { name: 'HiveMQ WSS', url: 'wss://broker.hivemq.com:8884/mqtt' }
+    ];
+    let mqttClient = null;
+    let mqttBrokerIdx = 0;
+    let mqttTopic = '';
+    let heartbeatTimer = null;
+    let partnerLastSeen = 0;
+    let partnerWatchdog = null;
+    let brokerFailoverTimer = null;
+
     let isDrawing = false;
     let lastDrawPt = null;
     let cursorHideTimer = null;
@@ -700,13 +676,13 @@
           notes: state.notes,
           backupCallUrl: state.backupCallUrl
         };
-        localStorage.setItem('englishspace_v1', JSON.stringify(payload));
+        localStorage.setItem('englishspace_v2', JSON.stringify(payload));
       } catch (e) {}
     }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem('englishspace_v1');
+        const raw = localStorage.getItem('englishspace_v2');
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (parsed.customLessons) state.customLessons = parsed.customLessons;
@@ -746,7 +722,7 @@
         el.style.opacity = '0';
         el.style.transition = 'opacity 0.25s ease';
         setTimeout(() => el.remove(), 260);
-      }, 2600);
+      }, 2800);
     }
 
     function speakEnglish(text) {
@@ -803,7 +779,9 @@
     }
 
     function enterCabinet(studentId) {
+      stopVideoCall(false);
       state.studentId = studentId;
+      state.currentSlideIndex = 0;
       document.getElementById('entryScreen').classList.add('hidden');
       document.getElementById('classroomApp').classList.remove('hidden');
 
@@ -816,15 +794,17 @@
       document.getElementById('headerCabinetName').textContent = meta.name;
       document.getElementById('headerRoleBadge').textContent = isTeacher ? 'Режим учителя (Евгений)' : 'Кабинет ученика';
 
-      // Teacher-only controls visibility
       document.getElementById('teacherStudentSwitcher').classList.toggle('hidden', !isTeacher);
       document.getElementById('teacherStudentSwitcher').classList.toggle('flex', isTeacher);
       document.getElementById('awardStarBtn').classList.toggle('hidden', !isTeacher);
       document.getElementById('copyStudentLinkBtn').classList.toggle('hidden', !isTeacher);
       document.getElementById('copyStudentLinkBtn').classList.toggle('flex', isTeacher);
+      document.getElementById('pushSyncNowBtn').classList.toggle('hidden', !isTeacher);
+      document.getElementById('pushSyncNowBtn').classList.toggle('flex', isTeacher);
       document.getElementById('teacherLessonControls').classList.toggle('hidden', !isTeacher);
       document.getElementById('emptyAddLessonBtn').classList.toggle('hidden', !isTeacher);
       document.getElementById('emptyAddLessonBtn').classList.toggle('inline-flex', isTeacher);
+      document.getElementById('incomingCallBanner').classList.add('hidden');
 
       updateTeacherSwitcherStyles();
       renderStars();
@@ -842,7 +822,7 @@
       }
 
       resizeCanvas();
-      initPeerConnection();
+      initSyncChannel();
       if (window.lucide) window.lucide.createIcons();
     }
 
@@ -857,7 +837,7 @@
         : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800';
     }
 
-    // ==================== LESSONS & SYNC BRIDGE ====================
+    // ==================== LESSONS & FIXED UNIVERSAL SYNC BRIDGE ====================
     function renderLessonsList() {
       const sid = state.studentId;
       const lessons = getStudentLessons(sid);
@@ -918,7 +898,7 @@
 <script id="platform-sync-bridge">
 (function() {
   let isRemote = false;
-  let lastSlideIdx = -1;
+  let lastSlideIdx = 0;
 
   function getElPath(el) {
     if (!el || el === document.body || el === document.documentElement) return '';
@@ -951,29 +931,77 @@
     return 0;
   }
 
-  function checkSlide() {
-    const idx = detectSlide();
-    if (idx !== -1 && idx !== lastSlideIdx) {
-      lastSlideIdx = idx;
-      if (!isRemote) {
-        window.parent.postMessage({ source: 'lesson-bridge', type: 'slide', index: idx }, '*');
+  function isSlideNavButton(el) {
+    if (!el) return false;
+    const oc = (el.getAttribute('onclick') || '').toLowerCase();
+    if (oc.includes('nextslide') || oc.includes('prevslide') || oc.includes('showslide')) return true;
+    if (el.closest('.controls')) return true;
+    return false;
+  }
+
+  function syncSlideToTarget(targetIdx) {
+    const slides = document.querySelectorAll('.slide');
+    if (!slides.length || targetIdx < 0 || targetIdx >= slides.length) return;
+    let curIdx = detectSlide();
+    if (curIdx === targetIdx) return;
+
+    // Prefer calling lesson's own nextSlide/prevSlide so internal let currentSlide stays in sync!
+    if (typeof window.nextSlide === 'function' && typeof window.prevSlide === 'function') {
+      let guard = 0;
+      while (curIdx < targetIdx && guard < 60) {
+        window.nextSlide();
+        curIdx = detectSlide();
+        guard++;
       }
+      while (curIdx > targetIdx && guard < 60) {
+        window.prevSlide();
+        curIdx = detectSlide();
+        guard++;
+      }
+      lastSlideIdx = detectSlide();
+      return;
     }
+
+    if (typeof window.showSlide === 'function') {
+      window.showSlide(targetIdx);
+      lastSlideIdx = targetIdx;
+      return;
+    }
+
+    slides.forEach((s, i) => s.classList.toggle('active', i === targetIdx));
+    lastSlideIdx = targetIdx;
   }
 
   document.addEventListener('click', function(e) {
     if (isRemote) return;
     const target = e.target.closest('button, a, [onclick], .chunk-card, .grammar-box, .gap-wrapper, .vocab-lookup, .verb-target, .num-pill, .stage-btn, .reset-btn, .spin-btn, .vocab-modal-close') || e.target;
+    if (isSlideNavButton(target)) {
+      setTimeout(function() {
+        const idx = detectSlide();
+        if (idx !== -1 && idx !== lastSlideIdx) {
+          lastSlideIdx = idx;
+          window.parent.postMessage({ source: 'lesson-bridge', type: 'slide', index: idx }, '*');
+        }
+      }, 40);
+      return;
+    }
     const path = getElPath(target);
     if (path) {
       window.parent.postMessage({ source: 'lesson-bridge', type: 'click', path: path }, '*');
     }
-    setTimeout(checkSlide, 60);
   }, true);
 
   document.addEventListener('keydown', function(e) {
     if (isRemote) return;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') setTimeout(checkSlide, 60);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      setTimeout(function() {
+        const idx = detectSlide();
+        if (idx !== -1 && idx !== lastSlideIdx) {
+          lastSlideIdx = idx;
+          window.parent.postMessage({ source: 'lesson-bridge', type: 'slide', index: idx }, '*');
+        }
+      }, 40);
+    }
   });
 
   document.addEventListener('input', function(e) {
@@ -997,17 +1025,7 @@
         const el = document.querySelector(msg.path);
         if (el) el.click();
       } else if (msg.type === 'slide' && typeof msg.index === 'number') {
-        if (typeof window.showSlide === 'function') {
-          window.currentSlide = msg.index;
-          window.showSlide(msg.index);
-          lastSlideIdx = msg.index;
-        } else {
-          const slides = document.querySelectorAll('.slide');
-          if (slides[msg.index]) {
-            slides.forEach((s, i) => s.classList.toggle('active', i === msg.index));
-            lastSlideIdx = msg.index;
-          }
-        }
+        syncSlideToTarget(msg.index);
       } else if (msg.type === 'input' && msg.path) {
         const el = document.querySelector(msg.path);
         if (el) {
@@ -1017,7 +1035,7 @@
         }
       }
     } catch (err) {}
-    setTimeout(function() { isRemote = false; }, 70);
+    setTimeout(function() { isRemote = false; }, 80);
   });
 })();
 <\/script>`;
@@ -1027,12 +1045,13 @@
       return rawHtml + bridgeScript;
     }
 
-    async function openLesson(lessonId, broadcast = true) {
+    async function openLesson(lessonId, broadcast = true, targetSlide = 0) {
       const lessons = getStudentLessons(state.studentId);
       const lesson = lessons.find(l => l.id === lessonId);
       if (!lesson) return;
 
       state.activeLessonId = lesson.id;
+      state.currentSlideIndex = targetSlide || 0;
       document.getElementById('emptyLessonState').classList.add('hidden');
       document.getElementById('lessonStage').classList.remove('hidden');
       document.getElementById('lessonFooterBar').classList.remove('hidden');
@@ -1067,12 +1086,20 @@
       }
 
       const frame = document.getElementById('lessonFrame');
+      frame.onload = () => {
+        if (targetSlide > 0 && frame.contentWindow) {
+          setTimeout(() => {
+            frame.contentWindow.postMessage({ source: 'platform-host', type: 'slide', index: targetSlide }, '*');
+          }, 180);
+        }
+      };
       frame.srcdoc = injectSyncBridge(htmlContent);
 
       if (broadcast) {
-        sendPeerData({
+        publishSync({
           type: 'open_lesson',
           lessonId: lesson.id,
+          slideIndex: targetSlide || 0,
           customLesson: lesson.rawHtml ? lesson : null
         });
       }
@@ -1096,18 +1123,18 @@
     window.addEventListener('message', (e) => {
       const msg = e.data;
       if (!msg || msg.source !== 'lesson-bridge') return;
+      if (msg.type === 'slide' && typeof msg.index === 'number') {
+        state.currentSlideIndex = msg.index;
+      }
       if (!state.syncEnabled) return;
-      sendPeerData({ type: 'lesson_event', payload: msg });
+      publishSync({ type: 'lesson_event', payload: msg });
     });
 
-    // ==================== PEERJS REAL-TIME SYNC & VIDEO CALL ====================
-    function getRoomIds() {
-      const hostSlug = (location.hostname || 'local').replace(/[^a-zA-Z0-9]/g, '').slice(0, 14) || 'local';
-      const prefix = `es26-${hostSlug}-${state.studentId}`;
-      const myId = `${prefix}-${state.selectedRole}`;
-      const partnerRole = state.selectedRole === 'teacher' ? 'student' : 'teacher';
-      const partnerId = `${prefix}-${partnerRole}`;
-      return { myId, partnerId, prefix };
+    // ==================== RELIABLE MQTT OVER WSS SYNC CHANNEL ====================
+    function getRoomKey() {
+      const hostSlug = (location.hostname || 'local').replace(/[^a-zA-Z0-9]/g, '').toLowerCase().slice(0, 18) || 'local';
+      const pathSlug = (location.pathname || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase().slice(0, 14) || 'root';
+      return `es26_${hostSlug}_${pathSlug}_${state.studentId}`;
     }
 
     function setConnectionStatus(status, label) {
@@ -1127,114 +1154,145 @@
       }
     }
 
-    function destroyPeer() {
-      try { if (dataConn) dataConn.close(); } catch (e) {}
-      try { if (mediaCall) mediaCall.close(); } catch (e) {}
-      try { if (peer) peer.destroy(); } catch (e) {}
-      dataConn = null;
-      mediaCall = null;
-      peer = null;
+    function teardownSyncChannel() {
+      clearInterval(heartbeatTimer);
+      clearInterval(partnerWatchdog);
+      clearTimeout(brokerFailoverTimer);
+      partnerLastSeen = 0;
+      if (mqttClient) {
+        try { mqttClient.end(true); } catch (e) {}
+        mqttClient = null;
+      }
     }
 
-    function initPeerConnection() {
-      destroyPeer();
-      const { myId, partnerId, prefix } = getRoomIds();
-      document.getElementById('roomIdDisplay').textContent = `${prefix} (вы: ${state.selectedRole})`;
+    function initSyncChannel(brokerIndex = 0) {
+      teardownSyncChannel();
+      mqttBrokerIdx = brokerIndex % MQTT_BROKERS.length;
+      const roomKey = getRoomKey();
+      mqttTopic = `englishspace/v2/${roomKey}/events`;
+      document.getElementById('roomIdDisplay').textContent = roomKey;
 
-      if (typeof Peer === 'undefined') {
-        setConnectionStatus('offline', 'Локальный режим');
+      if (typeof mqtt === 'undefined') {
+        setConnectionStatus('offline', 'Автономный режим');
+        document.getElementById('brokerStatusDisplay').textContent = 'Библиотека синхронизации недоступна';
         return;
       }
 
+      const broker = MQTT_BROKERS[mqttBrokerIdx];
       setConnectionStatus('waiting', 'Подключение...');
+      document.getElementById('brokerStatusDisplay').textContent = `Подключение к ${broker.name}...`;
+
+      let connected = false;
       try {
-        peer = new Peer(myId, {
-          config: {
-            iceServers: [
-              { urls: 'stun:stun.l.google.com:19302' },
-              { urls: 'stun:stun1.l.google.com:19302' },
-              { urls: 'stun:stun.cloudflare.com:3478' }
-            ]
-          }
+        mqttClient = mqtt.connect(broker.url, {
+          clientId: `${TAB_CLIENT_ID}_${Date.now().toString(36)}`,
+          clean: true,
+          connectTimeout: 7000,
+          reconnectPeriod: 3000
         });
 
-        peer.on('open', () => {
+        brokerFailoverTimer = setTimeout(() => {
+          if (!connected && mqttBrokerIdx < MQTT_BROKERS.length - 1) {
+            initSyncChannel(mqttBrokerIdx + 1);
+          }
+        }, 7500);
+
+        mqttClient.on('connect', () => {
+          connected = true;
+          clearTimeout(brokerFailoverTimer);
+          mqttClient.subscribe(mqttTopic, { qos: 0 });
           const partnerName = state.selectedRole === 'teacher' ? STUDENTS_META[state.studentId].name : 'Евгений';
           setConnectionStatus('waiting', `Ожидание: ${partnerName}`);
-          tryConnectData(partnerId);
-        });
+          document.getElementById('brokerStatusDisplay').textContent = `Подключено (${broker.name})`;
 
-        peer.on('connection', (conn) => {
-          setupDataConn(conn);
-        });
+          sendHello();
+          clearInterval(heartbeatTimer);
+          heartbeatTimer = setInterval(sendHello, 4000);
 
-        peer.on('call', async (incomingCall) => {
-          showToast('Входящий видеозвонок...', 'info');
-          try {
-            if (!localStream) {
-              localStream = await getMediaStream();
+          clearInterval(partnerWatchdog);
+          partnerWatchdog = setInterval(() => {
+            if (partnerLastSeen > 0 && Date.now() - partnerLastSeen > 12000) {
+              partnerLastSeen = 0;
+              setConnectionStatus('waiting', `Ожидание: ${partnerName}`);
             }
-            incomingCall.answer(localStream);
-            attachMediaCall(incomingCall);
-          } catch (err) {
-            incomingCall.answer();
-            attachMediaCall(incomingCall);
-          }
+          }, 4000);
         });
 
-        peer.on('error', (err) => {
-          if (err && err.type === 'peer-unavailable') {
-            // Partner not online yet; retry gently
-            setTimeout(() => {
-              if (peer && !peer.destroyed && (!dataConn || !dataConn.open)) {
-                tryConnectData(partnerId);
-              }
-            }, 4500);
-          } else {
-            setConnectionStatus('offline', 'Автономный режим');
-          }
+        mqttClient.on('message', (topic, messageBuffer) => {
+          if (topic !== mqttTopic) return;
+          try {
+            const data = JSON.parse(messageBuffer.toString());
+            if (!data || data.senderId === TAB_CLIENT_ID) return;
+            handleSyncMessage(data);
+          } catch (e) {}
+        });
+
+        mqttClient.on('error', () => {
+          document.getElementById('brokerStatusDisplay').textContent = `Ошибка ${broker.name}, переподключение...`;
         });
       } catch (e) {
         setConnectionStatus('offline', 'Автономный режим');
       }
     }
 
-    function tryConnectData(partnerId) {
-      if (!peer || peer.destroyed) return;
+    function publishSync(payload) {
+      if (!mqttClient || !mqttClient.connected || !mqttTopic) return;
       try {
-        const conn = peer.connect(partnerId, { reliable: true });
-        setupDataConn(conn);
+        const full = Object.assign({
+          senderId: TAB_CLIENT_ID,
+          role: state.selectedRole,
+          ts: Date.now()
+        }, payload);
+        mqttClient.publish(mqttTopic, JSON.stringify(full), { qos: 0 });
       } catch (e) {}
     }
 
-    function setupDataConn(conn) {
-      dataConn = conn;
-      conn.on('open', () => {
-        const partnerName = state.selectedRole === 'teacher' ? STUDENTS_META[state.studentId].name : 'Евгений';
+    function sendHello() {
+      const myName = state.selectedRole === 'teacher' ? 'Евгений' : STUDENTS_META[state.studentId].name;
+      publishSync({ type: 'hello', name: myName, videoActive: state.videoActive });
+    }
+
+    function pushFullStateToStudent() {
+      if (state.selectedRole !== 'teacher' || !state.activeLessonId) return;
+      const lessons = getStudentLessons(state.studentId);
+      const lesson = lessons.find(l => l.id === state.activeLessonId);
+      publishSync({
+        type: 'state_sync',
+        lessonId: state.activeLessonId,
+        slideIndex: state.currentSlideIndex || 0,
+        whiteboardOn: state.whiteboardOn,
+        customLesson: (lesson && lesson.rawHtml) ? lesson : null
+      });
+    }
+
+    function handleSyncMessage(data) {
+      if (data.type === 'hello') {
+        const wasOffline = partnerLastSeen === 0;
+        partnerLastSeen = Date.now();
+        const partnerName = data.name || (state.selectedRole === 'teacher' ? STUDENTS_META[state.studentId].name : 'Евгений');
         setConnectionStatus('online', `Онлайн: ${partnerName}`);
-        showToast(`${partnerName} подключился к уроку!`, 'success');
-      });
-      conn.on('data', handlePeerData);
-      conn.on('close', () => {
-        const partnerName = state.selectedRole === 'teacher' ? STUDENTS_META[state.studentId].name : 'Евгений';
-        setConnectionStatus('waiting', `Ожидание: ${partnerName}`);
-      });
-    }
-
-    function sendPeerData(payload) {
-      if (dataConn && dataConn.open) {
-        try { dataConn.send(payload); } catch (e) {}
-      }
-    }
-
-    function handlePeerData(data) {
-      if (!data || !data.type) return;
-      if (data.type === 'lesson_event' && state.syncEnabled) {
-        const frame = document.getElementById('lessonFrame');
-        if (frame && frame.contentWindow) {
-          frame.contentWindow.postMessage(Object.assign({ source: 'platform-host' }, data.payload), '*');
+        if (wasOffline) {
+          showToast(`${partnerName} в классе! Синхронизация активна`, 'success');
+          if (state.selectedRole === 'teacher') {
+            setTimeout(pushFullStateToStudent, 400);
+          }
         }
-      } else if (data.type === 'open_lesson') {
+        if (data.videoActive && !state.videoActive) {
+          showIncomingCallBanner(partnerName);
+        }
+        return;
+      }
+
+      if (data.type === 'call_invite') {
+        if (!state.videoActive) {
+          showIncomingCallBanner(data.from || 'Партнёр');
+          playStarChime();
+          showToast(`📞 ${data.from || 'Партнёр'} приглашает в видеозвонок`, 'success');
+        }
+        return;
+      }
+
+      if (data.type === 'state_sync' && state.syncEnabled) {
         if (data.customLesson) {
           const list = state.customLessons[state.studentId] || [];
           if (!list.some(l => l.id === data.customLesson.id)) {
@@ -1243,7 +1301,40 @@
             saveState();
           }
         }
-        openLesson(data.lessonId, false);
+        if (data.lessonId && data.lessonId !== state.activeLessonId) {
+          openLesson(data.lessonId, false, data.slideIndex || 0);
+        } else if (typeof data.slideIndex === 'number' && data.slideIndex !== state.currentSlideIndex) {
+          state.currentSlideIndex = data.slideIndex;
+          const frame = document.getElementById('lessonFrame');
+          if (frame && frame.contentWindow) {
+            frame.contentWindow.postMessage({ source: 'platform-host', type: 'slide', index: data.slideIndex }, '*');
+          }
+        }
+        if (typeof data.whiteboardOn === 'boolean' && data.whiteboardOn !== state.whiteboardOn) {
+          setWhiteboard(data.whiteboardOn, false);
+        }
+        return;
+      }
+
+      if (data.type === 'lesson_event' && state.syncEnabled) {
+        const payload = data.payload;
+        if (payload && payload.type === 'slide' && typeof payload.index === 'number') {
+          state.currentSlideIndex = payload.index;
+        }
+        const frame = document.getElementById('lessonFrame');
+        if (frame && frame.contentWindow) {
+          frame.contentWindow.postMessage(Object.assign({ source: 'platform-host' }, payload), '*');
+        }
+      } else if (data.type === 'open_lesson' && state.syncEnabled) {
+        if (data.customLesson) {
+          const list = state.customLessons[state.studentId] || [];
+          if (!list.some(l => l.id === data.customLesson.id)) {
+            list.push(data.customLesson);
+            state.customLessons[state.studentId] = list;
+            saveState();
+          }
+        }
+        openLesson(data.lessonId, false, data.slideIndex || 0);
       } else if (data.type === 'cursor') {
         showRemoteCursor(data.x, data.y, data.name);
       } else if (data.type === 'draw') {
@@ -1270,70 +1361,55 @@
       }
     }
 
-    async function getMediaStream() {
-      return navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-      });
+    // ==================== HD VIDEO CALL (EMBEDDED VDO.NINJA WITH TURN) ====================
+    function getVdoNinjaUrl() {
+      const room = getRoomKey();
+      const label = state.selectedRole === 'teacher' ? 'Евгений' : STUDENTS_META[state.studentId].name;
+      return `https://vdo.ninja/?room=${encodeURIComponent(room)}&label=${encodeURIComponent(label)}&cleanoutput&autostart&denoise&autogain&hideheader&ln=ru`;
     }
 
-    function attachMediaCall(call) {
-      mediaCall = call;
-      call.on('stream', (remoteStream) => {
-        const rv = document.getElementById('remoteVideo');
-        rv.srcObject = remoteStream;
-        rv.classList.remove('hidden');
-        document.getElementById('remoteVideoPlaceholder').classList.add('hidden');
-        document.getElementById('callQualityTag').classList.remove('hidden');
-      });
-      call.on('close', () => {
-        document.getElementById('remoteVideo').classList.add('hidden');
-        document.getElementById('remoteVideoPlaceholder').classList.remove('hidden');
-        document.getElementById('callQualityTag').classList.add('hidden');
-      });
+    function showIncomingCallBanner(partnerName) {
+      const banner = document.getElementById('incomingCallBanner');
+      document.getElementById('incomingCallText').textContent = `📞 ${partnerName} включил видеосвязь!`;
+      banner.classList.remove('hidden');
     }
 
-    async function toggleVideoCall() {
+    function startVideoCall() {
+      const frame = document.getElementById('videoCallFrame');
+      const placeholder = document.getElementById('videoIdlePlaceholder');
       const btn = document.getElementById('startCallBtn');
       const label = document.getElementById('startCallLabel');
 
-      if (localStream) {
-        // End call
-        localStream.getTracks().forEach(t => t.stop());
-        localStream = null;
-        if (mediaCall) { try { mediaCall.close(); } catch (e) {} mediaCall = null; }
-        document.getElementById('localVideo').classList.add('hidden');
-        document.getElementById('localVideoPlaceholder').classList.remove('hidden');
-        document.getElementById('remoteVideo').classList.add('hidden');
-        document.getElementById('remoteVideoPlaceholder').classList.remove('hidden');
-        document.getElementById('callQualityTag').classList.add('hidden');
-        btn.className = 'flex-1 py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors';
-        label.textContent = 'Позвонить';
-        showToast('Звонок завершён');
-        return;
-      }
+      state.videoActive = true;
+      frame.src = getVdoNinjaUrl();
+      frame.classList.remove('hidden');
+      placeholder.classList.add('hidden');
+      document.getElementById('incomingCallBanner').classList.add('hidden');
+      document.getElementById('callQualityTag').classList.remove('hidden');
 
-      try {
-        localStream = await getMediaStream();
-        const lv = document.getElementById('localVideo');
-        lv.srcObject = localStream;
-        lv.classList.remove('hidden');
-        document.getElementById('localVideoPlaceholder').classList.add('hidden');
+      btn.className = 'flex-1 py-2 px-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors';
+      label.textContent = 'Завершить звонок';
 
-        btn.className = 'flex-1 py-2 px-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors';
-        label.textContent = 'Завершить';
+      const myName = state.selectedRole === 'teacher' ? 'Евгений' : STUDENTS_META[state.studentId].name;
+      publishSync({ type: 'call_invite', from: myName });
+      showToast('Видеокомната запущена - разрешите камеру и микрофон', 'success');
+    }
 
-        const { partnerId } = getRoomIds();
-        if (peer && !peer.destroyed) {
-          const call = peer.call(partnerId, localStream);
-          if (call) attachMediaCall(call);
-          showToast('Камера и микрофон включены - соединяем...', 'success');
-        } else {
-          showToast('Камера включена (локальный режим)', 'info');
-        }
-      } catch (err) {
-        showToast('Нет доступа к камере/микрофону - проверьте разрешения браузера', 'error');
-      }
+    function stopVideoCall(notify = true) {
+      const frame = document.getElementById('videoCallFrame');
+      const placeholder = document.getElementById('videoIdlePlaceholder');
+      const btn = document.getElementById('startCallBtn');
+      const label = document.getElementById('startCallLabel');
+
+      state.videoActive = false;
+      frame.src = 'about:blank';
+      frame.classList.add('hidden');
+      placeholder.classList.remove('hidden');
+      document.getElementById('callQualityTag').classList.add('hidden');
+
+      btn.className = 'flex-1 py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors';
+      label.textContent = 'Включить видеосвязь';
+      if (notify) showToast('Звонок завершён');
     }
 
     // ==================== ANNOTATION, LASER & WHITEBOARD ====================
@@ -1372,12 +1448,12 @@
       document.getElementById('toggleWhiteboardBtn').classList.toggle('active', on);
       if (on) setTool('draw');
       else setTool('interact');
-      if (broadcast) sendPeerData({ type: 'whiteboard', on });
+      if (broadcast) publishSync({ type: 'whiteboard', on });
     }
 
     function clearCanvas(broadcast = true) {
       ctx2d.clearRect(0, 0, canvas.width, canvas.height);
-      if (broadcast) sendPeerData({ type: 'clear_draw' });
+      if (broadcast) publishSync({ type: 'clear_draw' });
     }
 
     function drawSegmentNormalized(x1, y1, x2, y2, color) {
@@ -1410,6 +1486,7 @@
       };
     }
 
+    let lastCursorSent = 0;
     canvas.addEventListener('pointerdown', (e) => {
       if (state.tool === 'draw') {
         isDrawing = true;
@@ -1421,12 +1498,15 @@
       const pt = getCanvasNormPoint(e);
       const myName = state.selectedRole === 'teacher' ? 'Евгений' : STUDENTS_META[state.studentId].name;
       if (state.tool === 'laser') {
-        sendPeerData({ type: 'cursor', x: pt.x, y: pt.y, name: myName });
         showRemoteCursor(pt.x, pt.y, myName);
+        if (Date.now() - lastCursorSent > 50) {
+          lastCursorSent = Date.now();
+          publishSync({ type: 'cursor', x: pt.x, y: pt.y, name: myName });
+        }
       } else if (state.tool === 'draw' && isDrawing && lastDrawPt) {
         const color = document.getElementById('penColorPicker').value;
         drawSegmentNormalized(lastDrawPt.x, lastDrawPt.y, pt.x, pt.y, color);
-        sendPeerData({ type: 'draw', x1: lastDrawPt.x, y1: lastDrawPt.y, x2: pt.x, y2: pt.y, color });
+        publishSync({ type: 'draw', x1: lastDrawPt.x, y1: lastDrawPt.y, x2: pt.x, y2: pt.y, color });
         lastDrawPt = pt;
       }
     });
@@ -1476,7 +1556,7 @@
       const msg = { sender, role: state.selectedRole, text: text.trim(), time };
       state.chat[state.studentId].push(msg);
       renderChat();
-      sendPeerData({ type: 'chat', msg });
+      publishSync({ type: 'chat', msg });
     }
 
     function renderVocab() {
@@ -1555,7 +1635,8 @@
     document.getElementById('enterSofiaBtn').addEventListener('click', () => enterCabinet('sofia'));
 
     document.getElementById('backToEntryBtn').addEventListener('click', () => {
-      destroyPeer();
+      stopVideoCall(false);
+      teardownSyncChannel();
       document.getElementById('classroomApp').classList.add('hidden');
       document.getElementById('entryScreen').classList.remove('hidden');
       updateEntryUI();
@@ -1581,7 +1662,13 @@
       document.getElementById('videoBody').classList.toggle('hidden', state.videoCollapsed);
     });
 
-    // Toolbar controls
+    document.getElementById('expandVideoBtn').addEventListener('click', () => {
+      state.videoExpanded = !state.videoExpanded;
+      const box = document.getElementById('videoBoxContainer');
+      box.classList.toggle('h-48', !state.videoExpanded);
+      box.classList.toggle('h-80', state.videoExpanded);
+    });
+
     document.getElementById('toolInteractBtn').addEventListener('click', () => setTool('interact'));
     document.getElementById('toolLaserBtn').addEventListener('click', () => setTool('laser'));
     document.getElementById('toolDrawBtn').addEventListener('click', () => setTool('draw'));
@@ -1601,16 +1688,19 @@
       if (window.lucide) window.lucide.createIcons();
     });
 
-    // Stars
+    document.getElementById('pushSyncNowBtn').addEventListener('click', () => {
+      pushFullStateToStudent();
+      showToast('Отправлена синхронизация на ваш текущий слайд', 'success');
+    });
+
     document.getElementById('awardStarBtn').addEventListener('click', () => {
       state.stars[state.studentId] = (state.stars[state.studentId] || 0) + 1;
       saveState();
       renderStars();
       celebrateStar();
-      sendPeerData({ type: 'star', count: state.stars[state.studentId] });
+      publishSync({ type: 'star', count: state.stars[state.studentId] });
     });
 
-    // Timer
     document.getElementById('timerToggleBtn').addEventListener('click', () => {
       if (state.timerRunning) {
         clearInterval(state.timerInterval);
@@ -1638,14 +1728,11 @@
       showToast('Таймер сброшен на 50:00');
     });
 
-    // Copy student link
     document.getElementById('copyStudentLinkBtn').addEventListener('click', () => {
       const base = location.origin + location.pathname;
-      const url = `${base}?student=${state.studentId}`;
-      copyTextSafe(url);
+      copyTextSafe(`${base}?student=${state.studentId}`);
     });
 
-    // Complete & Next lesson
     document.getElementById('markCompleteBtn').addEventListener('click', () => {
       if (!state.activeLessonId) return;
       const list = state.completedLessons[state.studentId] || [];
@@ -1668,53 +1755,16 @@
       }
     });
 
-    // Video controls
-    document.getElementById('startCallBtn').addEventListener('click', toggleVideoCall);
-
-    document.getElementById('toggleMicBtn').addEventListener('click', () => {
-      micEnabled = !micEnabled;
-      if (localStream) localStream.getAudioTracks().forEach(t => t.enabled = micEnabled);
-      const btn = document.getElementById('toggleMicBtn');
-      btn.className = micEnabled
-        ? 'p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition-colors'
-        : 'p-2 rounded-xl bg-rose-600 text-white transition-colors';
-      showToast(micEnabled ? 'Микрофон включён' : 'Микрофон выключен');
+    // Video buttons
+    document.getElementById('startCallBtn').addEventListener('click', () => {
+      if (state.videoActive) stopVideoCall(true);
+      else startVideoCall();
     });
-
-    document.getElementById('toggleCamBtn').addEventListener('click', () => {
-      camEnabled = !camEnabled;
-      if (localStream) localStream.getVideoTracks().forEach(t => t.enabled = camEnabled);
-      const btn = document.getElementById('toggleCamBtn');
-      btn.className = camEnabled
-        ? 'p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition-colors'
-        : 'p-2 rounded-xl bg-rose-600 text-white transition-colors';
-      showToast(camEnabled ? 'Камера включена' : 'Камера выключена');
+    document.getElementById('acceptIncomingCallBtn').addEventListener('click', () => {
+      startVideoCall();
     });
-
-    document.getElementById('shareScreenBtn').addEventListener('click', async () => {
-      try {
-        const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
-        const videoTrack = screenStream.getVideoTracks()[0];
-        if (mediaCall && mediaCall.peerConnection) {
-          const sender = mediaCall.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
-          if (sender) sender.replaceTrack(videoTrack);
-        }
-        document.getElementById('localVideo').srcObject = screenStream;
-        document.getElementById('localVideo').classList.remove('hidden');
-        showToast('Демонстрация экрана запущена', 'success');
-        videoTrack.onended = () => {
-          if (localStream) {
-            document.getElementById('localVideo').srcObject = localStream;
-            if (mediaCall && mediaCall.peerConnection) {
-              const sender = mediaCall.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
-              const camTrack = localStream.getVideoTracks()[0];
-              if (sender && camTrack) sender.replaceTrack(camTrack);
-            }
-          }
-        };
-      } catch (e) {
-        showToast('Демонстрация экрана отменена или недоступна', 'error');
-      }
+    document.getElementById('openVideoNewTabBtn').addEventListener('click', () => {
+      window.open(getVdoNinjaUrl(), '_blank', 'noopener,noreferrer');
     });
 
     // Right sidebar tabs
@@ -1729,7 +1779,6 @@
       });
     });
 
-    // Chat form & quick reactions
     document.getElementById('chatForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const input = document.getElementById('chatInput');
@@ -1741,7 +1790,6 @@
       btn.addEventListener('click', () => sendChatMessage(btn.dataset.react));
     });
 
-    // Vocab form & list delegation
     document.getElementById('vocabForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const en = document.getElementById('vocabEnInput').value.trim();
@@ -1752,7 +1800,7 @@
       state.vocab[state.studentId] = list;
       saveState();
       renderVocab();
-      sendPeerData({ type: 'vocab_sync', list });
+      publishSync({ type: 'vocab_sync', list });
       document.getElementById('vocabEnInput').value = '';
       document.getElementById('vocabRuInput').value = '';
     });
@@ -1768,7 +1816,7 @@
           item.learned = !item.learned;
           saveState();
           renderVocab();
-          sendPeerData({ type: 'vocab_sync', list });
+          publishSync({ type: 'vocab_sync', list });
         }
         return;
       }
@@ -1777,11 +1825,10 @@
         state.vocab[state.studentId] = (state.vocab[state.studentId] || []).filter(x => x.id !== delBtn.dataset.del);
         saveState();
         renderVocab();
-        sendPeerData({ type: 'vocab_sync', list: state.vocab[state.studentId] });
+        publishSync({ type: 'vocab_sync', list: state.vocab[state.studentId] });
       }
     });
 
-    // Vocab Quiz Modal
     function showQuizCard() {
       const list = state.vocab[state.studentId] || [];
       if (!list.length) return;
@@ -1814,18 +1861,16 @@
       showQuizCard();
     });
 
-    // Notes sync & Verbs search
     document.getElementById('sharedNotesArea').addEventListener('input', (e) => {
       state.notes[state.studentId] = e.target.value;
       saveState();
-      sendPeerData({ type: 'notes_sync', text: e.target.value });
+      publishSync({ type: 'notes_sync', text: e.target.value });
     });
 
     document.getElementById('verbSearchInput').addEventListener('input', (e) => {
       renderIrregularVerbs(e.target.value);
     });
 
-    // Add HTML Lesson Modal
     function openAddLessonModal() {
       document.getElementById('addLessonModal').classList.remove('hidden');
     }
@@ -1872,7 +1917,6 @@
       showToast('Урок добавлен и открыт!', 'success');
     });
 
-    // Other modals
     document.getElementById('openCallSettingsBtn').addEventListener('click', () => {
       document.getElementById('callSettingsModal').classList.remove('hidden');
     });
@@ -1889,9 +1933,9 @@
         showToast('Вставьте корректную https:// ссылку на звонок', 'error');
       }
     });
-    document.getElementById('reconnectPeerBtn').addEventListener('click', () => {
-      initPeerConnection();
-      showToast('Переподключение к комнате...');
+    document.getElementById('reconnectSyncBtn').addEventListener('click', () => {
+      initSyncChannel((mqttBrokerIdx + 1) % MQTT_BROKERS.length);
+      showToast('Переподключение канала синхронизации...');
     });
 
     document.querySelectorAll('[data-close-modal]').forEach(btn => {
@@ -1910,7 +1954,6 @@
       updateTimerDisplay();
       if (window.lucide) window.lucide.createIcons();
 
-      // Check direct URL params: ?student=andrey&role=teacher
       const params = new URLSearchParams(location.search);
       const qStudent = params.get('student');
       const qRole = params.get('role');
