@@ -73,10 +73,10 @@
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col">
 
-  <!-- ==================== 1. ENTRY / CABINET SELECTION SCREEN ==================== -->
-  <div id="entryScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-indigo-50 via-white to-sky-50 flex flex-col items-center justify-center p-4 overflow-y-auto">
-    <div class="max-w-3xl w-full">
-      <div class="text-center mb-8">
+  <!-- ==================== 1. ENTRY / CABINETS & ADMIN SCREEN ==================== -->
+  <div id="entryScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-indigo-50 via-white to-sky-50 flex flex-col items-center p-4 sm:p-8 overflow-y-auto">
+    <div class="max-w-4xl w-full my-auto">
+      <div class="text-center mb-7">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-100 text-indigo-700 font-semibold text-xs mb-3">
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Онлайн-школа английского Евгения Бурлева</span>
@@ -85,59 +85,44 @@
           English<span class="text-indigo-600">Space</span>
         </h1>
         <p class="text-slate-500 mt-2 text-sm sm:text-base">
-          Выберите кабинет без регистрации - общий каталог уроков, синхронная работа и HD видеосвязь
+          Выберите кабинет без регистрации - общий каталог уроков по уровням, синхронный класс и HD видеосвязь
         </p>
       </div>
 
-      <div class="flex justify-center mb-6">
+      <!-- Role Switcher -->
+      <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
         <div class="inline-flex bg-white p-1 rounded-2xl shadow-sm border border-slate-200">
           <button id="roleStudentBtn" type="button" class="px-5 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm flex items-center gap-2">
             <i data-lucide="graduation-cap" class="w-4 h-4"></i>
             Я ученик
           </button>
           <button id="roleTeacherBtn" type="button" class="px-5 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-2">
-            <i data-lucide="presentation" class="w-4 h-4"></i>
-            Я учитель (Евгений)
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            Учитель / Админ (Евгений)
           </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <button id="enterAndreyBtn" type="button" class="group text-left bg-white rounded-3xl p-6 border-2 border-slate-200 hover:border-indigo-500 hover:shadow-xl transition-all duration-200 flex flex-col justify-between relative overflow-hidden">
-          <div class="absolute top-0 right-0 w-28 h-28 bg-indigo-50 rounded-bl-full -mr-6 -mt-6 transition-transform group-hover:scale-110"></div>
-          <div class="relative z-10">
-            <div class="flex items-center justify-between mb-4">
-              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center text-2xl font-extrabold shadow-md">А</div>
-              <span id="andreyBadgeCount" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">1 урок готов</span>
-            </div>
-            <h2 class="text-2xl font-extrabold text-slate-900">Андрей</h2>
-            <p class="text-sm text-slate-500 mt-1">Уровень Starter - интерактивные слайды, диалоги и игры</p>
-          </div>
-          <div class="relative z-10 mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-indigo-600 font-bold text-sm">
-            <span class="entry-action-label">Войти в кабинет</span>
-            <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1"></i>
-          </div>
-        </button>
-
-        <button id="enterSofiaBtn" type="button" class="group text-left bg-white rounded-3xl p-6 border-2 border-slate-200 hover:border-pink-500 hover:shadow-xl transition-all duration-200 flex flex-col justify-between relative overflow-hidden">
-          <div class="absolute top-0 right-0 w-28 h-28 bg-pink-50 rounded-bl-full -mr-6 -mt-6 transition-transform group-hover:scale-110"></div>
-          <div class="relative z-10">
-            <div class="flex items-center justify-between mb-4">
-              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 text-white flex items-center justify-center text-2xl font-extrabold shadow-md">С</div>
-              <span id="sofiaBadgeCount" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200">Готов к урокам</span>
-            </div>
-            <h2 class="text-2xl font-extrabold text-slate-900">Софья</h2>
-            <p class="text-sm text-slate-500 mt-1">Персональный кабинет - HTML-уроки, словарь и видеосвязь</p>
-          </div>
-          <div class="relative z-10 mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-pink-600 font-bold text-sm">
-            <span class="entry-action-label">Войти в кабинет</span>
-            <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1"></i>
-          </div>
-        </button>
+      <!-- Admin Quick Bar (visible only in Teacher/Admin mode) -->
+      <div id="entryAdminBar" class="hidden flex-wrap items-center justify-between gap-2 mb-5 p-3 rounded-2xl bg-white border border-indigo-100 shadow-sm">
+        <div class="text-xs font-bold text-slate-600 px-1">Панель администратора - управление учениками и каталогом</div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="entryAddStudentBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            Добавить ученика
+          </button>
+          <button id="entryOpenCatalogBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center gap-1.5 transition-colors">
+            <i data-lucide="library" class="w-4 h-4"></i>
+            Общий каталог уроков
+          </button>
+        </div>
       </div>
 
+      <!-- Dynamic Students Grid -->
+      <div id="studentsEntryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
       <p class="text-center text-xs text-slate-400 mt-6">
-        GitHub Pages - общий каталог по уровням, синхронизация в реальном времени и встроенная HD видеосвязь
+        GitHub Pages - уроки выбираются из общего каталога и отправляются ученику прямой ссылкой
       </p>
     </div>
   </div>
@@ -146,22 +131,25 @@
   <div id="classroomApp" class="hidden h-screen w-screen flex flex-col bg-slate-100">
     <!-- Top Bar -->
     <header class="h-14 bg-white border-b border-slate-200 px-3 flex items-center justify-between gap-2 shrink-0 z-30">
-      <!-- Left: Sidebar toggle, Cabinet, Switcher, Online status -->
+      <!-- Left: Sidebar toggle, Cabinet, Dynamic Student Switcher, Online status -->
       <div class="flex items-center gap-1.5 min-w-0">
         <button id="toggleLeftBtn" type="button" title="Список уроков" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600">
           <i data-lucide="panel-left" class="w-5 h-5"></i>
         </button>
-        <button id="backToEntryBtn" type="button" title="Сменить кабинет" class="flex items-center gap-2 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition-colors">
+        <button id="backToEntryBtn" type="button" title="Все ученики и главная" class="flex items-center gap-2 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition-colors">
           <div id="headerAvatar" class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">А</div>
           <div class="text-left leading-tight hidden sm:block">
-            <div id="headerCabinetName" class="text-sm font-bold text-slate-900">Андрей</div>
+            <div id="headerCabinetName" class="text-sm font-bold text-slate-900 max-w-[120px] truncate">Андрей</div>
             <div id="headerRoleBadge" class="text-[11px] font-semibold text-indigo-600">Ученик</div>
           </div>
         </button>
 
-        <div id="teacherStudentSwitcher" class="hidden items-center bg-slate-100 p-0.5 rounded-xl">
-          <button id="switchAndreyBtn" type="button" class="px-2 py-1 rounded-lg text-xs font-bold transition-all">Андрей</button>
-          <button id="switchSofiaBtn" type="button" class="px-2 py-1 rounded-lg text-xs font-bold transition-all">Софья</button>
+        <!-- Teacher Dynamic Student Selector + Profile Button -->
+        <div id="teacherStudentControls" class="hidden items-center gap-1">
+          <select id="teacherStudentSelect" title="Переключить ученика" class="px-2 py-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-[130px]"></select>
+          <button id="openStudentProfileBtn" type="button" title="Карточка ученика (ФИО, родители, цели, примечания)" class="p-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 transition-colors">
+            <i data-lucide="id-card" class="w-4 h-4"></i>
+          </button>
         </div>
 
         <div id="connStatusPill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold">
@@ -205,7 +193,6 @@
 
       <!-- Right: Start/Finish Lesson + Live Timer, Stars, Share Link, Right Panel Toggle -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <!-- Lesson Session Control (Start / Finish + Continuous Timer) -->
         <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
           <button id="startLessonSessionBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold items-center gap-1 transition-colors whitespace-nowrap">
             <i data-lucide="play" class="w-3.5 h-3.5"></i>
@@ -221,15 +208,13 @@
           </div>
         </div>
 
-        <!-- Stars Gamification -->
         <div class="flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 font-bold text-xs">
           <span>⭐</span>
           <span id="starsCount">0</span>
           <button id="awardStarBtn" type="button" title="Начислить звезду ученику" class="hidden ml-0.5 w-5 h-5 rounded-md bg-amber-500 hover:bg-amber-600 text-white flex items-center justify-center transition-transform active:scale-90">+</button>
         </div>
 
-        <!-- Copy Direct Lesson Link (Teacher) -->
-        <button id="copyStudentLinkBtn" type="button" title="Скопировать прямую ссылку на этот урок для ученика" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition-colors whitespace-nowrap">
+        <button id="copyStudentLinkBtn" type="button" title="Скопировать прямую ссылку на текущий урок для ученика" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition-colors whitespace-nowrap">
           <i data-lucide="link" class="w-3.5 h-3.5"></i>
           <span class="hidden xl:inline">Ссылка на урок</span>
         </button>
@@ -248,7 +233,7 @@
         <div class="p-3.5 border-b border-slate-100">
           <div class="flex items-center justify-between mb-2">
             <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Уроки ученика</h2>
-            <span id="progressText" class="text-xs font-bold text-indigo-600">0 / 1</span>
+            <span id="progressText" class="text-xs font-bold text-indigo-600">0 / 0</span>
           </div>
           <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
             <div id="progressBarFill" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
@@ -257,7 +242,7 @@
 
         <div id="lessonsList" class="flex-1 overflow-y-auto p-2.5 space-y-2"></div>
 
-        <!-- Bottom Teacher Controls -->
+        <!-- Bottom Teacher/Admin Controls -->
         <div id="teacherLessonControls" class="hidden p-3 border-t border-slate-100 space-y-2 bg-slate-50/70">
           <button id="openCatalogBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-colors">
             <i data-lucide="library" class="w-4 h-4"></i>
@@ -265,7 +250,7 @@
           </button>
           <button id="openAddLessonModalBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center justify-center gap-2 transition-colors">
             <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-            Загрузить HTML-урок
+            Добавить HTML в каталог
           </button>
         </div>
       </aside>
@@ -274,13 +259,13 @@
       <main class="flex-1 relative bg-slate-200/70 flex flex-col min-w-0 overflow-hidden">
         <div id="emptyLessonState" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center">
           <div class="w-20 h-20 rounded-3xl bg-white shadow-sm border border-slate-200 flex items-center justify-center text-4xl mb-4">📚</div>
-          <h3 class="text-xl font-extrabold text-slate-800">Пока нет назначенных уроков</h3>
-          <p class="text-sm text-slate-500 max-w-md mt-2">
-            Выберите урок из общего каталога по уровням или загрузите новый HTML-урок.
+          <h3 class="text-xl font-extrabold text-slate-800">Урок для этого занятия ещё не выбран</h3>
+          <p id="emptyLessonText" class="text-sm text-slate-500 max-w-md mt-2">
+            Выберите урок из общего каталога по уровням и отправьте ученику прямую ссылку на него.
           </p>
           <button id="emptyOpenCatalogBtn" type="button" class="hidden mt-5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold items-center gap-2 shadow-sm">
             <i data-lucide="library" class="w-4 h-4"></i>
-            Открыть каталог уроков
+            Выбрать урок из каталога
           </button>
         </div>
 
@@ -447,46 +432,113 @@
 
   <!-- ==================== MODALS ==================== -->
 
-  <!-- SHARED LESSON CATALOG BY LEVELS MODAL (Teacher) -->
+  <!-- STUDENT PROFILE / CREATE & EDIT MODAL (Teacher/Admin) -->
+  <div id="studentModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="studentModalTitle" class="text-lg font-extrabold text-slate-900">Добавить ученика</h3>
+        <button data-close-modal="studentModal" type="button" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="studentForm" class="space-y-3">
+        <input id="stEditId" type="hidden" value="">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">ФИО ученика *</label>
+            <input id="stFullName" type="text" required placeholder="Напр. Иванов Андрей Сергеевич" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Возраст</label>
+            <input id="stAge" type="text" placeholder="Напр. 12 лет" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Уровень языка</label>
+            <select id="stLevel" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Starter">Starter</option>
+              <option value="A1">A1 (Elementary)</option>
+              <option value="A2">A2 (Pre-Intermediate)</option>
+              <option value="B1">B1 (Intermediate)</option>
+              <option value="B2">B2 (Upper-Intermediate)</option>
+              <option value="C1">C1 (Advanced)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">В каком классе ученик</label>
+            <input id="stGrade" type="text" placeholder="Напр. 6 класс" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Номер телефона родителя</label>
+            <input id="stParentPhone" type="tel" placeholder="+7 (999) 123-45-67" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">ФИО родителя</label>
+            <input id="stParentName" type="text" placeholder="Напр. Иванова Елена Викторовна" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Цели в изучении языка</label>
+            <textarea id="stGoals" rows="2" placeholder="Напр. разговорный английский, подтянуть школьную программу, подготовка к ОГЭ..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Примечания</label>
+            <textarea id="stNotes" rows="2" placeholder="Удобное расписание, интересы ученика, особенности..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+          <button id="deleteStudentBtn" type="button" class="hidden px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">Удалить ученика</button>
+          <div class="flex gap-2 ml-auto">
+            <button data-close-modal="studentModal" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Отмена</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Сохранить</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SHARED LESSON CATALOG BY LEVELS MODAL (Teacher/Admin) -->
   <div id="catalogModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-4xl w-full p-6 shadow-2xl max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between gap-3 mb-4 shrink-0">
         <div>
           <h3 class="text-xl font-extrabold text-slate-900">Общий каталог уроков по уровням</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Выбирайте урок, назначайте ученику или сразу копируйте прямую ссылку на урок</p>
+          <p class="text-xs text-slate-500 mt-0.5">Выберите ученика, подберите урок и отправьте ему прямую ссылку перед занятием</p>
         </div>
         <button data-close-modal="catalogModal" type="button" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <!-- Filter Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 shrink-0">
-        <div id="catalogLevelFilters" class="flex flex-wrap gap-1.5">
-          <button data-level="ALL" type="button" class="level-pill active px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold transition-colors">Все</button>
-          <button data-level="Starter" type="button" class="level-pill px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">Starter</button>
-          <button data-level="A1" type="button" class="level-pill px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">A1</button>
-          <button data-level="A2" type="button" class="level-pill px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">A2</button>
-          <button data-level="B1" type="button" class="level-pill px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">B1</button>
-          <button data-level="B2" type="button" class="level-pill px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">B2</button>
-          <button data-level="C1" type="button" class="level-pill px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">C1</button>
+      <!-- Target Student + Filters -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3 p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-indigo-900">Для ученика:</span>
+          <select id="catalogTargetStudentSelect" class="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
         </div>
         <div class="flex items-center gap-2">
-          <input id="catalogSearchInput" type="text" placeholder="Поиск урока..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          <button id="catalogAddNewBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold whitespace-nowrap">+ Загрузить HTML</button>
+          <input id="catalogSearchInput" type="text" placeholder="Поиск урока..." class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <button id="catalogAddNewBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold whitespace-nowrap">+ Добавить HTML в каталог</button>
         </div>
       </div>
 
-      <!-- Catalog Cards Grid -->
+      <div id="catalogLevelFilters" class="flex flex-wrap gap-1.5 mb-4 shrink-0">
+        <button data-level="ALL" type="button" class="level-pill active px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold transition-colors">Все</button>
+        <button data-level="Starter" type="button" class="level-pill px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">Starter</button>
+        <button data-level="A1" type="button" class="level-pill px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">A1</button>
+        <button data-level="A2" type="button" class="level-pill px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">A2</button>
+        <button data-level="B1" type="button" class="level-pill px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">B1</button>
+        <button data-level="B2" type="button" class="level-pill px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">B2</button>
+        <button data-level="C1" type="button" class="level-pill px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">C1</button>
+      </div>
+
       <div id="catalogGrid" class="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3 pr-1"></div>
     </div>
   </div>
 
-  <!-- Add HTML Lesson Modal (Teacher) -->
+  <!-- Add HTML Lesson to Catalog Modal (Admin/Teacher) -->
   <div id="addLessonModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-extrabold text-slate-900">Добавить HTML-урок в каталог</h3>
+        <h3 class="text-lg font-extrabold text-slate-900">Добавить HTML-урок в общий каталог</h3>
         <button data-close-modal="addLessonModal" type="button" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
@@ -494,7 +546,7 @@
       <form id="addLessonForm" class="space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="sm:col-span-2">
-            <label class="block text-xs font-bold text-slate-600 mb-1">Название урока</label>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Название урока *</label>
             <input id="newLessonTitle" type="text" required placeholder="Напр. Starter Lesson 2: Friends" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
           <div>
@@ -509,24 +561,30 @@
             </select>
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Краткая тема</label>
-          <input id="newLessonSubtitle" type="text" placeholder="Напр. Глагол to be, диалоги и практика" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Краткая тема</label>
+            <input id="newLessonSubtitle" type="text" placeholder="Напр. Глагол to be, диалоги" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Домашнее задание</label>
+            <input id="newLessonHomework" type="text" placeholder="Напр. Выучить 5 фраз" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Загрузить .html файл с компьютера</label>
           <input id="newLessonFileInput" type="file" accept=".html,.htm" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Или вставьте HTML-код урока</label>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Или вставьте HTML-код урока *</label>
           <textarea id="newLessonHtmlInput" rows="5" placeholder="<!DOCTYPE html>..." class="w-full p-3 rounded-xl border border-slate-200 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
         </div>
         <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-3 text-xs text-indigo-800">
-          Урок сразу добавится в общий каталог, закрепится за текущим учеником и откроется у него на экране. Для постоянного хранения на GitHub положите файл в <code class="font-bold">lessons/catalog/</code> и допишите его в <code class="font-bold">lessons.js</code>.
+          Урок добавится в общий каталог и станет доступен для всех учеников. Для постоянного хранения на GitHub положите файл в <code class="font-bold">lessons/catalog/</code> и допишите запись в <code class="font-bold">lessons.js</code>.
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button data-close-modal="addLessonModal" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Отмена</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Сохранить и открыть</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Добавить в каталог</button>
         </div>
       </form>
     </div>
@@ -587,7 +645,7 @@
   <div id="toastContainer" class="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
-    // ==================== EMBEDDED LESSON 1 (BASE64 UTF-8) ====================
+    // ==================== EMBEDDED LESSON 1 (ONLY IN SHARED CATALOG!) ====================
     const EMBEDDED_LESSON_1_B64 = "PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImVuIj4KPGhlYWQ+CiAgICA8bWV0YSBjaGFyc2V0PSJVVEYtOCI+CiAgICA8bWV0YSBuYW1lPSJ2aWV3cG9ydCIgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLCBpbml0aWFsLXNjYWxlPTEuMCI+CiAgICA8dGl0bGU+U3RhcnRlciBMZXNzb24gMTogSGkhIEkgYW0uLi4gKEkgYW0gLyBJdCBpcyk8L3RpdGxlPgogICAgPHN0eWxlPgogICAgICAgIEBpbXBvcnQgdXJsKCdodHRwczovL2ZvbnRzLmdvb2dsZWFwaXMuY29tL2NzczI/ZmFtaWx5PU51bml0bzp3Z2h0QDQwMDs2MDA7NzAwOzgwMDs5MDAmZGlzcGxheT1zd2FwJyk7CiAgICAgICAgCiAgICAgICAgYm9keSB7IG1hcmdpbjogMDsgZm9udC1mYW1pbHk6ICdOdW5pdG8nLCBzYW5zLXNlcmlmOyBiYWNrZ3JvdW5kOiBsaW5lYXItZ3JhZGllbnQoMTM1ZGVnLCAjYThlZGVhIDAlLCAjZmVkNmUzIDEwMCUpOyBjb2xvcjogIzFlMjkzYjsgb3ZlcmZsb3c6IGhpZGRlbjsgdXNlci1zZWxlY3Q6IG5vbmU7IH0KICAgICAgICAjcHJlc2VudGF0aW9uIHsgcG9zaXRpb246IHJlbGF0aXZlOyB3aWR0aDogMTAwdnc7IGhlaWdodDogMTAwdmg7IGRpc3BsYXk6IGZsZXg7IGFsaWduLWl0ZW1zOiBjZW50ZXI7IGp1c3RpZnktY29udGVudDogY2VudGVyOyB9CiAgICAgICAgCiAgICAgICAgLyogUHJvZ3Jlc3MgQmFyICYgU2xpZGUgQ291bnRlciAqLwogICAgICAgIC5wcm9ncmVzcy1jb250YWluZXIgeyBwb3NpdGlvbjogYWJzb2x1dGU7IHRvcDogMDsgbGVmdDogMDsgd2lkdGg6IDEwMCU7IGhlaWdodDogNnB4OyBiYWNrZ3JvdW5kOiByZ2JhKDI1NSwyNTUsMjU1LDAuNCk7IHotaW5kZXg6IDEwMDsgfQogICAgICAgIC5wcm9ncmVzcy1iYXIgeyBoZWlnaHQ6IDEwMCU7IHdpZHRoOiA4LjMzJTsgYmFja2dyb3VuZDogIzRGNDZFNTsgdHJhbnNpdGlvbjogd2lkdGggMC4zcyBlYXNlOyB9CiAgICAgICAgLnNsaWRlLWNvdW50ZXIgeyBwb3NpdGlvbjogYWJzb2x1dGU7IHRvcDogMThweDsgbGVmdDogMjhweDsgYmFja2dyb3VuZDogcmdiYSgyNTUsMjU1LDI1NSwwLjkpOyBiYWNrZHJvcC1maWx0ZXI6IGJsdXIoNXB4KTsgcGFkZGluZzogNnB4IDE4cHg7IGJvcmRlci1yYWRpdXM6IDIwcHg7IGZvbnQtd2VpZ2h0OiA5MDA7IGNvbG9yOiAjNEY0NkU1OyBmb250LXNpemU6IDEuMDVlbTsgYm94LXNoYWRvdzogMCA0cHggMTJweCByZ2JhKDAsMCwwLDAuMDYpOyB6LWluZGV4OiAxMDsgfQoKICAgICAgICAvKiBTbGlkZSBGcmFtZSAqLwogICAgICAgIC5zbGlkZSB7IGRpc3BsYXk6IG5vbmU7IHdpZHRoOiA4OCU7IGhlaWdodDogODclOyBiYWNrZ3JvdW5kOiAjZmZmZmZmOyBib3JkZXItcmFkaXVzOiAzMnB4OyBib3gtc2hhZG93OiAwIDIwcHggNTBweCByZ2JhKDAsMCwwLDAuMSk7IHBhZGRpbmc6IDU1cHggNTBweCAyNXB4OyBib3gtc2l6aW5nOiBib3JkZXItYm94OyB0ZXh0LWFsaWduOiBjZW50ZXI7IGFuaW1hdGlvbjogcG9wSW4gMC40cyBjdWJpYy1iZXppZXIoMC4xNzUsIDAuODg1LCAwLjMyLCAxLjIpOyBwb3NpdGlvbjogcmVsYXRpdmU7IG92ZXJmbG93LXk6IGF1dG87IH0KICAgICAgICAuc2xpZGUuYWN0aXZlIHsgZGlzcGxheTogZmxleDsgZmxleC1kaXJlY3Rpb246IGNvbHVtbjsganVzdGlmeS1jb250ZW50OiBjZW50ZXI7IGFsaWduLWl0ZW1zOiBjZW50ZXI7IH0KICAgICAgICBAa2V5ZnJhbWVzIHBvcEluIHsgMCUgeyBvcGFjaXR5OiAwOyB0cmFuc2Zvcm06IHNjYWxlKDAuOTYpOyB9IDEwMCUgeyBvcGFjaXR5OiAxOyB0cmFuc2Zvcm06IHNjYWxlKDEpOyB9IH0KICAgICAgICAKICAgICAgICAvKiBQcm9taW5lbnQsIExhcmdlICYgSGFybW9uaW91cyBTbGlkZSBUaXRsZXMgKi8KICAgICAgICBoMSB7IGZvbnQtc2l6ZTogMy4zZW07IGNvbG9yOiAjNEY0NkU1OyBtYXJnaW46IDAgMCA4cHggMDsgZm9udC13ZWlnaHQ6IDkwMDsgbGluZS1oZWlnaHQ6IDEuMTU7IGxldHRlci1zcGFjaW5nOiAtMC41cHg7IH0KICAgICAgICBwIHsgZm9udC1zaXplOiAxLjM1ZW07IGxpbmUtaGVpZ2h0OiAxLjQ1OyBtYXJnaW46IDZweCAwOyBjb2xvcjogIzQ3NTU2OTsgfQogICAgICAgIAogICAgICAgIC8qIEJhZGdlcyAmIFRpbWVycyAqLwogICAgICAgIC5iYWRnZSB7IHBvc2l0aW9uOiBhYnNvbHV0ZTsgdG9wOiAxOHB4OyBsZWZ0OiA1MCU7IHRyYW5zZm9ybTogdHJhbnNsYXRlWCgtNTAlKTsgYmFja2dyb3VuZDogI0Y1OUUwQjsgY29sb3I6IHdoaXRlOyBwYWRkaW5nOiA2cHggMjZweDsgYm9yZGVyLXJhZGl1czogMzBweDsgZm9udC1zaXplOiAwLjk1ZW07IGZvbnQtd2VpZ2h0OiA5MDA7IGJveC1zaGFkb3c6IDAgNnB4IDE1cHggcmdiYSgyNDUsIDE1OCwgMTEsIDAuMjUpOyBsZXR0ZXItc3BhY2luZzogMXB4OyB6LWluZGV4OiA1OyB9CiAgICAgICAgLmJhZGdlLnBhaXIgeyBiYWNrZ3JvdW5kOiAjRUM0ODk5OyBib3gtc2hhZG93OiAwIDZweCAxNXB4IHJnYmEoMjM2LCA3MiwgMTUzLCAwLjI1KTsgfQogICAgICAgIC5iYWRnZS5ncm91cCB7IGJhY2tncm91bmQ6ICMxMEI5ODE7IGJveC1zaGFkb3c6IDAgNnB4IDE1cHggcmdiYSgxNiwgMTg1LCAxMjksIDAuMjUpOyB9CiAgICAgICAgLmJhZGdlLm9wZW4geyBiYWNrZ3JvdW5kOiAjM0I4MkY2OyBib3gtc2hhZG93OiAwIDZweCAxNXB4IHJnYmEoNTksIDEzMCwgMjQ2LCAwLjI1KTsgfQogICAgICAgIAogICAgICAgIC50aW1lciB7IHBvc2l0aW9uOiBhYnNvbHV0ZTsgdG9wOiAxOHB4OyByaWdodDogMjhweDsgYmFja2dyb3VuZDogIzFFMjkzQjsgY29sb3I6ICNGOEZBRkM7IHBhZGRpbmc6IDZweCAxOHB4OyBib3JkZXItcmFkaXVzOiAxNXB4OyBmb250LXNpemU6IDEuMDVlbTsgZm9udC13ZWlnaHQ6IDgwMDsgei1pbmRleDogNTsgfQogICAgICAgIC5lbW9qaXMgeyBmb250LXNpemU6IDQuOGVtOyBtYXJnaW46IDEycHggMDsgbGV0dGVyLXNwYWNpbmc6IDE1cHg7IH0KCiAgICAgICAgLyogVm9jYWIgSGlnaGxpZ2h0cyAqLwogICAgICAgIC52b2NhYi1sb29rdXAgeyBib3JkZXItYm90dG9tOiAycHggZGFzaGVkICNFQzQ4OTk7IGNvbG9yOiAjRUM0ODk5OyBmb250LXdlaWdodDogODAwOyBjdXJzb3I6IHBvaW50ZXI7IHRyYW5zaXRpb246IDAuMnM7IHBhZGRpbmc6IDAgM3B4OyBib3JkZXItcmFkaXVzOiA0cHg7IH0KICAgICAgICAudm9jYWItbG9va3VwOmhvdmVyIHsgYmFja2dyb3VuZDogI0ZERjJGODsgY29sb3I6ICNCRTE4NUQ7IH0KCiAgICAgICAgLyogU2xpZGUgMjogaVBob25lIFBybyBFeHBhbmRlZCBTY3JlZW4gKi8KICAgICAgICAuaXBob25lLWZyYW1lIHsgCiAgICAgICAgICAgIHdpZHRoOiA0MzBweDsgCiAgICAgICAgICAgIGhlaWdodDogNTIwcHg7IAogICAgICAgICAgICBib3JkZXI6IDlweCBzb2xpZCAjMUUyOTNCOyAKICAgICAgICAgICAgYm9yZGVyLXJhZGl1czogNDhweDsgCiAgICAgICAgICAgIGJhY2tncm91bmQ6ICNGOEZBRkM7IAogICAgICAgICAgICBwb3NpdGlvbjogcmVsYXRpdmU7IAogICAgICAgICAgICBtYXJnaW46IDZweCBhdXRvOyAKICAgICAgICAgICAgYm94LXNoYWRvdzogMCAyNXB4IDUwcHggcmdiYSgwLDAsMCwwLjE4KTsgCiAgICAgICAgICAgIGRpc3BsYXk6IGZsZXg7IAogICAgICAgICAgICBmbGV4LWRpcmVjdGlvbjogY29sdW1uOyAKICAgICAgICAgICAgb3ZlcmZsb3c6IGhpZGRlbjsgCiAgICAgICAgfQogICAgICAgIC5keW5hbWljLWlzbGFuZCB7IAogICAgICAgICAgICBwb3NpdGlvbjogYWJzb2x1dGU7IAogICAgICAgICAgICB0b3A6IDEwcHg7IAogICAgICAgICAgICBsZWZ0OiA1MCU7IAogICAgICAgICAgICB0cmFuc2Zvcm06IHRyYW5zbGF0ZVgoLTUwJSk7IAogICAgICAgICAgICB3aWR0aDogMTEwcHg7IAogICAgICAgICAgICBoZWlnaHQ6IDI1cHg7IAogICAgICAgICAgICBiYWNrZ3JvdW5kOiAjMDAwOyAKICAgICAgICAgICAgYm9yZGVyLXJhZGl1czogMjBweDsgCiAgICAgICAgICAgIHotaW5kZXg6IDEwOyAKICAgICAgICB9CiAgICAgICAgLmlwaG9uZS1zY3JlZW4geyAKICAgICAgICAgICAgZmxleC1ncm93OiAxOyAKICAgICAgICAgICAgcGFkZGluZzogNDZweCAxOHB4IDE2cHg7IAogICAgICAgICAgICBkaXNwbGF5OiBmbGV4OyAKICAgICAgICAgICAgZmxleC1kaXJlY3Rpb246IGNvbHVtbjsgCiAgICAgICAgICAgIGdhcDogMTRweDsgCiAgICAgICAgICAgIGJhY2tncm91bmQ6ICNGMUY1Rjk7IAogICAgICAgICAgICBvdmVyZmxvdy15OiBoaWRkZW47IAogICAgICAgIH0KICAgICAgICAuY2hhdC1idWJibGUgeyAKICAgICAgICAgICAgb3BhY2l0eTogMDsgCiAgICAgICAgICAgIHRyYW5zZm9ybTogdHJhbnNsYXRlWSgxNXB4KTsgCiAgICAgICAgICAgIHRyYW5zaXRpb246IGFsbCAwLjRzIGVhc2U7IAogICAgICAgICAgICBwYWRkaW5nOiAxM3B4IDE4cHg7IAogICAgICAgICAgICBib3JkZXItcmFkaXVzOiAyMnB4OyAKICAgICAgICAgICAgZm9udC1zaXplOiAxLjNlbTsgCiAgICAgICAgICAgIG1heC13aWR0aDogODglOyAKICAgICAgICAgICAgdGV4dC1hbGlnbjogbGVmdDsgCiAgICAgICAgICAgIGxpbmUtaGVpZ2h0OiAxLjQ1OyAKICAgICAgICB9CiAgICAgICAgLmNoYXQtYnViYmxlLnZpc2libGUgeyBvcGFjaXR5OiAxOyB0cmFuc2Zvcm06IHRyYW5zbGF0ZVkoMCk7IH0KICAgICAgICAKICAgICAgICAuY2hhdC1idWJibGUubGVmdCB7IGJhY2tncm91bmQ6ICNFMkU4RjA7IGNvbG9yOiAjMUUyOTNCOyBhbGlnbi1zZWxmOiBmbGV4LXN0YXJ0OyBib3JkZXItYm90dG9tLWxlZnQtcmFkaXVzOiA2cHg7IH0KICAgICAgICAuY2hhdC1idWJibGUucmlnaHQgeyBiYWNrZ3JvdW5kOiAjM0I4MkY2OyBjb2xvcjogI0ZGRjsgYWxpZ24tc2VsZjogZmxleC1lbmQ7IGJvcmRlci1ib3R0b20tcmlnaHQtcmFkaXVzOiA2cHg7IH0KCiAgICAgICAgLmNoYXQtc2VuZGVyLW1heCB7IGRpc3BsYXk6IGJsb2NrOyBmb250LXNpemU6IDAuNzhlbTsgdGV4dC10cmFuc2Zvcm06IHVwcGVyY2FzZTsgbGV0dGVyLXNwYWNpbmc6IDEuMnB4OyBmb250LXdlaWdodDogOTAwOyBjb2xvcjogIzQzMzhDQTsgbWFyZ2luLWJvdHRvbTogNHB4OyB9CiAgICAgICAgLmNoYXQtc2VuZGVyLWxlbyB7IGRpc3BsYXk6IGJsb2NrOyBmb250LXNpemU6IDAuNzhlbTsgdGV4dC10cmFuc2Zvcm06IHVwcGVyY2FzZTsgbGV0dGVyLXNwYWNpbmc6IDEuMnB4OyBmb250LXdlaWdodDogOTAwOyBjb2xvcjogI0RCRUFGRTsgbWFyZ2luLWJvdHRvbTogNHB4OyB9CgogICAgICAgIC5jaGF0LWJ1YmJsZS5yaWdodCAudm9jYWItbG9va3VwIHsKICAgICAgICAgICAgY29sb3I6ICNGRUYwOEEgIWltcG9ydGFudDsKICAgICAgICAgICAgYm9yZGVyLWJvdHRvbTogMnB4IGRhc2hlZCAjRkVGMDhBICFpbXBvcnRhbnQ7CiAgICAgICAgICAgIGZvbnQtd2VpZ2h0OiA5MDA7CiAgICAgICAgfQogICAgICAgIC5jaGF0LWJ1YmJsZS5yaWdodCAudm9jYWItbG9va3VwOmhvdmVyIHsKICAgICAgICAgICAgYmFja2dyb3VuZDogcmdiYSgyNTQsIDI0MCwgMTM4LCAwLjIpICFpbXBvcnRhbnQ7CiAgICAgICAgICAgIGNvbG9yOiAjRkZGRkZGICFpbXBvcnRhbnQ7CiAgICAgICAgfQoKICAgICAgICAvKiBWb2NhYiBNb2RhbCBQb3B1cCAqLwogICAgICAgIC52b2NhYi1tb2RhbCB7IHBvc2l0aW9uOiBmaXhlZDsgdG9wOiAwOyBsZWZ0OiAwOyB3aWR0aDogMTAwdnc7IGhlaWdodDogMTAwdmg7IGJhY2tncm91bmQ6IHJnYmEoMTUsIDIzLCA0MiwgMC41KTsgYmFja2Ryb3AtZmlsdGVyOiBibHVyKDRweCk7IGRpc3BsYXk6IG5vbmU7IGFsaWduLWl0ZW1zOiBjZW50ZXI7IGp1c3RpZnktY29udGVudDogY2VudGVyOyB6LWluZGV4OiAxMDAwOyB9CiAgICAgICAgLnZvY2FiLW1vZGFsLWNhcmQgeyBiYWNrZ3JvdW5kOiB3aGl0ZTsgYm9yZGVyLXJhZGl1czogMjVweDsgd2lkdGg6IDQ2MHB4OyBwYWRkaW5nOiAzMHB4OyBib3gtc2hhZG93OiAwIDI1cHggNTBweCByZ2JhKDAsMCwwLDAuMjUpOyB0ZXh0LWFsaWduOiBsZWZ0OyBwb3NpdGlvbjogcmVsYXRpdmU7IGFuaW1hdGlvbjogcG9wSW4gMC4zcyBlYXNlOyB9CiAgICAgICAgLnZvY2FiLW1vZGFsLWNhcmQgaDIgeyBtYXJnaW46IDAgMCA0cHggMDsgY29sb3I6ICM0RjQ2RTU7IGZvbnQtc2l6ZTogMmVtOyBkaXNwbGF5OiBmbGV4OyBhbGlnbi1pdGVtczogY2VudGVyOyBqdXN0aWZ5LWNvbnRlbnQ6IHNwYWNlLWJldHdlZW47IH0KICAgICAgICAudm9jYWItbW9kYWwtY2xvc2UgeyBwb3NpdGlvbjogYWJzb2x1dGU7IHRvcDogMTVweDsgcmlnaHQ6IDIwcHg7IGZvbnQtc2l6ZTogMS44ZW07IGN1cnNvcjogcG9pbnRlcjsgY29sb3I6ICM5NEEzQjg7IGZvbnQtd2VpZ2h0OiBib2xkOyBib3JkZXI6IG5vbmU7IGJhY2tncm91bmQ6IHRyYW5zcGFyZW50OyB9CgogICAgICAgIC8qIFNsaWRlIDM6IDN4MyBDaHVua3MgQ2F0ZWdvcnkgTWF0cml4ICovCiAgICAgICAgLnZvY2FiLWNvbHVtbnMgeyBkaXNwbGF5OiBmbGV4OyBqdXN0aWZ5LWNvbnRlbnQ6IHNwYWNlLWJldHdlZW47IHdpZHRoOiAxMDAlOyBnYXA6IDIwcHg7IG1hcmdpbi10b3A6IDEycHg7IH0KICAgICAgICAudm9jYWItY29sIHsgZmxleDogMTsgYmFja2dyb3VuZDogI0Y4RkFGQzsgYm9yZGVyLXJhZGl1czogMjBweDsgcGFkZGluZzogMTVweDsgYm9yZGVyOiAycHggc29saWQgI0UyRThGMDsgZGlzcGxheTogZmxleDsgZmxleC1kaXJlY3Rpb246IGNvbHVtbjsgZ2FwOiAxMHB4OyB9CiAgICAgICAgLnZvY2FiLWNvbC10aXRsZSB7IGZvbnQtc2l6ZTogMS4xNWVtOyBmb250LXdlaWdodDogOTAwOyBwYWRkaW5nLWJvdHRvbTogOHB4OyBib3JkZXItYm90dG9tOiAycHggc29saWQgI0NCRDVFMTsgfQogICAgICAgIC5jaHVuay1jYXJkIHsgYmFja2dyb3VuZDogd2hpdGU7IGJvcmRlci1yYWRpdXM6IDEycHg7IHBhZGRpbmc6IDEycHggMTRweDsgYm94LXNoYWRvdzogMCA0cHggMTBweCByZ2JhKDAsMCwwLDAuMDQpOyBjdXJzb3I6IHBvaW50ZXI7IHRyYW5zaXRpb246IDAuMnM7IHRleHQtYWxpZ246IGxlZnQ7IGJvcmRlci1sZWZ0OiA1cHggc29saWQgIzRGNDZFNTsgfQogICAgICAgIC5jaHVuay1jYXJkOmhvdmVyIHsgdHJhbnNmb3JtOiB0cmFuc2xhdGVZKC0ycHgpOyBib3gtc2hhZG93OiAwIDhweCAxNnB4IHJnYmEoMCwwLDAsMC4wOCk7IH0KICAgICAgICAuY2h1bmstY2FyZCAudGVybSB7IGZvbnQtd2VpZ2h0OiA5MDA7IGZvbnQtc2l6ZTogMS4yZW07IGNvbG9yOiAjMUUyOTNCOyBkaXNwbGF5OiBmbGV4OyBqdXN0aWZ5LWNvbnRlbnQ6IHNwYWNlLWJldHdlZW47IGFsaWduLWl0ZW1zOiBjZW50ZXI7IH0KICAgICAgICAuY2h1bmstY2FyZCAucGhvbmV0aWMtaGludCB7IGRpc3BsYXk6IG5vbmU7IGZvbnQtc2l6ZTogMC45ZW07IGNvbG9yOiAjNjQ3NDhCOyBmb250LXdlaWdodDogNzAwOyBtYXJnaW4tdG9wOiAzcHg7IH0KICAgICAgICAuY2h1bmstY2FyZCAubWVhbmluZyB7IGRpc3BsYXk6IG5vbmU7IG1hcmdpbi10b3A6IDRweDsgZm9udC1zaXplOiAxZW07IGNvbG9yOiAjRUM0ODk5OyBmb250LXdlaWdodDogODAwOyBsaW5lLWhlaWdodDogMS4zOyB9CiAgICAgICAgLmNodW5rLWNhcmQub3BlbmVkIC5tZWFuaW5nLCAuY2h1bmstY2FyZC5vcGVuZWQgLnBob25ldGljLWhpbnQgeyBkaXNwbGF5OiBibG9jazsgfQogICAgICAgIC5zb3VuZC1pY29uIHsgZm9udC1zaXplOiAwLjg1ZW07IG9wYWNpdHk6IDAuNjsgdHJhbnNpdGlvbjogMC4yczsgfQogICAgICAgIC5jaHVuay1jYXJkOmhvdmVyIC5zb3VuZC1pY29uIHsgb3BhY2l0eTogMTsgdHJhbnNmb3JtOiBzY2FsZSgxLjE1KTsgfQoKICAgICAgICAvKiBTbGlkZSA0OiBHcmFtbWFyIEJveCAqLwogICAgICAgIC5ncmFtbWFyLWJveCB7IGJhY2tncm91bmQ6ICNGMUY1Rjk7IGJvcmRlci1sZWZ0OiA4cHggc29saWQgIzRGNDZFNTsgcGFkZGluZzogMjBweCAzMHB4OyBib3JkZXItcmFkaXVzOiAxNnB4OyBtYXJnaW46IDEwcHggMDsgd2lkdGg6IDg2JTsgdGV4dC1hbGlnbjogbGVmdDsgZm9udC1zaXplOiAxLjM1ZW07IGN1cnNvcjogcG9pbnRlcjsgdHJhbnNpdGlvbjogMC4zczsgfQogICAgICAgIC5ncmFtbWFyLWJveDpob3ZlciB7IGJhY2tncm91bmQ6ICNFMkU4RjA7IH0KICAgICAgICAuaGlkZGVuLXJ1bGUgeyBvcGFjaXR5OiAwOyBjb2xvcjogI0VDNDg5OTsgZm9udC13ZWlnaHQ6IDkwMDsgdHJhbnNpdGlvbjogb3BhY2l0eSAwLjRzIGVhc2U7IGRpc3BsYXk6IGlubGluZS1ibG9jazsgbWFyZ2luLWxlZnQ6IDEycHg7IGJhY2tncm91bmQ6ICNGQ0U3RjM7IHBhZGRpbmc6IDRweCAxNHB4OyBib3JkZXItcmFkaXVzOiAxMHB4OyB9CiAgICAgICAgLmdyYW1tYXItYm94LnJldmVhbGVkIC5oaWRkZW4tcnVsZSB7IG9wYWNpdHk6IDE7IH0KCiAgICAgICAgLyogU2xpZGUgNTogTnVtYmVycyBHcmlkICovCiAgICAgICAgLm51bS1ncmlkIHsgZGlzcGxheTogZmxleDsgZmxleC13cmFwOiB3cmFwOyBnYXA6IDhweDsganVzdGlmeS1jb250ZW50OiBjZW50ZXI7IG1hcmdpbi10b3A6IDEycHg7IH0KICAgICAgICAubnVtLXBpbGwgeyBiYWNrZ3JvdW5kOiAjRkZGRkZGOyBib3JkZXI6IDJweCBzb2xpZCAjQ0JENUUxOyBib3JkZXItcmFkaXVzOiAxMnB4OyBwYWRkaW5nOiA2cHggMTRweDsgZm9udC1zaXplOiAxLjA1ZW07IGZvbnQtd2VpZ2h0OiA4MDA7IGNvbG9yOiAjMUUyOTNCOyBjdXJzb3I6IHBvaW50ZXI7IHRyYW5zaXRpb246IDAuMnM7IH0KICAgICAgICAubnVtLXBpbGw6aG92ZXIgeyBib3JkZXItY29sb3I6ICM0RjQ2RTU7IGJhY2tncm91bmQ6ICNFRUYyRkY7IHRyYW5zZm9ybTogdHJhbnNsYXRlWSgtMnB4KTsgfQoKICAgICAgICAvKiBTbGlkZSA2OiBFeHRlbmRlZCBDb250ZXh0dWFsIFN0b3J5ICovCiAgICAgICAgLm9nZS1zdG9yeS1jb250YWluZXIgeyBiYWNrZ3JvdW5kOiAjRkZGQkVCOyBib3JkZXI6IDNweCBkYXNoZWQgI0Y1OUUwQjsgcGFkZGluZzogMjVweCAzMnB4OyBib3JkZXItcmFkaXVzOiAyMHB4OyBmb250LXNpemU6IDEuNDVlbTsgdGV4dC1hbGlnbjogbGVmdDsgd2lkdGg6IDkyJTsgbGluZS1oZWlnaHQ6IDIuNjsgbWFyZ2luLXRvcDogMTBweDsgbWF4LWhlaWdodDogNDU1cHg7IG92ZXJmbG93LXk6IGF1dG87IH0KICAgICAgICAuZ2FwLXdyYXBwZXIgeyBkaXNwbGF5OiBpbmxpbmUtZmxleDsgZmxleC1kaXJlY3Rpb246IGNvbHVtbjsgYWxpZ24taXRlbXM6IGNlbnRlcjsgdmVydGljYWwtYWxpZ246IGJvdHRvbTsgbWFyZ2luOiAwIDVweDsgY3Vyc29yOiBwb2ludGVyOyB9CiAgICAgICAgLmdhcC1jb21tZW50IHsgZm9udC1zaXplOiAwLjhlbSAhaW1wb3J0YW50OyBmb250LXdlaWdodDogODAwICFpbXBvcnRhbnQ7IGNvbG9yOiB0cmFuc3BhcmVudDsgbGluZS1oZWlnaHQ6IDEuMjsgbWFyZ2luLWJvdHRvbTogNHB4OyB0cmFuc2l0aW9uOiAwLjNzOyBiYWNrZ3JvdW5kOiB0cmFuc3BhcmVudDsgcGFkZGluZzogNHB4IDEwcHg7IGJvcmRlci1yYWRpdXM6IDhweDsgd2hpdGUtc3BhY2U6IG5vd3JhcDsgfQogICAgICAgIC5nYXAtdGV4dC1hcmVhIHsgYm9yZGVyLWJvdHRvbTogM3B4IHNvbGlkICMxRTI5M0I7IG1pbi13aWR0aDogODVweDsgdGV4dC1hbGlnbjogY2VudGVyOyBjb2xvcjogdHJhbnNwYXJlbnQ7IHRyYW5zaXRpb246IDAuM3M7IGZvbnQtd2VpZ2h0OiA5MDA7IHBhZGRpbmc6IDAgMTBweDsgZm9udC1zaXplOiAxLjA1ZW07IH0KICAgICAgICAuZ2FwLXdyYXBwZXIucmV2ZWFsZWQgLmdhcC1jb21tZW50IHsgY29sb3I6ICNGRkZGRkY7IGJhY2tncm91bmQ6ICMyNTYzRUI7IGJveC1zaGFkb3c6IDAgNHB4IDEwcHggcmdiYSgzNywgOTksIDIzNSwgMC4zKTsgfQogICAgICAgIC5nYXAtd3JhcHBlci5yZXZlYWxlZCAuZ2FwLXRleHQtYXJlYSB7IGNvbG9yOiAjMTBCOTgxOyBib3JkZXItYm90dG9tLWNvbG9yOiAjMTBCOTgxOyB9CgogICAgICAgIC8qIFNsaWRlIDc6IExpc3RlbmluZyBMYWIgKi8KICAgICAgICAubGlzdGVuaW5nLXN0YXRpb24geyBiYWNrZ3JvdW5kOiAjRjhGQUZDOyBib3JkZXI6IDNweCBzb2xpZCAjRTJFOEYwOyBib3JkZXItcmFkaXVzOiAyNXB4OyBwYWRkaW5nOiAyNHB4IDM1cHg7IHdpZHRoOiA4NiU7IG1hcmdpbi10b3A6IDEwcHg7IH0KICAgICAgICAuYXVkaW8tcGxheWVyLXVpIHsgZGlzcGxheTogZmxleDsgYWxpZ24taXRlbXM6IGNlbnRlcjsganVzdGlmeS1jb250ZW50OiBjZW50ZXI7IGdhcDogMjBweDsgbWFyZ2luOiAxMnB4IDA7IH0KICAgICAgICAuYXVkaW8tcGxheS1idG4geyB3aWR0aDogNjVweDsgaGVpZ2h0OiA2NXB4OyBib3JkZXItcmFkaXVzOiA1MCU7IGJhY2tncm91bmQ6ICM0RjQ2RTU7IGJvcmRlcjogbm9uZTsgY29sb3I6IHdoaXRlOyBmb250LXNpemU6IDEuOGVtOyBjdXJzb3I6IHBvaW50ZXI7IGJveC1zaGFkb3c6IDAgOHB4IDIwcHggcmdiYSg3OSwgNzAsIDIyOSwgMC40KTsgZGlzcGxheTogZmxleDsgYWxpZ24taXRlbXM6IGNlbnRlcjsganVzdGlmeS1jb250ZW50OiBjZW50ZXI7IHRyYW5zaXRpb246IDAuMnM7IH0KICAgICAgICAuYXVkaW8tcGxheS1idG46aG92ZXIgeyB0cmFuc2Zvcm06IHNjYWxlKDEuMDUpOyBiYWNrZ3JvdW5kOiAjNDMzOENBOyB9CiAgICAgICAgLnNvdW5kLXdhdmUgeyBkaXNwbGF5OiBmbGV4OyBhbGlnbi1pdGVtczogY2VudGVyOyBnYXA6IDRweDsgaGVpZ2h0OiA0MHB4OyB9CiAgICAgICAgLnNvdW5kLWJhciB7IHdpZHRoOiA2cHg7IGhlaWdodDogMTJweDsgYmFja2dyb3VuZDogI0NCRDVFMTsgYm9yZGVyLXJhZGl1czogM3B4OyB0cmFuc2l0aW9uOiAwLjJzOyB9CiAgICAgICAgLnNvdW5kLXdhdmUucGxheWluZyAuc291bmQtYmFyIHsgYW5pbWF0aW9uOiBzb3VuZEp1bXAgMC42cyBpbmZpbml0ZSBhbHRlcm5hdGUgZWFzZS1pbi1vdXQ7IH0KICAgICAgICAuc291bmQtd2F2ZS5wbGF5aW5nIC5zb3VuZC1iYXI6bnRoLWNoaWxkKDIpIHsgYW5pbWF0aW9uLWRlbGF5OiAwLjJzOyB9CiAgICAgICAgLnNvdW5kLXdhdmUucGxheWluZyAuc291bmQtYmFyOm50aC1jaGlsZCgzKSB7IGFuaW1hdGlvbi1kZWxheTogMC40czsgfQogICAgICAgIC5zb3VuZC13YXZlLnBsYXlpbmcgLnNvdW5kLWJhcjpudGgtY2hpbGQoNCkgeyBhbmltYXRpb24tZGVsYXk6IDAuMXM7IH0KICAgICAgICAuc291bmQtd2F2ZS5wbGF5aW5nIC5zb3VuZC1iYXI6bnRoLWNoaWxkKDUpIHsgYW5pbWF0aW9uLWRlbGF5OiAwLjNzOyB9CiAgICAgICAgQGtleWZyYW1lcyBzb3VuZEp1bXAgeyAwJSB7IGhlaWdodDogMTBweDsgYmFja2dyb3VuZDogIzRGNDZFNTsgfSAxMDAlIHsgaGVpZ2h0OiAzNXB4OyBiYWNrZ3JvdW5kOiAjRUM0ODk5OyB9IH0KICAgICAgICAKICAgICAgICAuc3RhZ2UtdGFicyB7IGRpc3BsYXk6IGZsZXg7IGp1c3RpZnktY29udGVudDogY2VudGVyOyBnYXA6IDE1cHg7IG1hcmdpbjogMTRweCAwOyB9CiAgICAgICAgLnN0YWdlLWJ0biB7IHBhZGRpbmc6IDhweCAxOHB4OyBib3JkZXItcmFkaXVzOiAyMHB4OyBib3JkZXI6IDJweCBzb2xpZCAjNEY0NkU1OyBiYWNrZ3JvdW5kOiB3aGl0ZTsgY29sb3I6ICM0RjQ2RTU7IGZvbnQtd2VpZ2h0OiBib2xkOyBjdXJzb3I6IHBvaW50ZXI7IHRyYW5zaXRpb246IDAuMnM7IH0KICAgICAgICAuc3RhZ2UtYnRuLmFjdGl2ZSB7IGJhY2tncm91bmQ6ICM0RjQ2RTU7IGNvbG9yOiB3aGl0ZTsgfQogICAgICAgIAogICAgICAgIC8qIFN1YnRsZSBTZW1pLVRyYW5zcGFyZW50IFN1YnRpdGxlIFBsYXRlICovCiAgICAgICAgLnN1YnRpdGxlcy1iYW5uZXIgeyAKICAgICAgICAgICAgYmFja2dyb3VuZDogcmdiYSgyNDAsIDI0OSwgMjU1LCAwLjY1KTsgCiAgICAgICAgICAgIGJvcmRlcjogMS41cHggc29saWQgcmdiYSgxODYsIDIzMCwgMjUzLCAwLjYpOyAKICAgICAgICAgICAgYm9yZGVyLXJhZGl1czogMThweDsgCiAgICAgICAgICAgIHBhZGRpbmc6IDE0cHggMjZweDsgCiAgICAgICAgICAgIG1pbi1oZWlnaHQ6IDYwcHg7IAogICAgICAgICAgICBkaXNwbGF5OiBub25lOyAKICAgICAgICAgICAgYWxpZ24taXRlbXM6IGNlbnRlcjsgCiAgICAgICAgICAgIGp1c3RpZnktY29udGVudDogY2VudGVyOyAKICAgICAgICAgICAgZm9udC1zaXplOiAxLjZlbTsgCiAgICAgICAgICAgIGZvbnQtd2VpZ2h0OiA4MDA7IAogICAgICAgICAgICBjb2xvcjogIzAyODRDNzsgCiAgICAgICAgICAgIGxpbmUtaGVpZ2h0OiAxLjQ1OyAKICAgICAgICAgICAgZm9udC1zdHlsZTogaXRhbGljOyAKICAgICAgICAgICAgYm94LXNoYWRvdzogMCA0cHggMTVweCByZ2JhKDIsIDEzMiwgMTk5LCAwLjA0KTsKICAgICAgICAgICAgYmFja2Ryb3AtZmlsdGVyOiBibHVyKDRweCk7CiAgICAgICAgICAgIHRyYW5zaXRpb246IGFsbCAwLjJzIGVhc2U7CiAgICAgICAgfQogICAgICAgIC50cmFuc2NyaXB0LWJveCB7IGJhY2tncm91bmQ6IHdoaXRlOyBib3JkZXItcmFkaXVzOiAxNXB4OyBwYWRkaW5nOiAxOHB4IDIycHg7IGJvcmRlcjogMnB4IGRhc2hlZCAjQ0JENUUxOyB0ZXh0LWFsaWduOiBsZWZ0OyBmb250LXNpemU6IDEuM2VtOyBsaW5lLWhlaWdodDogMS44OyBtYXJnaW4tdG9wOiAxMHB4OyBkaXNwbGF5OiBub25lOyB9CgogICAgICAgIC8qIFNsaWRlIDg6IFRpbmRlciBTd2lwZSAqLwogICAgICAgIC5wcmFjdGljZS1jb250YWluZXIgeyBkaXNwbGF5OiBmbGV4OyBqdXN0aWZ5LWNvbnRlbnQ6IHNwYWNlLWJldHdlZW47IHdpZHRoOiAxMDAlOyBoZWlnaHQ6IDMxMHB4OyBtYXJnaW4tdG9wOiAxMHB4OyBhbGlnbi1pdGVtczogc3RyZXRjaDsgfQogICAgICAgIC5iYXNrZXQgeyB3aWR0aDogMjclOyBiYWNrZ3JvdW5kOiAjRjhGQUZDOyBib3JkZXI6IDNweCBkYXNoZWQgI0NCRDVFMTsgYm9yZGVyLXJhZGl1czogMjVweDsgZGlzcGxheTogZmxleDsgZmxleC1kaXJlY3Rpb246IGNvbHVtbjsgcGFkZGluZzogMTJweDsgYm94LXNpemluZzogYm9yZGVyLWJveDsgfQogICAgICAgIC5iYXNrZXQuYW0tYmFza2V0IHsgYm9yZGVyLWNvbG9yOiAjRUM0ODk5OyBiYWNrZ3JvdW5kOiAjRkRGMkY4OyB9CiAgICAgICAgLmJhc2tldC5pcy1iYXNrZXQgeyBib3JkZXItY29sb3I6ICMzQjgyRjY7IGJhY2tncm91bmQ6ICNFRkY2RkY7IH0KICAgICAgICAuYmFza2V0LWl0ZW1zIHsgZmxleC1ncm93OiAxOyBvdmVyZmxvdy15OiBhdXRvOyBkaXNwbGF5OiBmbGV4OyBmbGV4LWRpcmVjdGlvbjogY29sdW1uOyBnYXA6IDhweDsgfQogICAgICAgIC5zd2lwZS1hcmVhIHsgcG9zaXRpb246IHJlbGF0aXZlOyB3aWR0aDogNDIlOyBoZWlnaHQ6IDEwMCU7IGRpc3BsYXk6IGZsZXg7IGFsaWduLWl0ZW1zOiBjZW50ZXI7IGp1c3RpZnktY29udGVudDogY2VudGVyOyB9CiAgICAgICAgLnRpbmRlci1jYXJkIHsgcG9zaXRpb246IGFic29sdXRlOyB3aWR0aDogMzEwcHg7IGhlaWdodDogMTUwcHg7IGJhY2tncm91bmQ6ICNmZmY7IGJvcmRlci1yYWRpdXM6IDIwcHg7IGJveC1zaGFkb3c6IDAgMTVweCAzNXB4IHJnYmEoMCwwLDAsMC4xNSk7IGJvcmRlcjogM3B4IHNvbGlkICNFMkU4RjA7IGRpc3BsYXk6IGZsZXg7IGFsaWduLWl0ZW1zOiBjZW50ZXI7IGp1c3RpZnktY29udGVudDogY2VudGVyOyBwYWRkaW5nOiAxOHB4OyBib3gtc2l6aW5nOiBib3JkZXItYm94OyBmb250LXNpemU6IDEuNDVlbTsgZm9udC13ZWlnaHQ6IDkwMDsgY3Vyc29yOiBncmFiOyB1c2VyLXNlbGVjdDogbm9uZTsgdG91Y2gtYWN0aW9uOiBub25lOyB0cmFuc2l0aW9uOiB0cmFuc2Zvcm0gMC40cyBlYXNlLCBvcGFjaXR5IDAuNHMgZWFzZTsgfQogICAgICAgIC50aW5kZXItY2FyZC5pbi1iYXNrZXQgeyBwb3NpdGlvbjogc3RhdGljICFpbXBvcnRhbnQ7IHdpZHRoOiAxMDAlICFpbXBvcnRhbnQ7IGhlaWdodDogYXV0byAhaW1wb3J0YW50OyBwYWRkaW5nOiA4cHggIWltcG9ydGFudDsgZm9udC1zaXplOiAxLjA1ZW0gIWltcG9ydGFudDsgYm9yZGVyLXJhZGl1czogMTBweCAhaW1wb3J0YW50OyB0cmFuc2Zvcm06IG5vbmUgIWltcG9ydGFudDsgY3Vyc29yOiBkZWZhdWx0ICFpbXBvcnRhbnQ7IGJvcmRlcjogMnB4IHNvbGlkIHRyYW5zcGFyZW50ICFpbXBvcnRhbnQ7IGJhY2tncm91bmQ6IHdoaXRlICFpbXBvcnRhbnQ7IG1hcmdpbi1ib3R0b206IDZweCAhaW1wb3J0YW50OyB9CiAgICAgICAgLnRpbmRlci1jYXJkLndyb25nIHsgYm9yZGVyLWNvbG9yOiAjRUY0NDQ0OyBiYWNrZ3JvdW5kOiAjRkVFMkUyOyBhbmltYXRpb246IHNoYWtlIDAuNHM7IH0KICAgICAgICBAa2V5ZnJhbWVzIHNoYWtlIHsgMCUsIDEwMCUgeyB0cmFuc2Zvcm06IHRyYW5zbGF0ZVgoMCk7IH0gMjUlIHsgdHJhbnNmb3JtOiB0cmFuc2xhdGVYKC0xMHB4KTsgfSA3NSUgeyB0cmFuc2Zvcm06IHRyYW5zbGF0ZVgoMTBweCk7IH0gfQoKICAgICAgICAvKiBTbGlkZSA5OiBDYW5jZWwgUG9zdHMgLSBEeW5hbWljIFZlcmIgSHVudGVyICovCiAgICAgICAgLnBvc3QtbGlzdCB7IHRleHQtYWxpZ246IGxlZnQ7IGZvbnQtc2l6ZTogMS4zOGVtOyBsaXN0LXN0eWxlLXR5cGU6IG5vbmU7IHBhZGRpbmc6IDA7IHdpZHRoOiA5MCU7IG1hcmdpbjogMCBhdXRvOyB9CiAgICAgICAgLnBvc3QtbGlzdCBsaSB7IG1hcmdpbjogMTRweCAwOyBiYWNrZ3JvdW5kOiAjRjhGQUZDOyBwYWRkaW5nOiAxNXB4IDIycHg7IGJvcmRlci1yYWRpdXM6IDE2cHg7IGJvcmRlci1sZWZ0OiA4cHggc29saWQgIzNCODJGNjsgZGlzcGxheTogZmxleDsgYWxpZ24taXRlbXM6IGNlbnRlcjsgbGluZS1oZWlnaHQ6IDEuODsgdHJhbnNpdGlvbjogMC4zczsgcG9zaXRpb246IHJlbGF0aXZlOyB9CgogICAgICAgIC52ZXJiLXRhcmdldCB7CiAgICAgICAgICAgIGRpc3BsYXk6IGlubGluZS1ibG9jazsKICAgICAgICAgICAgcG9zaXRpb246IHJlbGF0aXZlOwogICAgICAgICAgICBiYWNrZ3JvdW5kOiAjRTJFOEYwOwogICAgICAgICAgICBjb2xvcjogIzFFMjkzQjsKICAgICAgICAgICAgZm9udC13ZWlnaHQ6IDgwMDsKICAgICAgICAgICAgcGFkZGluZzogM3B4IDEycHg7CiAgICAgICAgICAgIG1hcmdpbjogMCA0cHg7CiAgICAgICAgICAgIGJvcmRlci1yYWRpdXM6IDEwcHg7CiAgICAgICAgICAgIGN1cnNvcjogcG9pbnRlcjsKICAgICAgICAgICAgYm9yZGVyOiAycHggc29saWQgI0NCRDVFMTsKICAgICAgICAgICAgdHJhbnNpdGlvbjogYWxsIDAuMnMgZWFzZTsKICAgICAgICB9CiAgICAgICAgLnZlcmItdGFyZ2V0OmhvdmVyIHsKICAgICAgICAgICAgYmFja2dyb3VuZDogI0YxRjVGOTsKICAgICAgICAgICAgYm9yZGVyLWNvbG9yOiAjNjQ3NDhCOwogICAgICAgICAgICB0cmFuc2Zvcm06IHRyYW5zbGF0ZVkoLTJweCk7CiAgICAgICAgICAgIGJveC1zaGFkb3c6IDAgNHB4IDEwcHggcmdiYSgwLDAsMCwwLjA4KTsKICAgICAgICB9CgogICAgICAgIC52ZXJiLXRhcmdldC5maXhlZC1zdWNjZXNzIHsKICAgICAgICAgICAgYmFja2dyb3VuZDogI0VDRkRGNSAhaW1wb3J0YW50OwogICAgICAgICAgICBib3JkZXItY29sb3I6ICMxMEI5ODEgIWltcG9ydGFudDsKICAgICAgICAgICAgY29sb3I6ICMwNjVGNDYgIWltcG9ydGFudDsKICAgICAgICAgICAgcG9pbnRlci1ldmVudHM6IG5vbmU7CiAgICAgICAgICAgIGJveC1zaGFkb3c6IDAgNHB4IDEycHggcmdiYSgxNiwgMTg1LCAxMjksIDAuMik7CiAgICAgICAgfQogICAgICAgIC52ZXJiLXRhcmdldC5maXhlZC1zdWNjZXNzIC5vbGQtZm9ybSB7CiAgICAgICAgICAgIHRleHQtZGVjb3JhdGlvbjogbGluZS10aHJvdWdoOwogICAgICAgICAgICBjb2xvcjogI0VGNDQ0NDsKICAgICAgICAgICAgbWFyZ2luLXJpZ2h0OiA2cHg7CiAgICAgICAgICAgIGZvbnQtd2VpZ2h0OiA3MDA7CiAgICAgICAgfQogICAgICAgIC52ZXJiLXRhcmdldC5maXhlZC1zdWNjZXNzIC5uZXctZm9ybSB7CiAgICAgICAgICAgIGNvbG9yOiAjMTBCOTgxOwogICAgICAgICAgICBmb250LXdlaWdodDogOTAwOwogICAgICAgIH0KCiAgICAgICAgLnZlcmItdGFyZ2V0LmZhbHNlLWFsYXJtIHsKICAgICAgICAgICAgYmFja2dyb3VuZDogI0ZFRTJFMiAhaW1wb3J0YW50OwogICAgICAgICAgICBib3JkZXItY29sb3I6ICNFRjQ0NDQgIWltcG9ydGFudDsKICAgICAgICAgICAgY29sb3I6ICM5OTFCMUIgIWltcG9ydGFudDsKICAgICAgICAgICAgYW5pbWF0aW9uOiBzaGFrZSAwLjRzOwogICAgICAgIH0KCiAgICAgICAgLnZlcmItcG9wb3ZlciB7CiAgICAgICAgICAgIHBvc2l0aW9uOiBhYnNvbHV0ZTsKICAgICAgICAgICAgYm90dG9tOiAxMzUlOwogICAgICAgICAgICBsZWZ0OiA1MCU7CiAgICAgICAgICAgIHRyYW5zZm9ybTogdHJhbnNsYXRlWCgtNTAlKTsKICAgICAgICAgICAgYmFja2dyb3VuZDogIzFFMjkzQjsKICAgICAgICAgICAgY29sb3I6ICNGOEZBRkM7CiAgICAgICAgICAgIGZvbnQtc2l6ZTogMC43MmVtOwogICAgICAgICAgICBmb250LXdlaWdodDogODAwOwogICAgICAgICAgICBwYWRkaW5nOiA3cHggMTRweDsKICAgICAgICAgICAgYm9yZGVyLXJhZGl1czogMTBweDsKICAgICAgICAgICAgd2hpdGUtc3BhY2U6IG5vd3JhcDsKICAgICAgICAgICAgcG9pbnRlci1ldmVudHM6IG5vbmU7CiAgICAgICAgICAgIHotaW5kZXg6IDEwMDsKICAgICAgICAgICAgYm94LXNoYWRvdzogMCAxMHB4IDI1cHggcmdiYSgwLDAsMCwwLjI1KTsKICAgICAgICAgICAgb3BhY2l0eTogMDsKICAgICAgICAgICAgdHJhbnNpdGlvbjogb3BhY2l0eSAwLjJzIGVhc2UsIHRyYW5zZm9ybSAwLjJzIGVhc2U7CiAgICAgICAgfQogICAgICAgIC52ZXJiLXBvcG92ZXI6OmFmdGVyIHsKICAgICAgICAgICAgY29udGVudDogJyc7CiAgICAgICAgICAgIHBvc2l0aW9uOiBhYnNvbHV0ZTsKICAgICAgICAgICAgdG9wOiAxMDAlOwogICAgICAgICAgICBsZWZ0OiA1MCU7CiAgICAgICAgICAgIG1hcmdpbi1sZWZ0OiAtNnB4OwogICAgICAgICAgICBib3JkZXItd2lkdGg6IDZweDsKICAgICAgICAgICAgYm9yZGVyLXN0eWxlOiBzb2xpZDsKICAgICAgICAgICAgYm9yZGVyLWNvbG9yOiAjMUUyOTNCIHRyYW5zcGFyZW50IHRyYW5zcGFyZW50IHRyYW5zcGFyZW50OwogICAgICAgIH0KICAgICAgICAudmVyYi1wb3BvdmVyLnZpc2libGUgewogICAgICAgICAgICBvcGFjaXR5OiAxOwogICAgICAgICAgICB0cmFuc2Zvcm06IHRyYW5zbGF0ZVgoLTUwJSkgdHJhbnNsYXRlWSgtNHB4KTsKICAgICAgICB9CgogICAgICAgIC8qIFNsaWRlIDEwOiBTbG90IE1hY2hpbmUgKi8KICAgICAgICAuc2xvdC1tYWNoaW5lIHsgYmFja2dyb3VuZDogIzFFMjkzQjsgcGFkZGluZzogMjVweDsgYm9yZGVyLXJhZGl1czogMjBweDsgZGlzcGxheTogZmxleDsganVzdGlmeS1jb250ZW50OiBjZW50ZXI7IGdhcDogMjBweDsgYWxpZ24taXRlbXM6IGNlbnRlcjsgbWFyZ2luOiAxNXB4IGF1dG87IHdpZHRoOiA4MiU7IGJveC1zaGFkb3c6IGluc2V0IDAgMCAyMHB4IHJnYmEoMCwwLDAsMC41KTsgfQogICAgICAgIC5yZWVsIHsgYmFja2dyb3VuZDogI0ZGRjsgcGFkZGluZzogMTRweCAyNXB4OyBib3JkZXItcmFkaXVzOiAxMnB4OyBmb250LXNpemU6IDEuNjVlbTsgZm9udC13ZWlnaHQ6IDkwMDsgbWluLXdpZHRoOiAyMjBweDsgY29sb3I6ICM0RjQ2RTU7IH0KCiAgICAgICAgLyogR2xvYmFsIENvbnRyb2xzICovCiAgICAgICAgLmNvbnRyb2xzIHsgcG9zaXRpb246IGFic29sdXRlOyBib3R0b206IDMlOyB3aWR0aDogMTAwJTsgZGlzcGxheTogZmxleDsganVzdGlmeS1jb250ZW50OiBzcGFjZS1iZXR3ZWVuOyBwYWRkaW5nOiAwIDYlOyBib3gtc2l6aW5nOiBib3JkZXItYm94OyBwb2ludGVyLWV2ZW50czogbm9uZTsgfQogICAgICAgIC5jb250cm9scyBidXR0b24geyBwb2ludGVyLWV2ZW50czogYXV0bzsgYmFja2dyb3VuZDogIzRGNDZFNTsgY29sb3I6IHdoaXRlOyBib3JkZXI6IG5vbmU7IHBhZGRpbmc6IDEwcHggMjhweDsgZm9udC1zaXplOiAxLjFlbTsgYm9yZGVyLXJhZGl1czogNTBweDsgY3Vyc29yOiBwb2ludGVyOyBmb250LXdlaWdodDogYm9sZDsgdHJhbnNpdGlvbjogMC4zczsgYm94LXNoYWRvdzogMCA1cHggMTVweCByZ2JhKDc5LCA3MCwgMjI5LCAwLjQpOyB9CiAgICAgICAgLmNvbnRyb2xzIGJ1dHRvbjpob3ZlciB7IGJhY2tncm91bmQ6ICM0MzM4Q0E7IHRyYW5zZm9ybTogdHJhbnNsYXRlWSgtMnB4KTsgfQogICAgICAgIC5yZXNldC1idG4geyBiYWNrZ3JvdW5kOiAjMTBCOTgxOyBtYXJnaW4tdG9wOiAxMHB4OyBib3JkZXItcmFkaXVzOiAxMnB4OyBmb250LXNpemU6IDAuOTVlbTsgcGFkZGluZzogOHB4IDE4cHg7IGNvbG9yOiB3aGl0ZTsgYm9yZGVyOiBub25lOyBjdXJzb3I6IHBvaW50ZXI7IGZvbnQtd2VpZ2h0OiBib2xkOyB9CiAgICA8L3N0eWxlPgo8L2hlYWQ+Cjxib2R5PgogICAgPGRpdiBpZD0icHJlc2VudGF0aW9uIj4KICAgICAgICA8ZGl2IGNsYXNzPSJwcm9ncmVzcy1jb250YWluZXIiPjxkaXYgY2xhc3M9InByb2dyZXNzLWJhciIgaWQ9InByb2dyZXNzQmFyIj48L2Rpdj48L2Rpdj4KICAgICAgICA8ZGl2IGNsYXNzPSJzbGlkZS1jb3VudGVyIiBpZD0ic2xpZGVDb3VudGVyIj5TbGlkZSAxIC8gMTI8L2Rpdj4KCiAgICAgICAgPCEtLSBTbGlkZSAxOiBXZWxjb21lIC0tPgogICAgICAgIDxkaXYgY2xhc3M9InNsaWRlIGFjdGl2ZSI+CiAgICAgICAgICAgIDxkaXYgY2xhc3M9InRpbWVyIj7ij7HvuI8gMiBtaW5zPC9kaXY+CiAgICAgICAgICAgIDxkaXYgY2xhc3M9ImJhZGdlIG9wZW4iPvCfkYsgV0VMQ09NRSDigKIgU1RBUlRFUiAxPC9kaXY+CiAgICAgICAgICAgIDxoMT5IaSEgSSBhbS4uLiDwn5GLPC9oMT4KICAgICAgICAgICAgPGRpdiBzdHlsZT0iYmFja2dyb3VuZDogI0ZFRjNDNzsgcGFkZGluZzogMTRweCAzNnB4OyBib3JkZXItcmFkaXVzOiAyMHB4OyBtYXJnaW46IDEycHggMDsiPgogICAgICAgICAgICAgICAgPHAgc3R5bGU9ImNvbG9yOiAjRDk3NzA2OyBmb250LXdlaWdodDogODAwOyBtYXJnaW46IDA7Ij5IaSEgSSBhbSBFdmdlbnkgQnVybGV2ISAo0J/RgNC40LLQtdGCISDQryDQldCy0LPQtdC90LjQuSDQkdGD0YDQu9C10LIpPC9wPgogICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgPHA+0KPQs9Cw0LTQsNC5IDMg0LLQtdGJ0LgsINC60L7RgtC+0YDRi9C1INGPINC70Y7QsdC70Y46PC9wPgogICAgICAgICAgICA8ZGl2IGNsYXNzPSJlbW9qaXMiPvCfjq4g8J+NlSDwn5CxPC9kaXY+CiAgICAgICAgICAgIDxwIHN0eWxlPSJiYWNrZ3JvdW5kOiAjNEY0NkU1OyBjb2xvcjogd2hpdGU7IHBhZGRpbmc6IDEycHggMjhweDsgYm9yZGVyLXJhZGl1czogMTVweDsgZGlzcGxheTogaW5saW5lLWJsb2NrOyBmb250LXdlaWdodDogODAwOyI+0J/RgNC40YjQu9C4INCyINGH0LDRgiAzINGN0LzQvtC00LfQuCDQv9GA0L4g0YHQtdCx0Y8hPC9wPgogICAgICAgIDwvZGl2PgoKICAgICAgICA8IS0tIFNsaWRlIDI6IFJlYWwtdGltZSBDaGF0IChpUGhvbmUgUHJvIFNjcmVlbikgLS0+CiAgICAgICAgPGRpdiBjbGFzcz0ic2xpZGUiPgogICAgICAgICAgICA8ZGl2IGNsYXNzPSJ0aW1lciI+4o+x77iPIDQgbWluczwvZGl2PgogICAgICAgICAgICA8ZGl2IGNsYXNzPSJiYWRnZSBvcGVuIj7wn5ejIExFQUQtSU48L2Rpdj4KICAgICAgICAgICAgPGgxPkZpcnN0IENoYXQg8J+SrDwvaDE+CiAgICAgICAgICAgIDxkaXYgY2xhc3M9ImlwaG9uZS1mcmFtZSI+CiAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJkeW5hbWljLWlzbGFuZCI+PC9kaXY+CiAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJpcGhvbmUtc2NyZWVuIj4KICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJjaGF0LWJ1YmJsZSBsZWZ0IiBpZD0ibXNnMSI+CiAgICAgICAgICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzPSJjaGF0LXNlbmRlci1tYXgiPk1BWCDwn46uPC9zcGFuPgogICAgICAgICAgICAgICAgICAgICAgICA8c3BhbiBjbGFzcz0idm9jYWItbG9va3VwIiBvbmNsaWNrPSJvcGVuVm9jYWIoJ3lvJykiPllvPC9zcGFuPiwgPHNwYW4gY2xhc3M9InZvY2FiLWxvb2t1cCIgb25jbGljaz0ib3BlblZvY2FiKCdicm8nKSI+YnJvPC9zcGFuPiEgPHN0cm9uZz5JIGFtPC9zdHJvbmc+IE1heC4gPHN0cm9uZz5JIGFtPC9zdHJvbmc+IDEyIQogICAgICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9ImNoYXQtYnViYmxlIHJpZ2h0IiBpZD0ibXNnMiI+CiAgICAgICAgICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzPSJjaGF0LXNlbmRlci1sZW8iPkxFTyDwn5u5PC9zcGFuPgogICAgICAgICAgICAgICAgICAgICAgICBIaSwgTWF4ISA8c3Ryb25nPkkgYW08L3N0cm9uZz4gTGVvLiA8c3BhbiBjbGFzcz0idm9jYWItbG9va3VwIiBvbmNsaWNrPSJvcGVuVm9jYWIoJ2NvbWUgaW4nKSI+Q29tZSBpbjwvc3Bhbj4hCiAgICAgICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzcz0iY2hhdC1idWJibGUgbGVmdCIgaWQ9Im1zZzMiPgogICAgICAgICAgICAgICAgICAgICAgICA8c3BhbiBjbGFzcz0iY2hhdC1zZW5kZXItbWF4Ij5NQVgg8J+Orjwvc3Bhbj4KICAgICAgICAgICAgICAgICAgICAgICAgPHNwYW4gY2xhc3M9InZvY2FiLWxvb2t1cCIgb25jbGljaz0ib3BlblZvY2FiKCdsb29rIGF0JykiPkxvb2sgYXQ8L3NwYW4+IG15IGdhbWUhIDxzdHJvbmc+SXQgaXM8L3N0cm9uZz4gPHNwYW4gY2xhc3M9InZvY2FiLWxvb2t1cCIgb25jbGljaz0ib3BlblZvY2FiKCdjb29sJykiPmNvb2w8L3NwYW4+ISDwn5SlCiAgICAgICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzcz0iY2hhdC1idWJibGUgcmlnaHQiIGlkPSJtc2c0Ij4KICAgICAgICAgICAgICAgICAgICAgICAgPHNwYW4gY2xhc3M9ImNoYXQtc2VuZGVyLWxlbyI+TEVPIPCfm7k8L3NwYW4+CiAgICAgICAgICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzPSJ2b2NhYi1sb29rdXAiIG9uY2xpY2s9Im9wZW5Wb2NhYignbm8gd2F5JykiPk5vIHdheTwvc3Bhbj4hIDxzcGFuIGNsYXNzPSJ2b2NhYi1sb29rdXAiIG9uY2xpY2s9Im9wZW5Wb2NhYignaGlnaCBmaXZlJykiPkhpZ2ggZml2ZTwvc3Bhbj4hIPCfmYwKICAgICAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgPHAgc3R5bGU9Im1hcmdpbi10b3A6IDhweDsgZm9udC13ZWlnaHQ6IGJvbGQ7IGNvbG9yOiAjRUM0ODk5OyBmb250LXNpemU6IDEuMmVtOyI+4p2TINCd0LDQttC80Lgg0L3QsCDRgdC70L7QstCwINGBINC/0YPQvdC60YLQuNGA0L7QvCwg0YfRgtC+0LHRiyDRg9GB0LvRi9GI0LDRgtGMINC4INC/0LXRgNC10LLQtdGB0YLQuCEg0J7QsdGA0LDRgtC4INCy0L3QuNC80LDQvdC40LU6IDxzdHJvbmc+SSBhbTwvc3Ryb25nPiDQuCA8c3Ryb25nPkl0IGlzPC9zdHJvbmc+LjwvcD4KICAgICAgICA8L2Rpdj4KCiAgICAgICAgPCEtLSBTbGlkZSAzOiAzeDMgQ2h1bmtzIE1hdHJpeCAtLT4KICAgICAgICA8ZGl2IGNsYXNzPSJzbGlkZSI+CiAgICAgICAgICAgIDxkaXYgY2xhc3M9InRpbWVyIj7ij7HvuI8gNSBtaW5zPC9kaXY+CiAgICAgICAgICAgIDxkaXYgY2xhc3M9ImJhZGdlIG9wZW4iPvCfk5ogRklSU1QgV09SRFMgJiBDSFVOS1M8L2Rpdj4KICAgICAgICAgICAgPGgxPk15IEZpcnN0IFVTIFdvcmRzIPCfh7rwn4e4PC9oMT4KICAgICAgICAgICAgPHAgc3R5bGU9ImZvbnQtc2l6ZTogMS4xNWVtOyBtYXJnaW46IDA7Ij7QndCw0LbQuNC80LDQuSDQvdCwINC60LDRgNGC0L7Rh9C60LgsINGH0YLQvtCx0Ysg0YPRgdC70YvRiNCw0YLRjCDQsNC80LXRgNC40LrQsNC90YHQutC+0LUg0L/RgNC+0LjQt9C90L7RiNC10L3QuNC1INC4INGD0LLQuNC00LXRgtGMINC/0LXRgNC10LLQvtC0OjwvcD4KICAgICAgICAgICAgCiAgICAgICAgICAgIDxkaXYgY2xhc3M9InZvY2FiLWNvbHVtbnMiPgogICAgICAgICAgICAgICAgPCEtLSBHcm91cCAxOiBNaW5pIFBocmFzYWwgVmVyYnMgLS0+CiAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJ2b2NhYi1jb2wiPgogICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9InZvY2FiLWNvbC10aXRsZSIgc3R5bGU9ImNvbG9yOiAjM0I4MkY2OyI+8J+UpSBNaW5pIFBocmFzYWxzICjQmtC+0LzQsNC90LTRiyk8L2Rpdj4KICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJjaHVuay1jYXJkIiBvbmNsaWNrPSJ0b2dnbGVBbmRTcGVha0NodW5rKHRoaXMsICdjb21lIGluJykiPgogICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJ0ZXJtIj48c3Bhbj4xLiBjb21lIGluPC9zcGFuPiA8c3BhbiBjbGFzcz0ic291bmQtaWNvbiI+8J+Uijwvc3Bhbj48L2Rpdj4KICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzcz0icGhvbmV0aWMtaGludCI+W9C60LDQvCDQuNC9XTwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJtZWFuaW5nIj7Qt9Cw0YXQvtC00LghPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzcz0iY2h1bmstY2FyZCIgb25jbGljaz0idG9nZ2xlQW5kU3BlYWtDaHVuayh0aGlzLCAnbG9nIGluJykiPgogICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJ0ZXJtIj48c3Bhbj4yLiBsb2cgaW48L3NwYW4+IDxzcGFuIGNsYXNzPSJzb3VuZC1pY29uIj7wn5SKPC9zcGFuPjwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJwaG9uZXRpYy1oaW50Ij5b0LvQvtCzINC40L1dPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9Im1lYW5pbmciPtCy0L7QudC00Lgg0LIg0LjQs9GA0YMgLyDQsNC60LrQsNGD0L3RgjwvZGl2PgogICAgICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9ImNodW5rLWNhcmQiIG9uY2xpY2s9InRvZ2dsZUFuZFNwZWFrQ2h1bmsodGhpcywgJ2xvb2sgYXQnKSI+CiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9InRlcm0iPjxzcGFuPjMuIGxvb2sgYXQ8L3NwYW4+IDxzcGFuIGNsYXNzPSJzb3VuZC1pY29uIj7wn5SKPC9zcGFuPjwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJwaG9uZXRpYy1oaW50Ij5b0LvRg9C6INGN0YJdPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9Im1lYW5pbmciPtC/0L7RgdC80L7RgtGA0Lgg0L3QsC4uLjwvZGl2PgogICAgICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICA8IS0tIEdyb3VwIDI6IEVhc3kgVVMgU2xhbmcgLS0+CiAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJ2b2NhYi1jb2wiPgogICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9InZvY2FiLWNvbC10aXRsZSIgc3R5bGU9ImNvbG9yOiAjRUM0ODk5OyI+4pqhIEVhc3kgVVMgU2xhbmc8L2Rpdj4KICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJjaHVuay1jYXJkIiBvbmNsaWNrPSJ0b2dnbGVBbmRTcGVha0NodW5rKHRoaXMsICd5bycpIj4KICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzcz0idGVybSI+PHNwYW4+MS4gWW8hIPCfkYs8L3NwYW4+IDxzcGFuIGNsYXNzPSJzb3VuZC1pY29uIj7wn5SKPC9zcGFuPjwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJwaG9uZXRpYy1oaW50Ij5b0LnQvtGDXTwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJtZWFuaW5nIj7QudC+ISAvINC30LTQvtGA0L7QstC+ITwvZGl2PgogICAgICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9ImNodW5rLWNhcmQiIG9uY2xpY2s9InRvZ2dsZUFuZFNwZWFrQ2h1bmsodGhpcywgJ2JybycpIj4KICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzcz0idGVybSI+PHNwYW4+Mi4gYnJvIPCfmI48L3NwYW4+IDxzcGFuIGNsYXNzPSJzb3VuZC1pY29uIj7wn5SKPC9zcGFuPjwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJwaG9uZXRpYy1oaW50Ij5b0LHRgNC+0YNdPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9Im1lYW5pbmciPtCx0YDQviAvINGH0YPQstCw0LogLyDQtNGA0YPQttC40YnQtTwvZGl2PgogICAgICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9ImNodW5rLWNhcmQiIG9uY2xpY2s9InRvZ2dsZUFuZFNwZWFrQ2h1bmsodGhpcywgJ2Nvb2wnKSI+CiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9InRlcm0iPjxzcGFuPjMuIGNvb2wg8J+UpTwvc3Bhbj4gPHNwYW4gY2xhc3M9InNvdW5kLWljb24iPvCflIo8L3NwYW4+PC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9InBob25ldGljLWhpbnQiPlvQutGD0LtdPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9Im1lYW5pbmciPtC60YDRg9GC0L4gLyDQutC70LDRgdGB0L3Ri9C5PC9kaXY+CiAgICAgICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgIDwhLS0gR3JvdXAgMzogTWluaSBVUyBJZGlvbXMgLS0+CiAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJ2b2NhYi1jb2wiPgogICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9InZvY2FiLWNvbC10aXRsZSIgc3R5bGU9ImNvbG9yOiAjMTBCOTgxOyI+8J+OqCBNaW5pIFVTIFBocmFzZXM8L2Rpdj4KICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJjaHVuay1jYXJkIiBvbmNsaWNrPSJ0b2dnbGVBbmRTcGVha0NodW5rKHRoaXMsICdnb29kIGpvYicpIj4KICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzcz0idGVybSI+PHNwYW4+MS4gZ29vZCBqb2IhIPCfkY08L3NwYW4+IDxzcGFuIGNsYXNzPSJzb3VuZC1pY29uIj7wn5SKPC9zcGFuPjwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJwaG9uZXRpYy1oaW50Ij5b0LPRg9C0INC00LbQvtCxXTwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJtZWFuaW5nIj7QvNC+0LvQvtC00LXRhiEgLyDQvtGC0LvQuNGH0L3QsNGPINGA0LDQsdC+0YLQsCE8L2Rpdj4KICAgICAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJjaHVuay1jYXJkIiBvbmNsaWNrPSJ0b2dnbGVBbmRTcGVha0NodW5rKHRoaXMsICdoaWdoIGZpdmUnKSI+CiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9InRlcm0iPjxzcGFuPjIuIGhpZ2ggZml2ZSEg8J+ZjDwvc3Bhbj4gPHNwYW4gY2xhc3M9InNvdW5kLWljb24iPvCflIo8L3NwYW4+PC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9InBob25ldGljLWhpbnQiPlvRhdCw0Lkg0YTQsNC50LJdPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9Im1lYW5pbmciPtC00LDQuSDQv9GP0YLRjCE8L2Rpdj4KICAgICAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJjaHVuay1jYXJkIiBvbmNsaWNrPSJ0b2dnbGVBbmRTcGVha0NodW5rKHRoaXMsICdubyB3YXknKSI+CiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9InRlcm0iPjxzcGFuPjMuIG5vIHdheSEg8J+Ysjwvc3Bhbj4gPHNwYW4gY2xhc3M9InNvdW5kLWljb24iPvCflIo8L3NwYW4+PC9kaXY+CiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9InBob25ldGljLWhpbnQiPlvQvdC+0YMg0LLRjdC5XTwvZGl2PgogICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJtZWFuaW5nIj7QtNCwINC70LDQtNC90L4hIC8g0L3QtSDQvNC+0LbQtdGCINCx0YvRgtGMITwvZGl2PgogICAgICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgIDwvZGl2PgogICAgICAgIDwvZGl2PgoKICAgICAgICA8IS0tIFNsaWRlIDQ6IEdyYW1tYXIgUnVsZSAtLT4KICAgICAgICA8ZGl2IGNsYXNzPSJzbGlkZSI+CiAgICAgICAgICAgIDxkaXYgY2xhc3M9InRpbWVyIj7ij7HvuI8gNSBtaW5zPC9kaXY+CiAgICAgICAgICAgIDxkaXYgY2xhc3M9ImJhZGdlIG9wZW4iPvCfp6AgR1JBTU1BUiBSVUxFPC9kaXY+CiAgICAgICAgICAgIDxoMT5Ud28gTWFnaWMgV29yZHM6IEFNICYgSVMg4pyoPC9oMT4KICAgICAgICAgICAgPHAgc3R5bGU9ImZvbnQtc2l6ZTogMS4xNWVtOyBtYXJnaW4tYm90dG9tOiA4cHg7Ij7Qn9C+LdGA0YPRgdGB0LrQuCDQvNGLINCz0L7QstC+0YDQuNC8IMKr0K8g0JzQsNC60YHCuy4g0J/Qvi3QsNC90LPQu9C40LnRgdC60Lgg0LLRgdC10LPQtNCwINC00L7QsdCw0LLQu9GP0LXQvCDRgdC70L7QstC+LdGB0LLRj9C30LrRgyAowqvQtdGB0YLRjMK7KS4g0J3QsNC20LzQuCDQvdCwINCx0LvQvtC60Lg6PC9wPgogICAgICAgICAgICAKICAgICAgICAgICAgPGRpdiBjbGFzcz0iZ3JhbW1hci1ib3giIG9uY2xpY2s9InRoaXMuY2xhc3NMaXN0LnRvZ2dsZSgncmV2ZWFsZWQnKTsgU291bmRGWC5jbGljaygpOyI+CiAgICAgICAgICAgICAgICA8c3Ryb25nPjEuINCf0YDQviDQodCV0JHQrzogSSBb0LDQuV08L3N0cm9uZz4g4p6UIDxzcGFuIGNsYXNzPSJoaWRkZW4tcnVsZSI+SSBhbSAoSSdtKSDigJQg0K8g0LXRgdGC0YwuLi48L3NwYW4+CiAgICAgICAgICAgICAgICA8cCBzdHlsZT0iZm9udC1zaXplOiAwLjgyZW07IG1hcmdpbjogOHB4IDAgMDsgY29sb3I6ICM0NzU1Njk7Ij4KICAgICAgICAgICAgICAgICAgICA8c3BhbiBzdHlsZT0iY29sb3I6ICM0RjQ2RTU7IGZvbnQtd2VpZ2h0OiBib2xkOyI+0J/RgNC40LzQtdGA0Ys6PC9zcGFuPiA8c3Ryb25nPkkgYW0gTWF4Ljwvc3Ryb25nPiAo0K8g0JzQsNC60YEuKSDigKIgPHN0cm9uZz5JIGFtIDEyLjwvc3Ryb25nPiAo0JzQvdC1IDEyLikg4oCiIDxzdHJvbmc+SSdtIGhhcHB5ITwvc3Ryb25nPiAo0K8g0YHRh9Cw0YHRgtC70LjQsiEpCiAgICAgICAgICAgICAgICA8L3A+CiAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAKICAgICAgICAgICAgPGRpdiBjbGFzcz0iZ3JhbW1hci1ib3giIHN0eWxlPSJib3JkZXItY29sb3I6ICMzQjgyRjY7IiBvbmNsaWNrPSJ0aGlzLmNsYXNzTGlzdC50b2dnbGUoJ3JldmVhbGVkJyk7IFNvdW5kRlguY2xpY2soKTsiPgogICAgICAgICAgICAgICAgPHN0cm9uZz4yLiDQn9GA0L4g0JLQldCp0Kwg0LjQu9C4INCW0JjQktCe0KLQndCe0JU6IEl0IFvQuNGCXTwvc3Ryb25nPiDinpQgPHNwYW4gY2xhc3M9ImhpZGRlbi1ydWxlIiBzdHlsZT0iYmFja2dyb3VuZDogI0VGRjZGRjsgY29sb3I6ICMzQjgyRjY7Ij5JdCBpcyAoSXQncykg4oCUINCt0YLQviDQtdGB0YLRjC4uLjwvc3Bhbj4KICAgICAgICAgICAgICAgIDxwIHN0eWxlPSJmb250LXNpemU6IDAuODJlbTsgbWFyZ2luOiA4cHggMCAwOyBjb2xvcjogIzQ3NTU2OTsiPgogICAgICAgICAgICAgICAgICAgIDxzcGFuIHN0eWxlPSJjb2xvcjogIzNCODJGNjsgZm9udC13ZWlnaHQ6IGJvbGQ7Ij7Qn9GA0LjQvNC10YDRizo8L3NwYW4+IDxzdHJvbmc+SXQgaXMgYSBjYXQuPC9zdHJvbmc+ICjQrdGC0L4g0LrQvtGCLikg4oCiIDxzdHJvbmc+SXQgaXMgY29vbCE8L3N0cm9uZz4gKNCt0YLQviDQutGA0YPRgtC+ISkg4oCiIDxzdHJvbmc+SXQncyBiaWchPC9zdHJvbmc+ICjQrdGC0L4g0LHQvtC70YzRiNC+0LUhKQogICAgICAgICAgICAgICAgPC9wPgogICAgICAgICAgICA8L2Rpdj4KICAgICAgICA8L2Rpdj4KCiAgICAgICAgPCEtLSBTbGlkZSA1OiBUaGUgQ2hlYXQgU2hlZXQgKyBOdW1iZXJzIDEtMTIgLS0+CiAgICAgICAgPGRpdiBjbGFzcz0ic2xpZGUiPgogICAgICAgICAgICA8ZGl2IGNsYXNzPSJ0aW1lciI+4o+x77iPIDIgbWluczwvZGl2PgogICAgICAgICAgICA8ZGl2IGNsYXNzPSJiYWRnZSBvcGVuIj7wn5O4IFRBS0UgQSBTQ1JFRU5TSE9UPC9kaXY+CiAgICAgICAgICAgIDxoMT5DaGVhdCBTaGVldCArIE51bWJlcnMgMeKAkzEyIPCfk7E8L2gxPgogICAgICAgICAgICA8ZGl2IHN0eWxlPSJkaXNwbGF5OiBmbGV4OyBqdXN0aWZ5LWNvbnRlbnQ6IHNwYWNlLWJldHdlZW47IHdpZHRoOiAxMDAlOyBnYXA6IDIwcHg7IG1hcmdpbi10b3A6IDEwcHg7Ij4KICAgICAgICAgICAgICAgIDxkaXYgc3R5bGU9ImJhY2tncm91bmQ6ICNGREYyRjg7IHBhZGRpbmc6IDE4cHggMjRweDsgYm9yZGVyLXJhZGl1czogMjBweDsgZmxleDogMTsgYm9yZGVyOiAzcHggc29saWQgI0ZCQ0ZFODsgZm9udC1zaXplOiAxLjI1ZW07IHRleHQtYWxpZ246IGxlZnQ7Ij4KICAgICAgICAgICAgICAgICAgICA8aDMgc3R5bGU9ImNvbG9yOiAjRUM0ODk5OyBtYXJnaW46IDAgMCA4cHggMDsiPvCfmYvigI3imYLvuI8gSSBBTSAoSSdtKTwvaDM+CiAgICAgICAgICAgICAgICAgICAgPHAgc3R5bGU9ImZvbnQtc2l6ZTogMC45NWVtOyBtYXJnaW46IDRweCAwOyI+0KfQuNGC0LDQtdC8OiA8c3Ryb25nPlvQsNC5INGN0LxdPC9zdHJvbmc+IC8gPHN0cm9uZz5b0LDQudC8XTwvc3Ryb25nPjwvcD4KICAgICAgICAgICAgICAgICAgICA8cCBzdHlsZT0iZm9udC1zaXplOiAwLjk1ZW07IG1hcmdpbjogNHB4IDA7IGNvbG9yOiAjMUUyOTNCOyI+4oCiIEkgYW0gTGVvLiAvIE15IG5hbWUgaXMgTGVvLjwvcD4KICAgICAgICAgICAgICAgICAgICA8cCBzdHlsZT0iZm9udC1zaXplOiAwLjk1ZW07IG1hcmdpbjogNHB4IDA7IGNvbG9yOiAjMUUyOTNCOyI+4oCiIEkgYW0gMTIuPC9wPgogICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPSJiYWNrZ3JvdW5kOiAjRUZGNkZGOyBwYWRkaW5nOiAxOHB4IDI0cHg7IGJvcmRlci1yYWRpdXM6IDIwcHg7IGZsZXg6IDE7IGJvcmRlcjogM3B4IHNvbGlkICNCRkRCRkU7IGZvbnQtc2l6ZTogMS4yNWVtOyB0ZXh0LWFsaWduOiBsZWZ0OyI+CiAgICAgICAgICAgICAgICAgICAgPGgzIHN0eWxlPSJjb2xvcjogIzNCODJGNjsgbWFyZ2luOiAwIDAgOHB4IDA7Ij7wn5OmIElUIElTIChJdCdzKTwvaDM+CiAgICAgICAgICAgICAgICAgICAgPHAgc3R5bGU9ImZvbnQtc2l6ZTogMC45NWVtOyBtYXJnaW46IDRweCAwOyI+0KfQuNGC0LDQtdC8OiA8c3Ryb25nPlvQuNGCINC40LddPC9zdHJvbmc+IC8gPHN0cm9uZz5b0LjRgtGBXTwvc3Ryb25nPjwvcD4KICAgICAgICAgICAgICAgICAgICA8cCBzdHlsZT0iZm9udC1zaXplOiAwLjk1ZW07IG1hcmdpbjogNHB4IDA7IGNvbG9yOiAjMUUyOTNCOyI+4oCiIEl0IGlzIGEgZG9nLiAvIEl0IGlzIGEgZ2FtZS48L3A+CiAgICAgICAgICAgICAgICAgICAgPHAgc3R5bGU9ImZvbnQtc2l6ZTogMC45NWVtOyBtYXJnaW46IDRweCAwOyBjb2xvcjogIzFFMjkzQjsiPuKAoiBJdCBpcyBjb29sISAvIEl0IGlzIGJpZyE8L3A+CiAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgIDxwIHN0eWxlPSJmb250LXNpemU6IDEuMDVlbTsgZm9udC13ZWlnaHQ6IDgwMDsgY29sb3I6ICM0RjQ2RTU7IG1hcmdpbjogMTJweCAwIDRweCAwOyI+0J3QsNC20LzQuCDQvdCwINC70Y7QsdGD0Y4g0YbQuNGE0YDRgywg0YfRgtC+0LHRiyDQv9C+0YHQu9GD0YjQsNGC0Yw6PC9wPgogICAgICAgICAgICA8ZGl2IGNsYXNzPSJudW0tZ3JpZCI+CiAgICAgICAgICAgICAgICA8c3BhbiBjbGFzcz0ibnVtLXBpbGwiIG9uY2xpY2s9InNwZWFrVm9jYWJXb3JkKCdvbmUnKSI+MSBvbmU8L3NwYW4+CiAgICAgICAgICAgICAgICA8c3BhbiBjbGFzcz0ibnVtLXBpbGwiIG9uY2xpY2s9InNwZWFrVm9jYWJXb3JkKCd0d28nKSI+MiB0d288L3NwYW4+CiAgICAgICAgICAgICAgICA8c3BhbiBjbGFzcz0ibnVtLXBpbGwiIG9uY2xpY2s9InNwZWFrVm9jYWJXb3JkKCd0aHJlZScpIj4zIHRocmVlPC9zcGFuPgogICAgICAgICAgICAgICAgPHNwYW4gY2xhc3M9Im51bS1waWxsIiBvbmNsaWNrPSJzcGVha1ZvY2FiV29yZCgnZm91cicpIj40IGZvdXI8L3NwYW4+CiAgICAgICAgICAgICAgICA8c3BhbiBjbGFzcz0ibnVtLXBpbGwiIG9uY2xpY2s9InNwZWFrVm9jYWJXb3JkKCdmaXZlJykiPjUgZml2ZTwvc3Bhbj4KICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzPSJudW0tcGlsbCIgb25jbGljaz0ic3BlYWtWb2NhYldvcmQoJ3NpeCcpIj42IHNpeDwvc3Bhbj4KICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzPSJudW0tcGlsbCIgb25jbGljaz0ic3BlYWtWb2NhYldvcmQoJ3NldmVuJykiPjcgc2V2ZW48L3NwYW4+CiAgICAgICAgICAgICAgICA8c3BhbiBjbGFzcz0ibnVtLXBpbGwiIG9uY2xpY2s9InNwZWFrVm9jYWJXb3JkKCdlaWdodCcpIj44IGVpZ2h0PC9zcGFuPgogICAgICAgICAgICAgICAgPHNwYW4gY2xhc3M9Im51bS1waWxsIiBvbmNsaWNrPSJzcGVha1ZvY2FiV29yZCgnbmluZScpIj45IG5pbmU8L3NwYW4+CiAgICAgICAgICAgICAgICA8c3BhbiBjbGFzcz0ibnVtLXBpbGwiIG9uY2xpY2s9InNwZWFrVm9jYWJXb3JkKCd0ZW4nKSI+MTAgdGVuPC9zcGFuPgogICAgICAgICAgICAgICAgPHNwYW4gY2xhc3M9Im51bS1waWxsIiBvbmNsaWNrPSJzcGVha1ZvY2FiV29yZCgnZWxldmVuJykiPjExIGVsZXZlbjwvc3Bhbj4KICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzPSJudW0tcGlsbCIgc3R5bGU9ImJvcmRlci1jb2xvcjojRUM0ODk5OyBiYWNrZ3JvdW5kOiNGREYyRjg7IGNvbG9yOiNFQzQ4OTk7IiBvbmNsaWNrPSJzcGVha1ZvY2FiV29yZCgndHdlbHZlJykiPjEyIHR3ZWx2ZSDirZA8L3NwYW4+CiAgICAgICAgICAgIDwvZGl2PgogICAgICAgIDwvZGl2PgoKICAgICAgICA8IS0tIFNsaWRlIDY6IFNpbXBsZSBHYXAgRmlsbCBTdG9yeSAtLT4KICAgICAgICA8ZGl2IGNsYXNzPSJzbGlkZSI+CiAgICAgICAgICAgIDxkaXYgY2xhc3M9InRpbWVyIj7ij7HvuI8gNiBtaW5zPC9kaXY+CiAgICAgICAgICAgIDxkaXYgY2xhc3M9ImJhZGdlIHBhaXIiPvCfpJ0gU1RPUlkgR0FQLUZJTEw8L2Rpdj4KICAgICAgICAgICAgPGgxPkxlbydzIE1pbmkgU3Rvcnkg8J+QtjwvaDE+CiAgICAgICAgICAgIDxwIHN0eWxlPSJmb250LXNpemU6IDEuMTVlbTsgbWFyZ2luOiAwOyI+0JLRgdGC0LDQstGMIDxzdHJvbmc+YW08L3N0cm9uZz4g0LjQu9C4IDxzdHJvbmc+aXM8L3N0cm9uZz4hINCd0LDQttC80Lgg0L3QsCDQv9GA0L7Qv9GD0YHQuiwg0YfRgtC+0LHRiyDQv9GA0L7QstC10YDQuNGC0Ywg0L7RgtCy0LXRgjo8L3A+CiAgICAgICAgICAgIAogICAgICAgICAgICA8ZGl2IGNsYXNzPSJvZ2Utc3RvcnktY29udGFpbmVyIj4KICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzPSJ2b2NhYi1sb29rdXAiIG9uY2xpY2s9Im9wZW5Wb2NhYigneW8nKSI+WW88L3NwYW4+LCA8c3BhbiBjbGFzcz0idm9jYWItbG9va3VwIiBvbmNsaWNrPSJvcGVuVm9jYWIoJ2JybycpIj5icm88L3NwYW4+ISBJIAogICAgICAgICAgICAgICAgPGRpdiBjbGFzcz0iZ2FwLXdyYXBwZXIiIG9uY2xpY2s9InJldmVhbEdhcCh0aGlzKSI+CiAgICAgICAgICAgICAgICAgICAgPHNwYW4gY2xhc3M9ImdhcC1jb21tZW50Ij7QoSAnSScg0LLRgdC10LPQtNCwIC0+IEFNPC9zcGFuPgogICAgICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzPSJnYXAtdGV4dC1hcmVhIj5hbTwvc3Bhbj4KICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAgICAgTGVvLiBJIAogICAgICAgICAgICAgICAgPGRpdiBjbGFzcz0iZ2FwLXdyYXBwZXIiIG9uY2xpY2s9InJldmVhbEdhcCh0aGlzKSI+CiAgICAgICAgICAgICAgICAgICAgPHNwYW4gY2xhc3M9ImdhcC1jb21tZW50Ij7QryAoSSkgLT4gQU08L3NwYW4+CiAgICAgICAgICAgICAgICAgICAgPHNwYW4gY2xhc3M9ImdhcC10ZXh0LWFyZWEiPmFtPC9zcGFuPgogICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICAxMiEgPHNwYW4gY2xhc3M9InZvY2FiLWxvb2t1cCIgb25jbGljaz0ib3BlblZvY2FiKCdjb21lIGluJykiPkNvbWUgaW48L3NwYW4+ISA8c3BhbiBjbGFzcz0idm9jYWItbG9va3VwIiBvbmNsaWNrPSJvcGVuVm9jYWIoJ2xvb2sgYXQnKSI+TG9vayBhdDwvc3Bhbj4gbXkgZG9nLiBJdCAKICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9ImdhcC13cmFwcGVyIiBvbmNsaWNrPSJyZXZlYWxHYXAodGhpcykiPgogICAgICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzPSJnYXAtY29tbWVudCI+0KEgJ0l0JyAo0LbQuNCy0L7RgtC90L7QtSkgLT4gSVM8L3NwYW4+CiAgICAgICAgICAgICAgICAgICAgPHNwYW4gY2xhc3M9ImdhcC10ZXh0LWFyZWEiPmlzPC9zcGFuPgogICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICBiaWchIEl0IAogICAgICAgICAgICAgICAgPGRpdiBjbGFzcz0iZ2FwLXdyYXBwZXIiIG9uY2xpY2s9InJldmVhbEdhcCh0aGlzKSI+CiAgICAgICAgICAgICAgICAgICAgPHNwYW4gY2xhc3M9ImdhcC1jb21tZW50Ij5JdCAtPiBJUzwvc3Bhbj4KICAgICAgICAgICAgICAgICAgICA8c3BhbiBjbGFzcz0iZ2FwLXRleHQtYXJlYSI+aXM8L3NwYW4+CiAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzPSJ2b2NhYi1sb29rdXAiIG9uY2xpY2s9Im9wZW5Wb2NhYignY29vbCcpIj5jb29sPC9zcGFuPiEgTm93IDxzcGFuIGNsYXNzPSJ2b2NhYi1sb29rdXAiIG9uY2xpY2s9Im9wZW5Wb2NhYignbG9nIGluJykiPmxvZyBpbjwvc3Bhbj4gYW5kIDxzcGFuIGNsYXNzPSJ2b2NhYi1sb29rdXAiIG9uY2xpY2s9Im9wZW5Wb2NhYignbG9vayBhdCcpIj5sb29rIGF0PC9zcGFuPiBteSBnYW1lLiBJdCAKICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9ImdhcC13cmFwcGVyIiBvbmNsaWNrPSJyZXZlYWxHYXAodGhpcykiPgogICAgICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzPSJnYXAtY29tbWVudCI+SXQgKNC40LPRgNCwKSAtPiBJUzwvc3Bhbj4KICAgICAgICAgICAgICAgICAgICA8c3BhbiBjbGFzcz0iZ2FwLXRleHQtYXJlYSI+aXM8L3NwYW4+CiAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgIGZ1biEgPHNwYW4gY2xhc3M9InZvY2FiLWxvb2t1cCIgb25jbGljaz0ib3BlblZvY2FiKCdubyB3YXknKSI+Tm8gd2F5PC9zcGFuPiEgSSAKICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9ImdhcC13cmFwcGVyIiBvbmNsaWNrPSJyZXZlYWxHYXAodGhpcykiPgogICAgICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzPSJnYXAtY29tbWVudCI+0KEgJ0knINCy0YHQtdCz0LTQsCAtPiBBTTwvc3Bhbj4KICAgICAgICAgICAgICAgICAgICA8c3BhbiBjbGFzcz0iZ2FwLXRleHQtYXJlYSI+YW08L3NwYW4+CiAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgIGhhcHB5ISA8c3BhbiBjbGFzcz0idm9jYWItbG9va3VwIiBvbmNsaWNrPSJvcGVuVm9jYWIoJ2dvb2Qgam9iJykiPkdvb2Qgam9iPC9zcGFuPiEgPHNwYW4gY2xhc3M9InZvY2FiLWxvb2t1cCIgb25jbGljaz0ib3BlblZvY2FiKCdoaWdoIGZpdmUnKSI+SGlnaCBmaXZlPC9zcGFuPiEg8J+ZjAogICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgPGJ1dHRvbiBjbGFzcz0icmVzZXQtYnRuIiBvbmNsaWNrPSJkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcuZ2FwLXdyYXBwZXInKS5mb3JFYWNoKGcgPT4gZy5jbGFzc0xpc3QucmVtb3ZlKCdyZXZlYWxlZCcpKTsiPvCflIQg0KHQsdGA0L7RgdC40YLRjDwvYnV0dG9uPgogICAgICAgIDwvZGl2PgoKICAgICAgICA8IS0tIFNsaWRlIDc6IExpc3RlbmluZyBMYWIgLS0+CiAgICAgICAgPGRpdiBjbGFzcz0ic2xpZGUiPgogICAgICAgICAgICA8ZGl2IGNsYXNzPSJ0aW1lciI+4o+x77iPIDYgbWluczwvZGl2PgogICAgICAgICAgICA8ZGl2IGNsYXNzPSJiYWRnZSBncm91cCI+8J+OpyBMSVNURU5JTkcgTEFCPC9kaXY+CiAgICAgICAgICAgIDxoMT5BdWRpbzogIkhpISBJIGFtIFNhbSIg8J+Ome+4jzwvaDE+CiAgICAgICAgICAgIDxwIHN0eWxlPSJmb250LXNpemU6IDEuMTVlbTsgbWFyZ2luOiAwOyI+0J/QvtGB0LvRg9GI0LDQuSDQodGN0LzQsCAoMTIg0LvQtdGCLCDQodCo0JApLiDQodC90LDRh9Cw0LvQsCDQsdC10Lcg0YLQtdC60YHRgtCwLCDQv9C+0YLQvtC8INGBINGB0YPQsdGC0LjRgtGA0LDQvNC4ITwvcD4KICAgICAgICAgICAgCiAgICAgICAgICAgIDxkaXYgY2xhc3M9Imxpc3RlbmluZy1zdGF0aW9uIj4KICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9ImF1ZGlvLXBsYXllci11aSI+CiAgICAgICAgICAgICAgICAgICAgPGJ1dHRvbiBjbGFzcz0iYXVkaW8tcGxheS1idG4iIGlkPSJsaXN0ZW5CdG4iIG9uY2xpY2s9InRvZ2dsZUF1ZGlvU3BlZWNoKCkiPuKWtjwvYnV0dG9uPgogICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3M9InNvdW5kLXdhdmUiIGlkPSJzb3VuZFdhdmUiPgogICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJzb3VuZC1iYXIiPjwvZGl2PjxkaXYgY2xhc3M9InNvdW5kLWJhciI+PC9kaXY+PGRpdiBjbGFzcz0ic291bmQtYmFyIj48L2Rpdj48ZGl2IGNsYXNzPSJzb3VuZC1iYXIiPjwvZGl2PjxkaXYgY2xhc3M9InNvdW5kLWJhciI+PC9kaXY+CiAgICAgICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICAgICAgPHNwYW4gc3R5bGU9ImZvbnQtd2VpZ2h0OiA4MDA7IGZvbnQtc2l6ZTogMS4yNWVtOyBjb2xvcjogIzRGNDZFNTsiIGlkPSJhdWRpb1N0YXR1cyI+0J3QsNC20LzQuCBQbGF5IOKWtjwvc3Bhbj4KICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJzdGFnZS10YWJzIj4KICAgICAgICAgICAgICAgICAgICA8YnV0dG9uIGNsYXNzPSJzdGFnZS1idG4gYWN0aXZlIiBpZD0idGFiMSIgb25jbGljaz0ic2V0TGlzdGVuU3RhZ2UoMSkiPjEuINCi0L7Qu9GM0LrQviDQt9Cy0YPQujwvYnV0dG9uPgogICAgICAgICAgICAgICAgICAgIDxidXR0b24gY2xhc3M9InN0YWdlLWJ0biIgaWQ9InRhYjIiIG9uY2xpY2s9InNldExpc3RlblN0YWdlKDIpIj4yLiDQodGD0LHRgtC40YLRgNGLPC9idXR0b24+CiAgICAgICAgICAgICAgICAgICAgPGJ1dHRvbiBjbGFzcz0ic3RhZ2UtYnRuIiBpZD0idGFiMyIgb25jbGljaz0ic2V0TGlzdGVuU3RhZ2UoMykiPjMuINCS0LXRgdGMINGC0LXQutGB0YI8L2J1dHRvbj4KICAgICAgICAgICAgICAgIDwvZGl2PgoKICAgICAgICAgICAgICAgIDwhLS0gU3VidGxlIFNlbWktVHJhbnNwYXJlbnQgU3VidGl0bGUgUGxhdGUgLS0+CiAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJzdWJ0aXRsZXMtYmFubmVyIiBpZD0ic3VidGl0bGVzQmFubmVyIj4KICAgICAgICAgICAgICAgICAgICA8c3BhbiBpZD0ic3VidGl0bGVzVGV4dCI+4oCc0J3QsNC20LzQuCBQbGF5IOKWtiDRh9GC0L7QsdGLINGB0LvRg9GI0LDRgtGMINGBINGB0YPQsdGC0LjRgtGA0LDQvNC4LuKAnTwvc3Bhbj4KICAgICAgICAgICAgICAgIDwvZGl2PgoKICAgICAgICAgICAgICAgIDwhLS0gU3RhZ2UgMzogRnVsbCBTY3JpcHQgLS0+CiAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJ0cmFuc2NyaXB0LWJveCIgaWQ9InRyYW5zY3JpcHRCb3giPgogICAgICAgICAgICAgICAgICAgIDxwIHN0eWxlPSJtYXJnaW46IDA7Ij4KICAgICAgICAgICAgICAgICAgICAgICAgIjxzcGFuIGNsYXNzPSJ2b2NhYi1sb29rdXAiIG9uY2xpY2s9Im9wZW5Wb2NhYigneW8nKSI+WW88L3NwYW4+LCA8c3BhbiBjbGFzcz0idm9jYWItbG9va3VwIiBvbmNsaWNrPSJvcGVuVm9jYWIoJ2JybycpIj5icm88L3NwYW4+ISA8c3Ryb25nPkkgYW08L3N0cm9uZz4gU2FtLiA8c3Ryb25nPkkgYW08L3N0cm9uZz4gdHdlbHZlLiA8c3BhbiBjbGFzcz0idm9jYWItbG9va3VwIiBvbmNsaWNrPSJvcGVuVm9jYWIoJ2NvbWUgaW4nKSI+Q29tZSBpbjwvc3Bhbj4hIDxzcGFuIGNsYXNzPSJ2b2NhYi1sb29rdXAiIG9uY2xpY2s9Im9wZW5Wb2NhYignbG9vayBhdCcpIj5Mb29rIGF0PC9zcGFuPiBteSBjYXQuIDxzdHJvbmc+SXQgaXM8L3N0cm9uZz4gYmlnISA8c3Ryb25nPkl0IGlzPC9zdHJvbmc+IDxzcGFuIGNsYXNzPSJ2b2NhYi1sb29rdXAiIG9uY2xpY2s9Im9wZW5Wb2NhYignY29vbCcpIj5jb29sPC9zcGFuPiEgTm93IDxzcGFuIGNsYXNzPSJ2b2NhYi1sb29rdXAiIG9uY2xpY2s9Im9wZW5Wb2NhYignbG9nIGluJykiPmxvZyBpbjwvc3Bhbj4hIDxzcGFuIGNsYXNzPSJ2b2NhYi1sb29rdXAiIG9uY2xpY2s9Im9wZW5Wb2NhYignZ29vZCBqb2InKSI+R29vZCBqb2I8L3NwYW4+ISA8c3BhbiBjbGFzcz0idm9jYWItbG9va3VwIiBvbmNsaWNrPSJvcGVuVm9jYWIoJ2hpZ2ggZml2ZScpIj5IaWdoIGZpdmU8L3NwYW4+ISIKICAgICAgICAgICAgICAgICAgICA8L3A+CiAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgPC9kaXY+CgogICAgICAgIDwhLS0gU2xpZGUgODogVGluZGVyIFN3aXBlIC0tPgogICAgICAgIDxkaXYgY2xhc3M9InNsaWRlIiBzdHlsZT0icGFkZGluZzogNjBweCA0MHB4IDI1cHg7Ij4KICAgICAgICAgICAgPGRpdiBjbGFzcz0idGltZXIiPuKPse+4jyA1IG1pbnM8L2Rpdj4KICAgICAgICAgICAgPGRpdiBjbGFzcz0iYmFkZ2Ugb3BlbiI+8J+Vue+4jyBTV0lQRSBHQU1FPC9kaXY+CiAgICAgICAgICAgIDxoMT5BTSDQuNC70LggSVM/IOKaoTwvaDE+CiAgICAgICAgICAgIDxwIHN0eWxlPSJmb250LXNpemU6IDEuMTVlbTsgbWFyZ2luOiA0cHggMDsiPtCi0LDRidC4INC60LDRgNGC0L7Rh9C60YMg0LLQu9C10LLQviDQtNC70Y8gPHN0cm9uZz5BTSAo0YEgSSk8L3N0cm9uZz4sINCy0L/RgNCw0LLQviDQtNC70Y8gPHN0cm9uZz5JUyAo0YEgSXQpPC9zdHJvbmc+ITwvcD4KICAgICAgICAgICAgCiAgICAgICAgICAgIDxkaXYgY2xhc3M9InByYWN0aWNlLWNvbnRhaW5lciI+CiAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJiYXNrZXQgYW0tYmFza2V0Ij4KICAgICAgICAgICAgICAgICAgICA8aDMgc3R5bGU9Im1hcmdpbjowIDAgOHB4IDA7IGNvbG9yOiNFQzQ4OTk7Ij7irIXvuI8gQU0gKEkgYW0pPC9oMz4KICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJiYXNrZXQtaXRlbXMiIGlkPSJiYXNrZXQtYW0iPjwvZGl2PgogICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJzd2lwZS1hcmVhIiBpZD0iY2FyZC1zdGFjayI+PC9kaXY+CiAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzPSJiYXNrZXQgaXMtYmFza2V0Ij4KICAgICAgICAgICAgICAgICAgICA8aDMgc3R5bGU9Im1hcmdpbjowIDAgOHB4IDA7IGNvbG9yOiMzQjgyRjY7Ij5JUyAoSXQgaXMpIOKeoe+4jzwvaDM+CiAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzcz0iYmFza2V0LWl0ZW1zIiBpZD0iYmFza2V0LWlzIj48L2Rpdj4KICAgICAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgPGJ1dHRvbiBjbGFzcz0icmVzZXQtYnRuIiBvbmNsaWNrPSJpbml0RGVjaygpIj7wn5SEINCV0YnRkSDRgNCw0Lc8L2J1dHRvbj4KICAgICAgICA8L2Rpdj4KCiAgICAgICAgPCEtLSBTbGlkZSA5OiBDYW5jZWwgUG9zdHMgKER5bmFtaWMgVmVyYiBIdW50ZXIpIC0tPgogICAgICAgIDxkaXYgY2xhc3M9InNsaWRlIj4KICAgICAgICAgICAgPGRpdiBjbGFzcz0idGltZXIiPuKPse+4jyA2IG1pbnM8L2Rpdj4KICAgICAgICAgICAgPGRpdiBjbGFzcz0iYmFkZ2UgcGFpciI+8J+knSBDQVRDSCBUSEUgQlVHPC9kaXY+CiAgICAgICAgICAgIDxoMT7QndCw0LnQtNC4INC+0YjQuNCx0LrRgyDwn5CbPC9oMT4KICAgICAgICAgICAgPHAgc3R5bGU9ImZvbnQtc2l6ZTogMS4xNWVtOyBtYXJnaW46IDAgMCAxMHB4IDA7Ij4KICAgICAgICAgICAgICAgINCd0LDQttC80Lgg0L3QsCDRgdC10YDRi9C5INCx0LvQvtC6LCDQtdGB0LvQuCDRgtCw0LwgPHN0cm9uZz7QvtGI0LjQsdC60LA8L3N0cm9uZz4hINCd0L4g0LHRg9C00Ywg0LLQvdC40LzQsNGC0LXQu9C10L06INC90LXQutC+0YLQvtGA0YvQtSDQv9GA0LXQtNC70L7QttC10L3QuNGPINGD0LbQtSA8c3Ryb25nPtC/0YDQsNCy0LjQu9GM0L3Ri9C1PC9zdHJvbmc+IQogICAgICAgICAgICA8L3A+CiAgICAgICAgICAgIDx1bCBjbGFzcz0icG9zdC1saXN0IiBpZD0icG9zdC1saXN0LXVsIj48L3VsPgogICAgICAgICAgICA8YnV0dG9uIGNsYXNzPSJyZXNldC1idG4iIG9uY2xpY2s9Im5leHRQb3N0U2V0KCkiPvCflIQg0KHQu9C10LTRg9GO0YnQuNC1INC/0YDQuNC80LXRgNGLPC9idXR0b24+CiAgICAgICAgPC9kaXY+CgogICAgICAgIDwhLS0gU2xpZGUgMTA6IFJhbmRvbWl6ZXIgLS0+CiAgICAgICAgPGRpdiBjbGFzcz0ic2xpZGUiPgogICAgICAgICAgICA8ZGl2IGNsYXNzPSJ0aW1lciI+4o+x77iPIDUgbWluczwvZGl2PgogICAgICAgICAgICA8ZGl2IGNsYXNzPSJiYWRnZSBncm91cCI+8J+RpSBTUEVBS0lORyBHQU1FPC9kaXY+CiAgICAgICAgICAgIDxoMT7QmtC+0LvQtdGB0L4g0YTRgNCw0Lcg8J+OsjwvaDE+CiAgICAgICAgICAgIDxwPtCa0YDRg9GC0Lgg0LHQsNGA0LDQsdCw0L0g0Lgg0YHQvtC10LTQuNC90Lgg0LTQstC1INGH0LDRgdGC0Lgg0YEg0L/QvtC80L7RidGM0Y4gPHN0cm9uZz5hbTwvc3Ryb25nPiDQuNC70LggPHN0cm9uZz5pczwvc3Ryb25nPiE8L3A+CiAgICAgICAgICAgIAogICAgICAgICAgICA8ZGl2IGNsYXNzPSJzbG90LW1hY2hpbmUiPgogICAgICAgICAgICAgICAgPGRpdiBjbGFzcz0icmVlbCIgaWQ9InJlZWwxIj5JdDwvZGl2PgogICAgICAgICAgICAgICAgPGRpdiBjbGFzcz0icmVlbCIgaWQ9InJlZWwyIiBzdHlsZT0iY29sb3I6ICNFQzQ4OTk7Ij5jb29sISDwn5iOPC9kaXY+CiAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICAKICAgICAgICAgICAgPGJ1dHRvbiBjbGFzcz0ic3Bpbi1idG4iIHN0eWxlPSJiYWNrZ3JvdW5kOiAjRjU5RTBCOyBmb250LXNpemU6IDEuMzVlbTsgcGFkZGluZzogMTJweCAzMnB4OyBib3JkZXItcmFkaXVzOiA1MHB4OyBib3JkZXI6bm9uZTsgY29sb3I6d2hpdGU7IGZvbnQtd2VpZ2h0OmJvbGQ7IGN1cnNvcjpwb2ludGVyOyIgb25jbGljaz0ic3BpblJlZWxzKCkiPvCfjrIgU1BJTjwvYnV0dG9uPgogICAgICAgICAgICA8ZGl2IGlkPSJleGN1c2UtZXhhbXBsZSIgc3R5bGU9Im1hcmdpbi10b3A6IDE1cHg7IGZvbnQtc3R5bGU6IGl0YWxpYzsgY29sb3I6ICMxMEI5ODE7IGZvbnQtc2l6ZTogMS4yNWVtOyI+CiAgICAgICAgICAgICAgICDQn9GA0LjQvNC10YA6IEl0ICsgY29vbCEg4p6UIDxzdHJvbmc+Ikl0IGlzIGNvb2whIjwvc3Ryb25nPiDigKIgSSArIGhhcHB5ISDinpQgPHN0cm9uZz4iSSBhbSBoYXBweSEiPC9zdHJvbmc+CiAgICAgICAgICAgIDwvZGl2PgogICAgICAgIDwvZGl2PgoKICAgICAgICA8IS0tIFNsaWRlIDExOiBQcm9kdWN0aW9uIC0tPgogICAgICAgIDxkaXYgY2xhc3M9InNsaWRlIj4KICAgICAgICAgICAgPGRpdiBjbGFzcz0idGltZXIiPuKPse+4jyA1IG1pbnM8L2Rpdj4KICAgICAgICAgICAgPGRpdiBjbGFzcz0iYmFkZ2Ugb3BlbiI+8J+XoyBTUEVBS0lORzwvZGl2PgogICAgICAgICAgICA8aDE+0KLQstC+0Y8g0LLQuNC30LjRgtC60LAg8J+Ome+4jzwvaDE+CiAgICAgICAgICAgIAogICAgICAgICAgICA8ZGl2IHN0eWxlPSJkaXNwbGF5OiBmbGV4OyBmbGV4LWRpcmVjdGlvbjogY29sdW1uOyBnYXA6IDE1cHg7IHdpZHRoOiA4NSU7IG1hcmdpbjogMTJweCBhdXRvOyI+CiAgICAgICAgICAgICAgICA8ZGl2IHN0eWxlPSJiYWNrZ3JvdW5kOiAjRkRGMkY4OyBwYWRkaW5nOiAyMHB4IDI1cHg7IGJvcmRlci1yYWRpdXM6IDIwcHg7IGJvcmRlci1sZWZ0OiA4cHggc29saWQgI0VDNDg5OTsgdGV4dC1hbGlnbjogbGVmdDsiPgogICAgICAgICAgICAgICAgICAgIDxoMyBzdHlsZT0iY29sb3I6ICNFQzQ4OTk7IG1hcmdpbjogMCAwIDZweCAwOyBmb250LXNpemU6IDEuMzVlbTsiPtCX0LDQtNCw0L3QuNC1IDE6INCf0YDQtdC00YHRgtCw0LLRjNGB0Y8g0JXQstCz0LXQvdC40Y4gKEkgYW0pPC9oMz4KICAgICAgICAgICAgICAgICAgICA8cCBzdHlsZT0iZm9udC1zaXplOiAxLjJlbTsgbWFyZ2luOiAwOyI+0KHQutCw0LbQuCAyINC/0YDQtdC00LvQvtC20LXQvdC40Y8g0L/RgNC+INGB0LXQsdGPOjxicj4KICAgICAgICAgICAgICAgICAgICA8ZW0+IkhpISA8c3Ryb25nPkkgYW08L3N0cm9uZz4gW9GC0LLQvtGRINC40LzRj10uIDxzdHJvbmc+SSBhbTwvc3Ryb25nPiAxMiEiPC9lbT48L3A+CiAgICAgICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgPGRpdiBzdHlsZT0iYmFja2dyb3VuZDogI0VGRjZGRjsgcGFkZGluZzogMjBweCAyNXB4OyBib3JkZXItcmFkaXVzOiAyMHB4OyBib3JkZXItbGVmdDogOHB4IHNvbGlkICMzQjgyRjY7IHRleHQtYWxpZ246IGxlZnQ7Ij4KICAgICAgICAgICAgICAgICAgICA8aDMgc3R5bGU9ImNvbG9yOiAjM0I4MkY2OyBtYXJnaW46IDAgMCA2cHggMDsgZm9udC1zaXplOiAxLjM1ZW07Ij7Ql9Cw0LTQsNC90LjQtSAyOiDQn9C+0LrQsNC20LggMiDQstC10YnQuCDRgNGP0LTQvtC8IChJdCBpcyk8L2gzPgogICAgICAgICAgICAgICAgICAgIDxwIHN0eWxlPSJmb250LXNpemU6IDEuMmVtOyBtYXJnaW46IDA7Ij7Qn9C+0LrQsNC20Lgg0LIg0LrQsNC80LXRgNGDINGC0LXQu9C10YTQvtC9LCDQutC+0YLQsCwg0LzRj9GHINC40LvQuCDQuNCz0YDRg9GI0LrRgyDQuCDRgdC60LDQttC4Ojxicj4KICAgICAgICAgICAgICAgICAgICA8ZW0+IjxzdHJvbmc+TG9vayBhdDwvc3Ryb25nPiBteSBb0LLQtdGJ0YxdISA8c3Ryb25nPkl0IGlzPC9zdHJvbmc+IGNvb2wgLyBiaWchIjwvZW0+PC9wPgogICAgICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICAgIDwvZGl2PgogICAgICAgIDwvZGl2PgoKICAgICAgICA8IS0tIFNsaWRlIDEyOiBXcmFwLXVwICYgSG9tZXdvcmsgLS0+CiAgICAgICAgPGRpdiBjbGFzcz0ic2xpZGUiPgogICAgICAgICAgICA8ZGl2IGNsYXNzPSJ0aW1lciI+4o+x77iPIDIgbWluczwvZGl2PgogICAgICAgICAgICA8ZGl2IGNsYXNzPSJiYWRnZSBvcGVuIj7wn4+GIExFVkVMIDEgQ09NUExFVEU8L2Rpdj4KICAgICAgICAgICAgPGgxPtCU0L7QvNCw0YjQutCwICYgSGlnaCBGaXZlISDwn5mMPC9oMT4KICAgICAgICAgICAgCiAgICAgICAgICAgIDxkaXYgc3R5bGU9ImJhY2tncm91bmQ6ICNGOEZBRkM7IHBhZGRpbmc6IDI1cHggMzVweDsgYm9yZGVyLXJhZGl1czogMjVweDsgd2lkdGg6IDgwJTsgbWFyZ2luOiAxOHB4IGF1dG87IGJvcmRlcjogM3B4IHNvbGlkICNFMkU4RjA7IHRleHQtYWxpZ246IGxlZnQ7Ij4KICAgICAgICAgICAgICAgIDxoMyBzdHlsZT0iY29sb3I6ICMxMEI5ODE7IG1hcmdpbjogMCAwIDEwcHggMDsgZm9udC1zaXplOiAxLjVlbTsiPtCi0LLQvtGPINC80LjRgdGB0LjRjyDQtNC+INGB0LvQtdC00YPRjtGJ0LXQs9C+INGD0YDQvtC60LA6PC9oMz4KICAgICAgICAgICAgICAgIDxwIHN0eWxlPSJmb250LXNpemU6IDEuMmVtOyBtYXJnaW46IDEwcHggMDsiPgogICAgICAgICAgICAgICAgICAgIPCfjpnvuI8gPHN0cm9uZz7QktGL0YPRh9C4INC90LDQuNC30YPRgdGC0Ywg0Lgg0LfQsNC/0LjRiNC4INCz0L7Qu9C+0YHQvtCy0L7QtTo8L3N0cm9uZz4g0LrQvtGA0L7RgtC60LjQuSDRgNCw0YHRgdC60LDQtyDQodGN0LzQsCDRgdC+IDxzdHJvbmc+0KHQu9Cw0LnQtNCwIDc8L3N0cm9uZz4gKCJZbywgYnJvISBJIGFtIFNhbS4gSSBhbSB0d2VsdmUuLi4iKSDQuCDQvtGC0L/RgNCw0LLRjCDQldCy0LPQtdC90LjRjiEKICAgICAgICAgICAgICAgIDwvcD4KICAgICAgICAgICAgICAgIDxwIHN0eWxlPSJmb250LXNpemU6IDEuMmVtOyBtYXJnaW46IDEwcHggMDsiPgogICAgICAgICAgICAgICAgICAgIOKcje+4jyA8c3Ryb25nPtCc0LjQvdC4LdCy0LjQt9C40YLQutCwOjwvc3Ryb25nPiDQvdCw0L/QuNGI0Lgg0LIg0YfQsNGCIDMg0LrQvtGA0L7RgtC60LjRhSDQv9GA0LXQtNC70L7QttC10L3QuNGPOiA8ZW0+SSBhbS4uLiAvIEkgYW0gMTIuIC8gSXQgaXMgY29vbCE8L2VtPgogICAgICAgICAgICAgICAgPC9wPgogICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgCiAgICAgICAgICAgIDxwIHN0eWxlPSJmb250LXdlaWdodDogOTAwOyBtYXJnaW4tdG9wOiAxMnB4OyBmb250LXNpemU6IDEuN2VtOyBjb2xvcjogIzRGNDZFNTsiPkdvb2Qgam9iIHRvZGF5ISBIaWdoIGZpdmUhIPCfmYzwn5SlPC9wPgogICAgICAgIDwvZGl2PgoKICAgICAgICA8IS0tIEdsb2JhbCBOYXZpZ2F0aW9uIENvbnRyb2xzIC0tPgogICAgICAgIDxkaXYgY2xhc3M9ImNvbnRyb2xzIj4KICAgICAgICAgICAgPGJ1dHRvbiBvbmNsaWNrPSJwcmV2U2xpZGUoKSI+4p2uIFByZXY8L2J1dHRvbj4KICAgICAgICAgICAgPGJ1dHRvbiBvbmNsaWNrPSJuZXh0U2xpZGUoKSI+TmV4dCDina88L2J1dHRvbj4KICAgICAgICA8L2Rpdj4KICAgIDwvZGl2PgoKICAgIDwhLS0gVm9jYWIgTW9kYWwgUG9wdXAgLS0+CiAgICA8ZGl2IGNsYXNzPSJ2b2NhYi1tb2RhbCIgaWQ9InZvY2FiTW9kYWwiIG9uY2xpY2s9ImNsb3NlVm9jYWIoZXZlbnQpIj4KICAgICAgICA8ZGl2IGNsYXNzPSJ2b2NhYi1tb2RhbC1jYXJkIiBvbmNsaWNrPSJldmVudC5zdG9wUHJvcGFnYXRpb24oKSI+CiAgICAgICAgICAgIDxidXR0b24gY2xhc3M9InZvY2FiLW1vZGFsLWNsb3NlIiBvbmNsaWNrPSJjbG9zZVZvY2FiKCkiPiZ0aW1lczs8L2J1dHRvbj4KICAgICAgICAgICAgPHNwYW4gaWQ9InZvY2FiVGFnIiBzdHlsZT0iYmFja2dyb3VuZDojRUM0ODk5O2NvbG9yOndoaXRlO3BhZGRpbmc6NHB4IDEwcHg7Ym9yZGVyLXJhZGl1czo4cHg7Zm9udC1zaXplOjAuOGVtO2ZvbnQtd2VpZ2h0OmJvbGQ7Ij5UYWc8L3NwYW4+CiAgICAgICAgICAgIDxoMj4KICAgICAgICAgICAgICAgIDxzcGFuIGlkPSJ2b2NhYldvcmQiPldvcmQ8L3NwYW4+CiAgICAgICAgICAgICAgICA8c3BhbiBzdHlsZT0iY3Vyc29yOnBvaW50ZXI7Zm9udC1zaXplOjAuOGVtOyIgb25jbGljaz0ic3BlYWtWb2NhYldvcmQoZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3ZvY2FiV29yZCcpLmRhdGFzZXQuc3BlYWspIj7wn5SKPC9zcGFuPgogICAgICAgICAgICA8L2gyPgogICAgICAgICAgICA8ZGl2IGlkPSJ2b2NhYklwYSIgc3R5bGU9ImNvbG9yOiM2NDc0OEI7Zm9udC1zaXplOjEuMTVlbTttYXJnaW4tYm90dG9tOjhweDtmb250LXdlaWdodDo3MDA7Ij5baXBhXTwvZGl2PgogICAgICAgICAgICA8ZGl2IGlkPSJ2b2NhYlJ1IiBzdHlsZT0iY29sb3I6I0VDNDg5OTtmb250LXdlaWdodDo5MDA7Zm9udC1zaXplOjEuNGVtO21hcmdpbi1ib3R0b206MTBweDsiPtCf0LXRgNC10LLQvtC0PC9kaXY+CiAgICAgICAgICAgIDxwIGlkPSJ2b2NhYkV4IiBzdHlsZT0iZm9udC1zdHlsZTppdGFsaWM7Y29sb3I6IzQ3NTU2OTtmb250LXNpemU6MS4xNWVtO2xpbmUtaGVpZ2h0OjEuNDttYXJnaW46MDsiPkV4YW1wbGUgc2VudGVuY2U8L3A+CiAgICAgICAgPC9kaXY+CiAgICA8L2Rpdj4KCiAgICA8c2NyaXB0PgogICAgICAgIC8vID09PT09PT09PT09PT09PT09IDEuIFNPVU5EIEZYIEVOR0lORSAoV0VCIEFVRElPIEFQSSkgPT09PT09PT09PT09PT09PT0KICAgICAgICBjb25zdCBhdWRpb0N0eCA9IG5ldyAod2luZG93LkF1ZGlvQ29udGV4dCB8fCB3aW5kb3cud2Via2l0QXVkaW9Db250ZXh0KSgpOwogICAgICAgIAogICAgICAgIGZ1bmN0aW9uIHBsYXlUb25lKGZyZXEsIHR5cGUsIGR1cmF0aW9uLCBkZWxheSA9IDApIHsKICAgICAgICAgICAgc2V0VGltZW91dCgoKSA9PiB7CiAgICAgICAgICAgICAgICB0cnkgewogICAgICAgICAgICAgICAgICAgIGNvbnN0IG9zYyA9IGF1ZGlvQ3R4LmNyZWF0ZU9zY2lsbGF0b3IoKTsKICAgICAgICAgICAgICAgICAgICBjb25zdCBnYWluID0gYXVkaW9DdHguY3JlYXRlR2FpbigpOwogICAgICAgICAgICAgICAgICAgIG9zYy50eXBlID0gdHlwZTsKICAgICAgICAgICAgICAgICAgICBvc2MuZnJlcXVlbmN5LnZhbHVlID0gZnJlcTsKICAgICAgICAgICAgICAgICAgICBnYWluLmdhaW4uc2V0VmFsdWVBdFRpbWUoMC4xMiwgYXVkaW9DdHguY3VycmVudFRpbWUpOwogICAgICAgICAgICAgICAgICAgIGdhaW4uZ2Fpbi5leHBvbmVudGlhbFJhbXBUb1ZhbHVlQXRUaW1lKDAuMDAxLCBhdWRpb0N0eC5jdXJyZW50VGltZSArIGR1cmF0aW9uKTsKICAgICAgICAgICAgICAgICAgICBvc2MuY29ubmVjdChnYWluKTsKICAgICAgICAgICAgICAgICAgICBnYWluLmNvbm5lY3QoYXVkaW9DdHguZGVzdGluYXRpb24pOwogICAgICAgICAgICAgICAgICAgIG9zYy5zdGFydCgpOwogICAgICAgICAgICAgICAgICAgIG9zYy5zdG9wKGF1ZGlvQ3R4LmN1cnJlbnRUaW1lICsgZHVyYXRpb24pOwogICAgICAgICAgICAgICAgfSBjYXRjaChlKSB7fQogICAgICAgICAgICB9LCBkZWxheSk7CiAgICAgICAgfQoKICAgICAgICBjb25zdCBTb3VuZEZYID0gewogICAgICAgICAgICBzZW5kOiAoKSA9PiB7IHBsYXlUb25lKDUyMy4yNSwgJ3NpbmUnLCAwLjA4KTsgcGxheVRvbmUoNjU5LjI1LCAnc2luZScsIDAuMTUsIDYwKTsgfSwKICAgICAgICAgICAgcmVjZWl2ZTogKCkgPT4geyBwbGF5VG9uZSg4ODAsICd0cmlhbmdsZScsIDAuMSk7IHBsYXlUb25lKDExNzQuNjYsICdzaW5lJywgMC4yLCA4MCk7IH0sCiAgICAgICAgICAgIGNvcnJlY3Q6ICgpID0+IHsgcGxheVRvbmUoNTIzLjI1LCAnc2luZScsIDAuMSk7IHBsYXlUb25lKDY1OS4yNSwgJ3NpbmUnLCAwLjEsIDkwKTsgcGxheVRvbmUoNzgzLjk5LCAnc2luZScsIDAuMjUsIDE4MCk7IH0sCiAgICAgICAgICAgIHdyb25nOiAoKSA9PiB7IHBsYXlUb25lKDE2MCwgJ3Nhd3Rvb3RoJywgMC4xOCk7IHBsYXlUb25lKDEzMCwgJ3Nhd3Rvb3RoJywgMC4yNSwgMTIwKTsgfSwKICAgICAgICAgICAgY2xpY2s6ICgpID0+IHsgcGxheVRvbmUoNDAwLCAnc2luZScsIDAuMDQpOyB9LAogICAgICAgICAgICBmbGlwOiAoKSA9PiB7IHBsYXlUb25lKDMwMCwgJ3RyaWFuZ2xlJywgMC4wNik7IH0sCiAgICAgICAgICAgIHNwaW46ICgpID0+IHsgcGxheVRvbmUoMzUwLCAnc3F1YXJlJywgMC4wMyk7IH0KICAgICAgICB9OwoKICAgICAgICAvLyA9PT09PT09PT09PT09PT09PSAyLiBST0NLLVNPTElEIE5BVFVSQUwgVVMgVk9JQ0UgRU5HSU5FID09PT09PT09PT09PT09PT09CiAgICAgICAgbGV0IGNhY2hlZFZvaWNlcyA9IFtdOwoKICAgICAgICBmdW5jdGlvbiBwcmVsb2FkVm9pY2VzKCkgewogICAgICAgICAgICBpZiAoISgnc3BlZWNoU3ludGhlc2lzJyBpbiB3aW5kb3cpKSByZXR1cm47CiAgICAgICAgICAgIGNhY2hlZFZvaWNlcyA9IHdpbmRvdy5zcGVlY2hTeW50aGVzaXMuZ2V0Vm9pY2VzKCk7CiAgICAgICAgfQoKICAgICAgICBwcmVsb2FkVm9pY2VzKCk7CiAgICAgICAgaWYgKCdzcGVlY2hTeW50aGVzaXMnIGluIHdpbmRvdykgewogICAgICAgICAgICB3aW5kb3cuc3BlZWNoU3ludGhlc2lzLm9udm9pY2VzY2hhbmdlZCA9IHByZWxvYWRWb2ljZXM7CiAgICAgICAgfQoKICAgICAgICBmdW5jdGlvbiBnZXRCZXN0VXNWb2ljZSgpIHsKICAgICAgICAgICAgaWYgKCFjYWNoZWRWb2ljZXMubGVuZ3RoICYmICdzcGVlY2hTeW50aGVzaXMnIGluIHdpbmRvdykgewogICAgICAgICAgICAgICAgY2FjaGVkVm9pY2VzID0gd2luZG93LnNwZWVjaFN5bnRoZXNpcy5nZXRWb2ljZXMoKTsKICAgICAgICAgICAgfQogICAgICAgICAgICBpZiAoIWNhY2hlZFZvaWNlcy5sZW5ndGgpIHJldHVybiBudWxsOwoKICAgICAgICAgICAgY29uc3QgcHJpb3JpdHlUZXN0cyA9IFsKICAgICAgICAgICAgICAgIHYgPT4gdi5sYW5nLmluY2x1ZGVzKCdlbi1VUycpICYmICh2Lm5hbWUuaW5jbHVkZXMoJ0FsZXgnKSB8fCB2Lm5hbWUuaW5jbHVkZXMoJ0Fhcm9uJykgfHwgdi5uYW1lLmluY2x1ZGVzKCdTYW1hbnRoYScpIHx8IHYubmFtZS5pbmNsdWRlcygnQXZhJykpLAogICAgICAgICAgICAgICAgdiA9PiB2LmxhbmcuaW5jbHVkZXMoJ2VuLVVTJykgJiYgKHYubmFtZS5pbmNsdWRlcygnR29vZ2xlIFVTIEVuZ2xpc2gnKSB8fCB2Lm5hbWUuaW5jbHVkZXMoJ05hdHVyYWwnKSB8fCB2Lm5hbWUuaW5jbHVkZXMoJ0d1eScpIHx8IHYubmFtZS5pbmNsdWRlcygnSmVubnknKSksCiAgICAgICAgICAgICAgICB2ID0+IHYubGFuZy5pbmNsdWRlcygnZW4tVVMnKSAmJiAhdi5sb2NhbFNlcnZpY2UsCiAgICAgICAgICAgICAgICB2ID0+IHYubGFuZy5yZXBsYWNlKCdfJywgJy0nKS5zdGFydHNXaXRoKCdlbi1VUycpLAogICAgICAgICAgICAgICAgdiA9PiB2Lmxhbmcuc3RhcnRzV2l0aCgnZW4nKQogICAgICAgICAgICBdOwoKICAgICAgICAgICAgZm9yIChjb25zdCB0ZXN0IG9mIHByaW9yaXR5VGVzdHMpIHsKICAgICAgICAgICAgICAgIGNvbnN0IGZvdW5kID0gY2FjaGVkVm9pY2VzLmZpbmQodGVzdCk7CiAgICAgICAgICAgICAgICBpZiAoZm91bmQpIHJldHVybiBmb3VuZDsKICAgICAgICAgICAgfQogICAgICAgICAgICByZXR1cm4gbnVsbDsKICAgICAgICB9CgogICAgICAgIGZ1bmN0aW9uIHNwZWFrVm9jYWJXb3JkKHRleHQpIHsKICAgICAgICAgICAgaWYgKCEoJ3NwZWVjaFN5bnRoZXNpcycgaW4gd2luZG93KSkgcmV0dXJuOwogICAgICAgICAgICB3aW5kb3cuc3BlZWNoU3ludGhlc2lzLmNhbmNlbCgpOwoKICAgICAgICAgICAgaWYgKCFjYWNoZWRWb2ljZXMubGVuZ3RoKSB7CiAgICAgICAgICAgICAgICBjYWNoZWRWb2ljZXMgPSB3aW5kb3cuc3BlZWNoU3ludGhlc2lzLmdldFZvaWNlcygpOwogICAgICAgICAgICAgICAgaWYgKCFjYWNoZWRWb2ljZXMubGVuZ3RoKSB7CiAgICAgICAgICAgICAgICAgICAgd2luZG93LnNwZWVjaFN5bnRoZXNpcy5vbnZvaWNlc2NoYW5nZWQgPSAoKSA9PiB7CiAgICAgICAgICAgICAgICAgICAgICAgIGNhY2hlZFZvaWNlcyA9IHdpbmRvdy5zcGVlY2hTeW50aGVzaXMuZ2V0Vm9pY2VzKCk7CiAgICAgICAgICAgICAgICAgICAgICAgIGV4ZWN1dGVWb2NhYlNwZWFrKHRleHQpOwogICAgICAgICAgICAgICAgICAgIH07CiAgICAgICAgICAgICAgICAgICAgcmV0dXJuOwogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgICAgIGV4ZWN1dGVWb2NhYlNwZWFrKHRleHQpOwogICAgICAgIH0KCiAgICAgICAgZnVuY3Rpb24gZXhlY3V0ZVZvY2FiU3BlYWsodGV4dCkgewogICAgICAgICAgICBjb25zdCBjbGVhblRleHQgPSB0ZXh0LnJlcGxhY2UoL1teYS16QS1aXHNdL2csICcnKS50cmltKCk7CiAgICAgICAgICAgIGNvbnN0IHV0dGVyID0gbmV3IFNwZWVjaFN5bnRoZXNpc1V0dGVyYW5jZShjbGVhblRleHQpOwogICAgICAgICAgICB1dHRlci5sYW5nID0gJ2VuLVVTJzsKICAgICAgICAgICAgdXR0ZXIucmF0ZSA9IDAuODI7CiAgICAgICAgICAgIGNvbnN0IHVzVm9pY2UgPSBnZXRCZXN0VXNWb2ljZSgpOwogICAgICAgICAgICBpZiAodXNWb2ljZSkgdXR0ZXIudm9pY2UgPSB1c1ZvaWNlOwogICAgICAgICAgICB3aW5kb3cuc3BlZWNoU3ludGhlc2lzLnNwZWFrKHV0dGVyKTsKICAgICAgICB9CgogICAgICAgIGZ1bmN0aW9uIHRvZ2dsZUFuZFNwZWFrQ2h1bmsoY2FyZCwgd29yZCkgewogICAgICAgICAgICBjYXJkLmNsYXNzTGlzdC50b2dnbGUoJ29wZW5lZCcpOwogICAgICAgICAgICBTb3VuZEZYLmZsaXAoKTsKICAgICAgICAgICAgc3BlYWtWb2NhYldvcmQod29yZCk7CiAgICAgICAgfQoKICAgICAgICB3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCAoKSA9PiB7IAogICAgICAgICAgICBpZiAoYXVkaW9DdHguc3RhdGUgPT09ICdzdXNwZW5kZWQnKSBhdWRpb0N0eC5yZXN1bWUoKTsKICAgICAgICAgICAgcHJlbG9hZFZvaWNlcygpOwogICAgICAgIH0sIHsgb25jZTogdHJ1ZSB9KTsKCiAgICAgICAgLy8gPT09PT09PT09PT09PT09PT0gMy4gVk9DQUJVTEFSWSBESUNUSU9OQVJZICYgTU9EQUwgPT09PT09PT09PT09PT09PT0KICAgICAgICBjb25zdCB2b2NhYkRiID0gewogICAgICAgICAgICAnY29tZSBpbic6IHsgd29yZDogJ2NvbWUgaW4nLCBzcGVhazogJ2NvbWUgaW4nLCB0YWc6ICdNaW5pIFBocmFzYWwgVmVyYicsIGlwYTogJ1tryoxtIMmqbl0g4oCiIFvQutCw0Lwg0LjQvV0nLCBydTogJ9C30LDRhdC+0LTQuCEnLCBleDogJ0hpLCBNYXghIENvbWUgaW4hJyB9LAogICAgICAgICAgICAnbG9nIGluJzogeyB3b3JkOiAnbG9nIGluJywgc3BlYWs6ICdsb2cgaW4nLCB0YWc6ICdNaW5pIFBocmFzYWwgVmVyYicsIGlwYTogJ1tsyZTLkMmhIMmqbl0g4oCiIFvQu9C+0LMg0LjQvV0nLCBydTogJ9Cy0L7QudC00Lgg0LIg0LjQs9GA0YMgLyDQsNC60LrQsNGD0L3RgicsIGV4OiAnTG9nIGluISBJdCBpcyBmdW4hJyB9LAogICAgICAgICAgICAnbG9vayBhdCc6IHsgd29yZDogJ2xvb2sgYXQnLCBzcGVhazogJ2xvb2sgYXQnLCB0YWc6ICdNaW5pIFBocmFzYWwgVmVyYicsIGlwYTogJ1tsyoprIMOmdF0g4oCiIFvQu9GD0Log0Y3Rgl0nLCBydTogJ9C/0L7RgdC80L7RgtGA0Lgg0L3QsC4uLicsIGV4OiAnTG9vayBhdCBteSBjYXQhIEl0IGlzIGJpZyEnIH0sCiAgICAgICAgICAgICd5byc6IHsgd29yZDogJ1lvISDwn5GLJywgc3BlYWs6ICdZbycsIHRhZzogJ0Vhc3kgVVMgU2xhbmcnLCBpcGE6ICdbam/Kil0g4oCiIFvQudC+0YNdJywgcnU6ICfQudC+ISAvINC30LTQvtGA0L7QstC+IScsIGV4OiAnWW8sIGJybyEgSSBhbSBNYXghJyB9LAogICAgICAgICAgICAnYnJvJzogeyB3b3JkOiAnYnJvIPCfmI4nLCBzcGVhazogJ2JybycsIHRhZzogJ0Vhc3kgVVMgU2xhbmcnLCBpcGE6ICdbYnJvyopdIOKAoiBb0LHRgNC+0YNdJywgcnU6ICfQsdGA0L4gLyDQtNGA0YPQttC40YnQtScsIGV4OiAnSGksIGJybyEgR29vZCBqb2IhJyB9LAogICAgICAgICAgICAnY29vbCc6IHsgd29yZDogJ2Nvb2wg8J+UpScsIHNwZWFrOiAnY29vbCcsIHRhZzogJ0Vhc3kgVVMgU2xhbmcnLCBpcGE6ICdba3XLkGxdIOKAoiBb0LrRg9C7XScsIHJ1OiAn0LrRgNGD0YLQviAvINC60LvQsNGB0YHQvdGL0LknLCBleDogJ0l0IGlzIHN1cGVyIGNvb2whJyB9LAogICAgICAgICAgICAnZ29vZCBqb2InOiB7IHdvcmQ6ICdnb29kIGpvYiEg8J+RjScsIHNwZWFrOiAnZ29vZCBqb2InLCB0YWc6ICdNaW5pIFVTIFBocmFzZScsIGlwYTogJ1vJocqKZCBkypLJkcuQYl0g4oCiIFvQs9GD0LQg0LTQttC+0LFdJywgcnU6ICfQvNC+0LvQvtC00LXRhiEgLyDQvtGC0LvQuNGH0L3QsNGPINGA0LDQsdC+0YLQsCEnLCBleDogJ0dvb2Qgam9iLCBMZW8hJyB9LAogICAgICAgICAgICAnaGlnaCBmaXZlJzogeyB3b3JkOiAnaGlnaCBmaXZlISDwn5mMJywgc3BlYWs6ICdoaWdoIGZpdmUnLCB0YWc6ICdNaW5pIFVTIFBocmFzZScsIGlwYTogJ1toYcmqIGZhyap2XSDigKIgW9GF0LDQuSDRhNCw0LnQsl0nLCBydTogJ9C00LDQuSDQv9GP0YLRjCEnLCBleDogJ0l0IGlzIGNvb2whIEhpZ2ggZml2ZSEnIH0sCiAgICAgICAgICAgICdubyB3YXknOiB7IHdvcmQ6ICdubyB3YXkhIPCfmLInLCBzcGVhazogJ25vIHdheScsIHRhZzogJ01pbmkgVVMgUGhyYXNlJywgaXBhOiAnW25vyoogd2XJql0g4oCiIFvQvdC+0YMg0LLRjdC5XScsIHJ1OiAn0LTQsCDQu9Cw0LTQvdC+ISAvINC90LUg0LzQvtC20LXRgiDQsdGL0YLRjCEnLCBleDogJ05vIHdheSEgSXQgaXMgYmlnIScgfQogICAgICAgIH07CgogICAgICAgIGZ1bmN0aW9uIG9wZW5Wb2NhYihrZXkpIHsKICAgICAgICAgICAgY29uc3QgaXRlbSA9IHZvY2FiRGJba2V5XTsKICAgICAgICAgICAgaWYgKCFpdGVtKSByZXR1cm47CiAgICAgICAgICAgIFNvdW5kRlguY2xpY2soKTsKICAgICAgICAgICAgY29uc3Qgd29yZEVsID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3ZvY2FiV29yZCcpOwogICAgICAgICAgICB3b3JkRWwuaW5uZXJUZXh0ID0gaXRlbS53b3JkOwogICAgICAgICAgICB3b3JkRWwuZGF0YXNldC5zcGVhayA9IGl0ZW0uc3BlYWs7CiAgICAgICAgICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd2b2NhYlRhZycpLmlubmVyVGV4dCA9IGl0ZW0udGFnOwogICAgICAgICAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndm9jYWJJcGEnKS5pbm5lclRleHQgPSBpdGVtLmlwYTsKICAgICAgICAgICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3ZvY2FiUnUnKS5pbm5lclRleHQgPSBpdGVtLnJ1OwogICAgICAgICAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndm9jYWJFeCcpLmlubmVyVGV4dCA9ICfQn9GA0LjQvNC10YA6ICcgKyBpdGVtLmV4OwogICAgICAgICAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndm9jYWJNb2RhbCcpLnN0eWxlLmRpc3BsYXkgPSAnZmxleCc7CiAgICAgICAgICAgIHNwZWFrVm9jYWJXb3JkKGl0ZW0uc3BlYWspOwogICAgICAgIH0KCiAgICAgICAgZnVuY3Rpb24gY2xvc2VWb2NhYihlKSB7CiAgICAgICAgICAgIFNvdW5kRlguY2xpY2soKTsKICAgICAgICAgICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3ZvY2FiTW9kYWwnKS5zdHlsZS5kaXNwbGF5ID0gJ25vbmUnOwogICAgICAgIH0KCiAgICAgICAgLy8gPT09PT09PT09PT09PT09PT0gNC4gU0xJREUgQ09OVFJPTExFUiAmIFBST0dSRVNTID09PT09PT09PT09PT09PT09CiAgICAgICAgbGV0IGN1cnJlbnRTbGlkZSA9IDA7CiAgICAgICAgY29uc3Qgc2xpZGVzID0gZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnLnNsaWRlJyk7CiAgICAgICAgY29uc3QgcHJvZ3Jlc3NCYXIgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgncHJvZ3Jlc3NCYXInKTsKICAgICAgICBjb25zdCBzbGlkZUNvdW50ZXIgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnc2xpZGVDb3VudGVyJyk7CgogICAgICAgIGZ1bmN0aW9uIHVwZGF0ZVByb2dyZXNzKCkgewogICAgICAgICAgICBwcm9ncmVzc0Jhci5zdHlsZS53aWR0aCA9ICgoY3VycmVudFNsaWRlICsgMSkgLyBzbGlkZXMubGVuZ3RoICogMTAwKSArICclJzsKICAgICAgICAgICAgc2xpZGVDb3VudGVyLmlubmVyVGV4dCA9IGBTbGlkZSAke2N1cnJlbnRTbGlkZSArIDF9IC8gJHtzbGlkZXMubGVuZ3RofWA7CiAgICAgICAgfQoKICAgICAgICBmdW5jdGlvbiBzaG93U2xpZGUoaW5kZXgpIHsKICAgICAgICAgICAgaWYgKGluZGV4ICE9PSA2ICYmIGlzU3BlYWtpbmcpIHN0b3BBdWRpb1BsYXliYWNrKCk7CiAgICAgICAgICAgIHNsaWRlcy5mb3JFYWNoKChzbGlkZSwgaSkgPT4gewogICAgICAgICAgICAgICAgc2xpZGUuY2xhc3NMaXN0LnJlbW92ZSgnYWN0aXZlJyk7CiAgICAgICAgICAgICAgICBpZiAoaSA9PT0gaW5kZXgpIHsKICAgICAgICAgICAgICAgICAgICBzbGlkZS5jbGFzc0xpc3QuYWRkKCdhY3RpdmUnKTsKICAgICAgICAgICAgICAgICAgICBpZiAoaW5kZXggPT09IDEpIHRyaWdnZXJDaGF0QW5pbWF0aW9uKCk7CiAgICAgICAgICAgICAgICAgICAgaWYgKGluZGV4ID09PSA4ICYmIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdwb3N0LWxpc3QtdWwnKS5pbm5lckhUTUwudHJpbSgpID09PSAnJykgbmV4dFBvc3RTZXQoKTsKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfSk7CiAgICAgICAgICAgIHVwZGF0ZVByb2dyZXNzKCk7CiAgICAgICAgfQoKICAgICAgICBmdW5jdGlvbiBuZXh0U2xpZGUoKSB7IFNvdW5kRlguY2xpY2soKTsgaWYgKGN1cnJlbnRTbGlkZSA8IHNsaWRlcy5sZW5ndGggLSAxKSB7IGN1cnJlbnRTbGlkZSsrOyBzaG93U2xpZGUoY3VycmVudFNsaWRlKTsgfSB9CiAgICAgICAgZnVuY3Rpb24gcHJldlNsaWRlKCkgeyBTb3VuZEZYLmNsaWNrKCk7IGlmIChjdXJyZW50U2xpZGUgPiAwKSB7IGN1cnJlbnRTbGlkZS0tOyBzaG93U2xpZGUoY3VycmVudFNsaWRlKTsgfSB9CiAgICAgICAgCiAgICAgICAgZG9jdW1lbnQuYWRkRXZlbnRMaXN0ZW5lcigna2V5ZG93bicsIChlKSA9PiB7CiAgICAgICAgICAgIGlmKGUua2V5ID09PSAnQXJyb3dSaWdodCcpIG5leHRTbGlkZSgpOwogICAgICAgICAgICBpZihlLmtleSA9PT0gJ0Fycm93TGVmdCcpIHByZXZTbGlkZSgpOwogICAgICAgIH0pOwoKICAgICAgICAvLyBDaGF0IEFuaW1hdGlvbiAoU2xpZGUgMikKICAgICAgICBmdW5jdGlvbiB0cmlnZ2VyQ2hhdEFuaW1hdGlvbigpIHsKICAgICAgICAgICAgY29uc3QgbTEgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbXNnMScpOwogICAgICAgICAgICBjb25zdCBtMiA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdtc2cyJyk7CiAgICAgICAgICAgIGNvbnN0IG0zID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ21zZzMnKTsKICAgICAgICAgICAgY29uc3QgbTQgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbXNnNCcpOwogICAgICAgICAgICBbbTEsIG0yLCBtMywgbTRdLmZvckVhY2gobSA9PiBtLmNsYXNzTGlzdC5yZW1vdmUoJ3Zpc2libGUnKSk7CiAgICAgICAgICAgIHNldFRpbWVvdXQoKCkgPT4geyBtMS5jbGFzc0xpc3QuYWRkKCd2aXNpYmxlJyk7IFNvdW5kRlgucmVjZWl2ZSgpOyB9LCA2MDApOwogICAgICAgICAgICBzZXRUaW1lb3V0KCgpID0+IHsgbTIuY2xhc3NMaXN0LmFkZCgndmlzaWJsZScpOyBTb3VuZEZYLnNlbmQoKTsgfSwgMjMwMCk7CiAgICAgICAgICAgIHNldFRpbWVvdXQoKCkgPT4geyBtMy5jbGFzc0xpc3QuYWRkKCd2aXNpYmxlJyk7IFNvdW5kRlgucmVjZWl2ZSgpOyB9LCA0MDAwKTsKICAgICAgICAgICAgc2V0VGltZW91dCgoKSA9PiB7IG00LmNsYXNzTGlzdC5hZGQoJ3Zpc2libGUnKTsgU291bmRGWC5zZW5kKCk7IH0sIDU3MDApOwogICAgICAgIH0KCiAgICAgICAgLy8gR2FwIFJldmVhbCAoU2xpZGUgNikKICAgICAgICBmdW5jdGlvbiByZXZlYWxHYXAod3JhcHBlcikgewogICAgICAgICAgICBpZiAoIXdyYXBwZXIuY2xhc3NMaXN0LmNvbnRhaW5zKCdyZXZlYWxlZCcpKSB7CiAgICAgICAgICAgICAgICB3cmFwcGVyLmNsYXNzTGlzdC5hZGQoJ3JldmVhbGVkJyk7CiAgICAgICAgICAgICAgICBTb3VuZEZYLmNvcnJlY3QoKTsKICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgLy8gPT09PT09PT09PT09PT09PT0gNS4gTElTVEVOSU5HIExBQiAoQ0hBSU5FRCBaRVJPLUxBRyBFTkdJTkUpID09PT09PT09PT09PT09PT09CiAgICAgICAgbGV0IGlzU3BlYWtpbmcgPSBmYWxzZTsKICAgICAgICBsZXQgY3VycmVudFNlbnRlbmNlSWR4ID0gMDsKCiAgICAgICAgY29uc3QgYXVkaW9TZW50ZW5jZXMgPSBbCiAgICAgICAgICAgICJZbywgYnJvISBJIGFtIFNhbS4iLAogICAgICAgICAgICAiSSBhbSB0d2VsdmUuIiwKICAgICAgICAgICAgIkNvbWUgaW4hIiwKICAgICAgICAgICAgIkxvb2sgYXQgbXkgY2F0LiIsCiAgICAgICAgICAgICJJdCBpcyBiaWchIiwKICAgICAgICAgICAgIkl0IGlzIGNvb2whIiwKICAgICAgICAgICAgIk5vdyBsb2cgaW4hIiwKICAgICAgICAgICAgIkdvb2Qgam9iISBIaWdoIGZpdmUhIgogICAgICAgIF07CgogICAgICAgIGZ1bmN0aW9uIHRvZ2dsZUF1ZGlvU3BlZWNoKCkgewogICAgICAgICAgICBpZiAoaXNTcGVha2luZykgewogICAgICAgICAgICAgICAgc3RvcEF1ZGlvUGxheWJhY2soKTsKICAgICAgICAgICAgICAgIHJldHVybjsKICAgICAgICAgICAgfQogICAgICAgICAgICBzdGFydEF1ZGlvUGxheWJhY2soKTsKICAgICAgICB9CgogICAgICAgIGZ1bmN0aW9uIHN0YXJ0QXVkaW9QbGF5YmFjaygpIHsKICAgICAgICAgICAgd2luZG93LnNwZWVjaFN5bnRoZXNpcy5jYW5jZWwoKTsKICAgICAgICAgICAgaXNTcGVha2luZyA9IHRydWU7CiAgICAgICAgICAgIGN1cnJlbnRTZW50ZW5jZUlkeCA9IDA7CiAgICAgICAgICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdsaXN0ZW5CdG4nKS5pbm5lclRleHQgPSAn4o+4JzsKICAgICAgICAgICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3NvdW5kV2F2ZScpLmNsYXNzTGlzdC5hZGQoJ3BsYXlpbmcnKTsKICAgICAgICAgICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2F1ZGlvU3RhdHVzJykuaW5uZXJUZXh0ID0gJ9Ch0LvRg9GI0LDQuSDQstC90LjQvNCw0YLQtdC70YzQvdC+Li4uJzsKICAgICAgICAgICAgcGxheU5leHRTZW50ZW5jZSgpOwogICAgICAgIH0KCiAgICAgICAgZnVuY3Rpb24gcGxheU5leHRTZW50ZW5jZSgpIHsKICAgICAgICAgICAgaWYgKCFpc1NwZWFraW5nIHx8IGN1cnJlbnRTZW50ZW5jZUlkeCA+PSBhdWRpb1NlbnRlbmNlcy5sZW5ndGgpIHsKICAgICAgICAgICAgICAgIHN0b3BBdWRpb1BsYXliYWNrKCk7CiAgICAgICAgICAgICAgICByZXR1cm47CiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGNvbnN0IHNlbnRlbmNlVGV4dCA9IGF1ZGlvU2VudGVuY2VzW2N1cnJlbnRTZW50ZW5jZUlkeF07CiAgICAgICAgICAgIGNvbnN0IHV0dGVyID0gbmV3IFNwZWVjaFN5bnRoZXNpc1V0dGVyYW5jZShzZW50ZW5jZVRleHQpOwogICAgICAgICAgICB1dHRlci5sYW5nID0gJ2VuLVVTJzsKICAgICAgICAgICAgdXR0ZXIucmF0ZSA9IDAuNzg7CiAgICAgICAgICAgIHV0dGVyLnBpdGNoID0gMS4wNTsKICAgICAgICAgICAgCiAgICAgICAgICAgIGNvbnN0IHVzVm9pY2UgPSBnZXRCZXN0VXNWb2ljZSgpOwogICAgICAgICAgICBpZiAodXNWb2ljZSkgdXR0ZXIudm9pY2UgPSB1c1ZvaWNlOwoKICAgICAgICAgICAgdXR0ZXIub25zdGFydCA9ICgpID0+IHsKICAgICAgICAgICAgICAgIGNvbnN0IHN1YkVsZW0gPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnc3VidGl0bGVzVGV4dCcpOwogICAgICAgICAgICAgICAgaWYgKHN1YkVsZW0pIHsKICAgICAgICAgICAgICAgICAgICBzdWJFbGVtLmlubmVyVGV4dCA9IGDigJwke3NlbnRlbmNlVGV4dH3igJ1gOwogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9OwoKICAgICAgICAgICAgdXR0ZXIub25lbmQgPSAoKSA9PiB7CiAgICAgICAgICAgICAgICBjdXJyZW50U2VudGVuY2VJZHgrKzsKICAgICAgICAgICAgICAgIHNldFRpbWVvdXQocGxheU5leHRTZW50ZW5jZSwgMjUwKTsKICAgICAgICAgICAgfTsKCiAgICAgICAgICAgIHV0dGVyLm9uZXJyb3IgPSAoKSA9PiB7CiAgICAgICAgICAgICAgICBzdG9wQXVkaW9QbGF5YmFjaygpOwogICAgICAgICAgICB9OwoKICAgICAgICAgICAgd2luZG93LnNwZWVjaFN5bnRoZXNpcy5zcGVhayh1dHRlcik7CiAgICAgICAgfQoKICAgICAgICBmdW5jdGlvbiBzdG9wQXVkaW9QbGF5YmFjaygpIHsKICAgICAgICAgICAgaXNTcGVha2luZyA9IGZhbHNlOwogICAgICAgICAgICB3aW5kb3cuc3BlZWNoU3ludGhlc2lzLmNhbmNlbCgpOwogICAgICAgICAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbGlzdGVuQnRuJykuaW5uZXJUZXh0ID0gJ+KWtic7CiAgICAgICAgICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdzb3VuZFdhdmUnKS5jbGFzc0xpc3QucmVtb3ZlKCdwbGF5aW5nJyk7CiAgICAgICAgICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdhdWRpb1N0YXR1cycpLmlubmVyVGV4dCA9ICfQk9C+0YLQvtCy0L4hINCf0L7RgdC70YPRiNCw0YLRjCDQtdGJ0ZEg0YDQsNC3Pyc7CiAgICAgICAgfQoKICAgICAgICBsZXQgY3VycmVudExpc3RlblN0YWdlID0gMTsKICAgICAgICBmdW5jdGlvbiBzZXRMaXN0ZW5TdGFnZShzdGFnZSkgewogICAgICAgICAgICBjdXJyZW50TGlzdGVuU3RhZ2UgPSBzdGFnZTsKICAgICAgICAgICAgU291bmRGWC5jbGljaygpOwogICAgICAgICAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcuc3RhZ2UtYnRuJykuZm9yRWFjaCgoYiwgaWR4KSA9PiBiLmNsYXNzTGlzdC50b2dnbGUoJ2FjdGl2ZScsIGlkeCArIDEgPT09IHN0YWdlKSk7CiAgICAgICAgICAgIAogICAgICAgICAgICBjb25zdCBzdWJCYW5uZXIgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnc3VidGl0bGVzQmFubmVyJyk7CiAgICAgICAgICAgIGNvbnN0IHRyYW5zQm94ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3RyYW5zY3JpcHRCb3gnKTsKCiAgICAgICAgICAgIHN1YkJhbm5lci5zdHlsZS5kaXNwbGF5ID0gKHN0YWdlID09PSAyKSA/ICdmbGV4JyA6ICdub25lJzsKICAgICAgICAgICAgdHJhbnNCb3guc3R5bGUuZGlzcGxheSA9IChzdGFnZSA9PT0gMykgPyAnYmxvY2snIDogJ25vbmUnOwoKICAgICAgICAgICAgaWYgKHN0YWdlID09PSAyICYmICFpc1NwZWFraW5nKSB7CiAgICAgICAgICAgICAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnc3VidGl0bGVzVGV4dCcpLmlubmVyVGV4dCA9ICLigJzQndCw0LbQvNC4IFBsYXkg4pa2INGH0YLQvtCx0Ysg0YHQu9GD0YjQsNGC0Ywg0YEg0YHRg9Cx0YLQuNGC0YDQsNC80Lgu4oCdIjsKICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgLy8gPT09PT09PT09PT09PT09PT0gNi4gVElOREVSIFNXSVBFIChTTElERSA4OiBBTSB2cyBJUykgPT09PT09PT09PT09PT09PT0KICAgICAgICBjb25zdCBjYXJkRGF0YSA9IFsKICAgICAgICAgICAgeyB0ZXh0OiAiSSAoX19fKSBNYXguIiwgYW5zd2VyOiAiYW0iLCB0cmFuc2Zvcm1lZDogIkkgYW0gTWF4LiIgfSwKICAgICAgICAgICAgeyB0ZXh0OiAiSXQgKF9fXykgY29vbCEg8J+UpSIsIGFuc3dlcjogImlzIiwgdHJhbnNmb3JtZWQ6ICJJdCBpcyBjb29sISDwn5SlIiB9LAogICAgICAgICAgICB7IHRleHQ6ICJJIChfX18pIDEyLiIsIGFuc3dlcjogImFtIiwgdHJhbnNmb3JtZWQ6ICJJIGFtIDEyLiIgfSwKICAgICAgICAgICAgeyB0ZXh0OiAiSXQgKF9fXykgYSBjYXQuIPCfkLEiLCBhbnN3ZXI6ICJpcyIsIHRyYW5zZm9ybWVkOiAiSXQgaXMgYSBjYXQuIPCfkLEiIH0sCiAgICAgICAgICAgIHsgdGV4dDogIkl0IChfX18pIGJpZyEg8J+mliIsIGFuc3dlcjogImlzIiwgdHJhbnNmb3JtZWQ6ICJJdCBpcyBiaWchIPCfppYiIH0sCiAgICAgICAgICAgIHsgdGV4dDogIkkgKF9fXykgTGVvLiIsIGFuc3dlcjogImFtIiwgdHJhbnNmb3JtZWQ6ICJJIGFtIExlby4iIH0sCiAgICAgICAgICAgIHsgdGV4dDogIkl0IChfX18pIGEgZ2FtZS4g8J+OriIsIGFuc3dlcjogImlzIiwgdHJhbnNmb3JtZWQ6ICJJdCBpcyBhIGdhbWUuIPCfjq4iIH0sCiAgICAgICAgICAgIHsgdGV4dDogIkkgKF9fXykgaGFwcHkhIPCfmIoiLCBhbnN3ZXI6ICJhbSIsIHRyYW5zZm9ybWVkOiAiSSBhbSBoYXBweSEg8J+YiiIgfQogICAgICAgIF07CgogICAgICAgIGxldCBhY3RpdmVDYXJkID0gbnVsbCwgc3RhcnRYID0gMCwgY3VycmVudFggPSAwOwoKICAgICAgICBmdW5jdGlvbiBpbml0RGVjaygpIHsKICAgICAgICAgICAgY29uc3Qgc3RhY2sgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnY2FyZC1zdGFjaycpOwogICAgICAgICAgICBjb25zdCBiQW0gPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnYmFza2V0LWFtJyk7CiAgICAgICAgICAgIGNvbnN0IGJJcyA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdiYXNrZXQtaXMnKTsKICAgICAgICAgICAgc3RhY2suaW5uZXJIVE1MID0gJyc7IGJBbS5pbm5lckhUTUwgPSAnJzsgYklzLmlubmVySFRNTCA9ICcnOwogICAgICAgICAgICBhY3RpdmVDYXJkID0gbnVsbDsKCiAgICAgICAgICAgIFsuLi5jYXJkRGF0YV0ucmV2ZXJzZSgpLmZvckVhY2goKGRhdGEsIGluZGV4KSA9PiB7CiAgICAgICAgICAgICAgICBjb25zdCBjYXJkID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7CiAgICAgICAgICAgICAgICBjYXJkLmNsYXNzTmFtZSA9ICd0aW5kZXItY2FyZCc7CiAgICAgICAgICAgICAgICBjYXJkLmlubmVySFRNTCA9IGRhdGEudGV4dDsKICAgICAgICAgICAgICAgIGNhcmQuZGF0YXNldC5hbnN3ZXIgPSBkYXRhLmFuc3dlcjsKICAgICAgICAgICAgICAgIGNhcmQuZGF0YXNldC50cmFuc2Zvcm1lZCA9IGRhdGEudHJhbnNmb3JtZWQ7CiAgICAgICAgICAgICAgICBjYXJkLnN0eWxlLnpJbmRleCA9IGluZGV4ICsgMTsKICAgICAgICAgICAgICAgIGNhcmQuYWRkRXZlbnRMaXN0ZW5lcignbW91c2Vkb3duJywgZHJhZ1N0YXJ0KTsKICAgICAgICAgICAgICAgIGNhcmQuYWRkRXZlbnRMaXN0ZW5lcigndG91Y2hzdGFydCcsIGRyYWdTdGFydCwge3Bhc3NpdmU6IHRydWV9KTsKICAgICAgICAgICAgICAgIHN0YWNrLmFwcGVuZENoaWxkKGNhcmQpOwogICAgICAgICAgICB9KTsKICAgICAgICB9CgogICAgICAgIGZ1bmN0aW9uIGRyYWdTdGFydChlKSB7CiAgICAgICAgICAgIGlmICh0aGlzLmNsYXNzTGlzdC5jb250YWlucygnaW4tYmFza2V0JykpIHJldHVybjsKICAgICAgICAgICAgYWN0aXZlQ2FyZCA9IHRoaXM7CiAgICAgICAgICAgIHN0YXJ0WCA9IGUudHlwZS5pbmNsdWRlcygnbW91c2UnKSA/IGUucGFnZVggOiBlLnRvdWNoZXNbMF0ucGFnZVg7CiAgICAgICAgICAgIGFjdGl2ZUNhcmQuc3R5bGUudHJhbnNpdGlvbiA9ICdub25lJzsKICAgICAgICB9CgogICAgICAgIHdpbmRvdy5hZGRFdmVudExpc3RlbmVyKCdtb3VzZW1vdmUnLCBkcmFnTW92ZSk7CiAgICAgICAgd2luZG93LmFkZEV2ZW50TGlzdGVuZXIoJ3RvdWNobW92ZScsIGRyYWdNb3ZlLCB7cGFzc2l2ZTogZmFsc2V9KTsKCiAgICAgICAgZnVuY3Rpb24gZHJhZ01vdmUoZSkgewogICAgICAgICAgICBpZiAoIWFjdGl2ZUNhcmQpIHJldHVybjsKICAgICAgICAgICAgY3VycmVudFggPSAoZS50eXBlLmluY2x1ZGVzKCdtb3VzZScpID8gZS5wYWdlWCA6IGUudG91Y2hlc1swXS5wYWdlWCkgLSBzdGFydFg7CiAgICAgICAgICAgIGFjdGl2ZUNhcmQuc3R5bGUudHJhbnNmb3JtID0gYHRyYW5zbGF0ZVgoJHtjdXJyZW50WH1weCkgcm90YXRlKCR7Y3VycmVudFggKiAwLjA1fWRlZylgOwogICAgICAgIH0KCiAgICAgICAgd2luZG93LmFkZEV2ZW50TGlzdGVuZXIoJ21vdXNldXAnLCBkcmFnRW5kKTsKICAgICAgICB3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcigndG91Y2hlbmQnLCBkcmFnRW5kKTsKCiAgICAgICAgZnVuY3Rpb24gZHJhZ0VuZCgpIHsKICAgICAgICAgICAgaWYgKCFhY3RpdmVDYXJkKSByZXR1cm47CiAgICAgICAgICAgIGxldCBjYXJkID0gYWN0aXZlQ2FyZDsgYWN0aXZlQ2FyZCA9IG51bGw7CiAgICAgICAgICAgIGNhcmQuc3R5bGUudHJhbnNpdGlvbiA9ICd0cmFuc2Zvcm0gMC40cyBlYXNlLCBib3JkZXItY29sb3IgMC4ycyc7CiAgICAgICAgICAgIGNvbnN0IGFucyA9IGNhcmQuZGF0YXNldC5hbnN3ZXI7CgogICAgICAgICAgICBpZiAoY3VycmVudFggPiA5MCkgewogICAgICAgICAgICAgICAgYW5zID09PSAnaXMnID8gbW92ZVRvQmFza2V0KGNhcmQsICdiYXNrZXQtaXMnKSA6IGZsYXNoV3JvbmcoY2FyZCk7CiAgICAgICAgICAgIH0gZWxzZSBpZiAoY3VycmVudFggPCAtOTApIHsKICAgICAgICAgICAgICAgIGFucyA9PT0gJ2FtJyA/IG1vdmVUb0Jhc2tldChjYXJkLCAnYmFza2V0LWFtJykgOiBmbGFzaFdyb25nKGNhcmQpOwogICAgICAgICAgICB9IGVsc2UgewogICAgICAgICAgICAgICAgY2FyZC5zdHlsZS50cmFuc2Zvcm0gPSAndHJhbnNsYXRlWCgwcHgpIHJvdGF0ZSgwZGVnKSc7CiAgICAgICAgICAgIH0KICAgICAgICAgICAgY3VycmVudFggPSAwOwogICAgICAgIH0KCiAgICAgICAgZnVuY3Rpb24gbW92ZVRvQmFza2V0KGNhcmQsIGJhc2tldElkKSB7CiAgICAgICAgICAgIFNvdW5kRlguY29ycmVjdCgpOwogICAgICAgICAgICBjYXJkLnN0eWxlLnBvaW50ZXJFdmVudHMgPSAnbm9uZSc7IGNhcmQuc3R5bGUub3BhY2l0eSA9IDA7CiAgICAgICAgICAgIHNldFRpbWVvdXQoKCkgPT4gewogICAgICAgICAgICAgICAgY29uc3QgYiA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKGJhc2tldElkKTsKICAgICAgICAgICAgICAgIGNhcmQuY2xhc3NMaXN0LmFkZCgnaW4tYmFza2V0Jyk7CiAgICAgICAgICAgICAgICBjYXJkLmlubmVySFRNTCA9IGNhcmQuZGF0YXNldC50cmFuc2Zvcm1lZDsKICAgICAgICAgICAgICAgIGNhcmQuc3R5bGUudHJhbnNmb3JtID0gJyc7IGNhcmQuc3R5bGUub3BhY2l0eSA9IDE7CiAgICAgICAgICAgICAgICBiLmFwcGVuZENoaWxkKGNhcmQpOwogICAgICAgICAgICAgICAgYi5zY3JvbGxUb3AgPSBiLnNjcm9sbEhlaWdodDsKICAgICAgICAgICAgfSwgMzAwKTsKICAgICAgICB9CgogICAgICAgIGZ1bmN0aW9uIGZsYXNoV3JvbmcoY2FyZCkgewogICAgICAgICAgICBTb3VuZEZYLndyb25nKCk7CiAgICAgICAgICAgIGNhcmQuY2xhc3NMaXN0LmFkZCgnd3JvbmcnKTsgY2FyZC5zdHlsZS50cmFuc2Zvcm0gPSAndHJhbnNsYXRlWCgwcHgpIHJvdGF0ZSgwZGVnKSc7CiAgICAgICAgICAgIHNldFRpbWVvdXQoKCkgPT4gY2FyZC5jbGFzc0xpc3QucmVtb3ZlKCd3cm9uZycpLCA0MDApOwogICAgICAgIH0KCiAgICAgICAgLy8gPT09PT09PT09PT09PT09PT0gNy4gQ0FOQ0VMIFRIRSBQT1NUUyAtIERZTkFNSUMgVkVSQiBIVU5URVIgPT09PT09PT09PT09PT09PT0KICAgICAgICBjb25zdCBwb3N0U2V0cyA9IFsKICAgICAgICAgICAgWwogICAgICAgICAgICAgICAgewogICAgICAgICAgICAgICAgICAgIHRleHQ6IGAxLiBJIDxzcGFuIGNsYXNzPSJ2ZXJiLXRhcmdldCIgZGF0YS1zdGF0dXM9Indyb25nIiBkYXRhLWZpeD0iYW0iIGRhdGEtcmVhc29uPSLQoSAnSScg0LLRgdC10LPQtNCwINGB0YLQsNCy0LjQvCBBTSEiPmlzPC9zcGFuPiBNYXguYAogICAgICAgICAgICAgICAgfSwKICAgICAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgICAgICB0ZXh0OiBgMi4gTG9vayBhdCBteSBjYXQhIEl0IDxzcGFuIGNsYXNzPSJ2ZXJiLXRhcmdldCIgZGF0YS1zdGF0dXM9ImNvcnJlY3QiIGRhdGEtcmVhc29uPSJJdCArIElTIOKAlCDQstGB0ZEg0LLQtdGA0L3QviEiPmlzPC9zcGFuPiBiaWchYAogICAgICAgICAgICAgICAgfSwKICAgICAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgICAgICB0ZXh0OiBgMy4gSXQgPHNwYW4gY2xhc3M9InZlcmItdGFyZ2V0IiBkYXRhLXN0YXR1cz0id3JvbmciIGRhdGEtZml4PSJpcyIgZGF0YS1yZWFzb249ItChICdJdCcg0LLRgdC10LPQtNCwINGB0YLQsNCy0LjQvCBJUyEiPmFtPC9zcGFuPiBjb29sIWAKICAgICAgICAgICAgICAgIH0sCiAgICAgICAgICAgICAgICB7CiAgICAgICAgICAgICAgICAgICAgdGV4dDogYDQuIEkgPHNwYW4gY2xhc3M9InZlcmItdGFyZ2V0IiBkYXRhLXN0YXR1cz0iY29ycmVjdCIgZGF0YS1yZWFzb249IkkgKyBBTSDigJQg0LLRgdGRINCy0LXRgNC90L4hIj5hbTwvc3Bhbj4gMTIuYAogICAgICAgICAgICAgICAgfQogICAgICAgICAgICBdLAogICAgICAgICAgICBbCiAgICAgICAgICAgICAgICB7CiAgICAgICAgICAgICAgICAgICAgdGV4dDogYDEuIDxzcGFuIGNsYXNzPSJ2ZXJiLXRhcmdldCIgZGF0YS1zdGF0dXM9Indyb25nIiBkYXRhLWZpeD0iSSBhbSIgZGF0YS1yZWFzb249ItCd0LXQu9GM0LfRjyDRgtC10YDRj9GC0YwgQU0g0L/QvtGB0LvQtSBJISI+STwvc3Bhbj4gTGVvLmAKICAgICAgICAgICAgICAgIH0sCiAgICAgICAgICAgICAgICB7CiAgICAgICAgICAgICAgICAgICAgdGV4dDogYDIuIEl0IDxzcGFuIGNsYXNzPSJ2ZXJiLXRhcmdldCIgZGF0YS1zdGF0dXM9ImNvcnJlY3QiIGRhdGEtcmVhc29uPSJJdCArIElTIOKAlCAxMDAlINCy0LXRgNC90L4hIj5pczwvc3Bhbj4gbXkgZ2FtZS5gCiAgICAgICAgICAgICAgICB9LAogICAgICAgICAgICAgICAgewogICAgICAgICAgICAgICAgICAgIHRleHQ6IGAzLiA8c3BhbiBjbGFzcz0idmVyYi10YXJnZXQiIGRhdGEtc3RhdHVzPSJ3cm9uZyIgZGF0YS1maXg9Ikl0IGlzIiBkYXRhLXJlYXNvbj0i0J3QtdC70YzQt9GPINGC0LXRgNGP0YLRjCBJUyDQv9C+0YHQu9C1IEl0ISI+SXQ8L3NwYW4+IGZ1biFgCiAgICAgICAgICAgICAgICB9LAogICAgICAgICAgICAgICAgewogICAgICAgICAgICAgICAgICAgIHRleHQ6IGA0LiBJIDxzcGFuIGNsYXNzPSJ2ZXJiLXRhcmdldCIgZGF0YS1zdGF0dXM9ImNvcnJlY3QiIGRhdGEtcmVhc29uPSJJICsgQU0g4oCUINCy0YHRkSDQstC10YDQvdC+ISI+YW08L3NwYW4+IGhhcHB5LCBicm8hYAogICAgICAgICAgICAgICAgfQogICAgICAgICAgICBdCiAgICAgICAgXTsKCiAgICAgICAgbGV0IGN1cnJlbnRQb3N0U2V0SWR4ID0gLTE7CiAgICAgICAgZnVuY3Rpb24gbmV4dFBvc3RTZXQoKSB7CiAgICAgICAgICAgIFNvdW5kRlguY2xpY2soKTsKICAgICAgICAgICAgY3VycmVudFBvc3RTZXRJZHggPSAoY3VycmVudFBvc3RTZXRJZHggKyAxKSAlIHBvc3RTZXRzLmxlbmd0aDsKICAgICAgICAgICAgY29uc3Qgc2V0ID0gcG9zdFNldHNbY3VycmVudFBvc3RTZXRJZHhdOwogICAgICAgICAgICBjb25zdCB1bCA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdwb3N0LWxpc3QtdWwnKTsKICAgICAgICAgICAgdWwuaW5uZXJIVE1MID0gJyc7CgogICAgICAgICAgICBzZXQuZm9yRWFjaCgoaXRlbSkgPT4gewogICAgICAgICAgICAgICAgY29uc3QgbGkgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCdsaScpOwogICAgICAgICAgICAgICAgbGkuaW5uZXJIVE1MID0gaXRlbS50ZXh0OwoKICAgICAgICAgICAgICAgIGxpLnF1ZXJ5U2VsZWN0b3JBbGwoJy52ZXJiLXRhcmdldCcpLmZvckVhY2godmVyYlNwYW4gPT4gewogICAgICAgICAgICAgICAgICAgIGNvbnN0IHBvcG92ZXIgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCdkaXYnKTsKICAgICAgICAgICAgICAgICAgICBwb3BvdmVyLmNsYXNzTmFtZSA9ICd2ZXJiLXBvcG92ZXInOwogICAgICAgICAgICAgICAgICAgIHZlcmJTcGFuLmFwcGVuZENoaWxkKHBvcG92ZXIpOwoKICAgICAgICAgICAgICAgICAgICB2ZXJiU3Bhbi5vbmNsaWNrID0gZnVuY3Rpb24oZSkgewogICAgICAgICAgICAgICAgICAgICAgICBlLnN0b3BQcm9wYWdhdGlvbigpOwogICAgICAgICAgICAgICAgICAgICAgICBoYW5kbGVWZXJiSW5zcGVjdGlvbih0aGlzLCBwb3BvdmVyKTsKICAgICAgICAgICAgICAgICAgICB9OwogICAgICAgICAgICAgICAgfSk7CgogICAgICAgICAgICAgICAgdWwuYXBwZW5kQ2hpbGQobGkpOwogICAgICAgICAgICB9KTsKICAgICAgICB9CgogICAgICAgIGZ1bmN0aW9uIGhhbmRsZVZlcmJJbnNwZWN0aW9uKGVsLCBwb3BvdmVyKSB7CiAgICAgICAgICAgIGNvbnN0IHN0YXR1cyA9IGVsLmRhdGFzZXQuc3RhdHVzOwogICAgICAgICAgICBjb25zdCByZWFzb24gPSBlbC5kYXRhc2V0LnJlYXNvbjsKCiAgICAgICAgICAgIGlmIChzdGF0dXMgPT09ICd3cm9uZycpIHsKICAgICAgICAgICAgICAgIFNvdW5kRlguY29ycmVjdCgpOwogICAgICAgICAgICAgICAgY29uc3QgZml4ID0gZWwuZGF0YXNldC5maXg7CiAgICAgICAgICAgICAgICBjb25zdCBvbGRUZXh0ID0gZWwuY2hpbGROb2Rlc1swXS5ub2RlVmFsdWUgPyBlbC5jaGlsZE5vZGVzWzBdLm5vZGVWYWx1ZS50cmltKCkgOiBlbC5pbm5lclRleHQudHJpbSgpOwogICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICBlbC5pbm5lckhUTUwgPSBgPHNwYW4gY2xhc3M9Im9sZC1mb3JtIj4ke29sZFRleHR9PC9zcGFuPiDinpQgPHNwYW4gY2xhc3M9Im5ldy1mb3JtIj4ke2ZpeH0g4pyFPC9zcGFuPmA7CiAgICAgICAgICAgICAgICBlbC5jbGFzc0xpc3QuYWRkKCdmaXhlZC1zdWNjZXNzJyk7CiAgICAgICAgICAgICAgICBlbC5hcHBlbmRDaGlsZChwb3BvdmVyKTsKCiAgICAgICAgICAgICAgICBwb3BvdmVyLmlubmVyVGV4dCA9IGDwn46vINCY0YHQv9GA0LDQstC70LXQvdC+ISAke3JlYXNvbn1gOwogICAgICAgICAgICAgICAgcG9wb3Zlci5jbGFzc0xpc3QuYWRkKCd2aXNpYmxlJyk7CiAgICAgICAgICAgICAgICBzZXRUaW1lb3V0KCgpID0+IHBvcG92ZXIuY2xhc3NMaXN0LnJlbW92ZSgndmlzaWJsZScpLCAzMjAwKTsKCiAgICAgICAgICAgICAgICBjb25zdCBwYXJlbnRMaSA9IGVsLmNsb3Nlc3QoJ2xpJyk7CiAgICAgICAgICAgICAgICBpZiAocGFyZW50TGkpIHsKICAgICAgICAgICAgICAgICAgICBwYXJlbnRMaS5zdHlsZS5ib3JkZXJMZWZ0Q29sb3IgPSAnIzEwQjk4MSc7CiAgICAgICAgICAgICAgICAgICAgcGFyZW50TGkuc3R5bGUuYmFja2dyb3VuZCA9ICcjRUNGREY1JzsKICAgICAgICAgICAgICAgIH0KCiAgICAgICAgICAgIH0gZWxzZSBpZiAoc3RhdHVzID09PSAnY29ycmVjdCcpIHsKICAgICAgICAgICAgICAgIFNvdW5kRlgud3JvbmcoKTsKICAgICAgICAgICAgICAgIGVsLmNsYXNzTGlzdC5hZGQoJ2ZhbHNlLWFsYXJtJyk7CiAgICAgICAgICAgICAgICBwb3BvdmVyLmlubmVyVGV4dCA9IGDinYwg0KLRg9GCINC90LXRgiDQvtGI0LjQsdC60LghICR7cmVhc29ufWA7CiAgICAgICAgICAgICAgICBwb3BvdmVyLmNsYXNzTGlzdC5hZGQoJ3Zpc2libGUnKTsKCiAgICAgICAgICAgICAgICBzZXRUaW1lb3V0KCgpID0+IHsKICAgICAgICAgICAgICAgICAgICBlbC5jbGFzc0xpc3QucmVtb3ZlKCdmYWxzZS1hbGFybScpOwogICAgICAgICAgICAgICAgICAgIHBvcG92ZXIuY2xhc3NMaXN0LnJlbW92ZSgndmlzaWJsZScpOwogICAgICAgICAgICAgICAgfSwgMjIwMCk7CiAgICAgICAgICAgIH0KICAgICAgICB9CgogICAgICAgIC8vID09PT09PT09PT09PT09PT09IDguIFJBTkRPTUlaRVIgKFNMSURFIDEwKSA9PT09PT09PT09PT09PT09PQogICAgICAgIGNvbnN0IHdoZWVsU3ViamVjdHMgPSBbIkkiLCAiSXQiLCAiSSIsICJJdCIsICJNeSBjYXQgKEl0KSIsICJNeSBnYW1lIChJdCkiXTsKICAgICAgICBjb25zdCB3aGVlbFZpYmVzID0gWyJjb29sISDwn5iOIiwgImJpZyEg8J+mliIsICJoYXBweSEg8J+YiiIsICJmdW4hIPCfjq4iLCAiMTIhIPCfjoIiLCAiZmFzdCEg4pqhIl07CgogICAgICAgIGZ1bmN0aW9uIHNwaW5SZWVscygpIHsKICAgICAgICAgICAgU291bmRGWC5zcGluKCk7CiAgICAgICAgICAgIGNvbnN0IHIxID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3JlZWwxJyk7CiAgICAgICAgICAgIGNvbnN0IHIyID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3JlZWwyJyk7CiAgICAgICAgICAgIGxldCBjb3VudCA9IDA7CiAgICAgICAgICAgIGNvbnN0IHRpbWVyID0gc2V0SW50ZXJ2YWwoKCkgPT4gewogICAgICAgICAgICAgICAgU291bmRGWC5zcGluKCk7CiAgICAgICAgICAgICAgICByMS5pbm5lclRleHQgPSB3aGVlbFN1YmplY3RzW01hdGguZmxvb3IoTWF0aC5yYW5kb20oKSAqIHdoZWVsU3ViamVjdHMubGVuZ3RoKV07CiAgICAgICAgICAgICAgICByMi5pbm5lclRleHQgPSB3aGVlbFZpYmVzW01hdGguZmxvb3IoTWF0aC5yYW5kb20oKSAqIHdoZWVsVmliZXMubGVuZ3RoKV07CiAgICAgICAgICAgICAgICBjb3VudCsrOwogICAgICAgICAgICAgICAgaWYgKGNvdW50ID4gMTIpIHsKICAgICAgICAgICAgICAgICAgICBjbGVhckludGVydmFsKHRpbWVyKTsKICAgICAgICAgICAgICAgICAgICBTb3VuZEZYLmNvcnJlY3QoKTsKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfSwgNjApOwogICAgICAgIH0KCiAgICAgICAgd2luZG93Lm9ubG9hZCA9ICgpID0+IHsgCiAgICAgICAgICAgIHByZWxvYWRWb2ljZXMoKTsKICAgICAgICAgICAgaW5pdERlY2soKTsgCiAgICAgICAgICAgIG5leHRQb3N0U2V0KCk7IAogICAgICAgICAgICB1cGRhdGVQcm9ncmVzcygpOyAKICAgICAgICB9OwogICAgPC9zY3JpcHQ+CjwvYm9keT4KPC9odG1sPg==";
     function decodeUtf8Base64(b64) {
       const bin = atob(b64);
@@ -610,25 +668,41 @@
       }
     ];
 
-    const DEFAULT_ASSIGNMENTS = {
-      andrey: ["starter-1"],
-      sofia: []
-    };
+    const DEFAULT_STUDENTS = [
+      {
+        id: "andrey",
+        fullName: "Андрей",
+        age: "12",
+        level: "Starter",
+        parentPhone: "",
+        parentName: "",
+        grade: "",
+        goals: "",
+        notes: "",
+        color: "from-indigo-500 to-blue-600"
+      },
+      {
+        id: "sofia",
+        fullName: "Софья",
+        age: "",
+        level: "A1",
+        parentPhone: "",
+        parentName: "",
+        grade: "",
+        goals: "",
+        notes: "",
+        color: "from-pink-500 to-rose-500"
+      }
+    ];
 
-    const STUDENTS_META = {
-      andrey: { id: 'andrey', name: 'Андрей', short: 'А', color: 'bg-indigo-600' },
-      sofia: { id: 'sofia', name: 'Софья', short: 'С', color: 'bg-pink-600' }
-    };
-
-    const DEFAULT_VOCAB = {
-      andrey: [
-        { id: 'v1', en: 'come in', ru: 'заходи!', learned: false },
-        { id: 'v2', en: 'look at', ru: 'посмотри на...', learned: false },
-        { id: 'v3', en: 'high five', ru: 'дай пять!', learned: false },
-        { id: 'v4', en: 'good job', ru: 'молодец!', learned: true }
-      ],
-      sofia: []
-    };
+    const AVATAR_GRADIENTS = [
+      'from-indigo-500 to-blue-600',
+      'from-pink-500 to-rose-500',
+      'from-emerald-500 to-teal-600',
+      'from-amber-500 to-orange-500',
+      'from-violet-500 to-purple-600',
+      'from-sky-500 to-cyan-600'
+    ];
 
     const IRREGULAR_VERBS = [
       ['be', 'was / were', 'been', 'быть'],
@@ -677,31 +751,23 @@
       videoCollapsed: false,
       videoExpanded: false,
       videoActive: false,
-      // Lesson Session Timer (runs continuously from "Начать урок" until "Завершить урок")
       lessonSessionActive: false,
       lessonStartedAt: null,
       lessonElapsedSeconds: 0,
       timerInterval: null,
-      // Catalog & Assignments
       catalogFilterLevel: 'ALL',
+      // Dynamic Students & Catalog (persisted in localStorage + merged with lessons.js)
+      students: [],
+      deletedStudentIds: [],
       customCatalog: [],
-      studentAssignments: JSON.parse(JSON.stringify(DEFAULT_ASSIGNMENTS)),
-      completedLessons: { andrey: [], sofia: [] },
-      // Whiteboard & Marker strokes history (for lossless sync & resize redraw)
+      studentAssignments: {},
+      completedLessons: {},
       drawStrokes: [],
-      // Gamification, Vocab, Notes, Chat
       quizIndex: 0,
-      stars: { andrey: 3, sofia: 0 },
-      vocab: JSON.parse(JSON.stringify(DEFAULT_VOCAB)),
-      notes: { andrey: 'Урок 1: отрабатываем I am и It is, обращаем внимание на произношение [ай эм] и [ит из].', sofia: '' },
-      chat: {
-        andrey: [
-          { sender: 'Евгений', role: 'teacher', text: 'Привет, Андрей! Добро пожаловать на наш первый урок 👋', time: 'Сейчас' }
-        ],
-        sofia: [
-          { sender: 'Евгений', role: 'teacher', text: 'Привет, Софья! Добро пожаловать в твой кабинет ✨', time: 'Сейчас' }
-        ]
-      },
+      stars: {},
+      vocab: {},
+      notes: {},
+      chat: {},
       backupCallUrl: ''
     };
 
@@ -718,7 +784,7 @@
     let partnerWatchdog = null;
     let brokerFailoverTimer = null;
 
-    // Drawing batching state (fixes dropped lines on MQTT broker!)
+    // Drawing batching state
     let isDrawing = false;
     let activeStroke = null;
     let pendingChunkPts = [];
@@ -726,7 +792,63 @@
     let cursorHideTimer = null;
     let lastCursorSent = 0;
 
-    // ==================== CATALOG HELPERS ====================
+    // ==================== STUDENTS & CATALOG HELPERS ====================
+    function initStudentsList() {
+      const base = Array.isArray(window.PLATFORM_STUDENTS) ? window.PLATFORM_STUDENTS : DEFAULT_STUDENTS;
+      const map = new Map();
+      base.forEach(s => {
+        if (!state.deletedStudentIds.includes(s.id)) map.set(s.id, Object.assign({}, s));
+      });
+      (state.students || []).forEach(s => {
+        if (!state.deletedStudentIds.includes(s.id)) map.set(s.id, Object.assign({}, s));
+      });
+      state.students = Array.from(map.values());
+    }
+
+    function getStudentById(sid) {
+      let st = state.students.find(s => s.id === sid);
+      if (!st && sid) {
+        // Auto-create lightweight student entry if opened via direct share link on student's browser
+        const params = new URLSearchParams(location.search);
+        const urlName = params.get('name');
+        st = {
+          id: sid,
+          fullName: urlName || sid,
+          age: '',
+          level: 'Starter',
+          parentPhone: '',
+          parentName: '',
+          grade: '',
+          goals: '',
+          notes: '',
+          color: AVATAR_GRADIENTS[state.students.length % AVATAR_GRADIENTS.length]
+        };
+        state.students.push(st);
+      }
+      return st;
+    }
+
+    function getStudentShortName(student) {
+      if (!student || !student.fullName) return 'Ученик';
+      return student.fullName.trim().split(/\s+/)[0];
+    }
+
+    function getStudentInitial(student) {
+      const name = (student && student.fullName) ? student.fullName.trim() : 'У';
+      return name.charAt(0).toUpperCase();
+    }
+
+    function slugifyStudentId(fullName) {
+      const map = {
+        а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',
+        н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',
+        ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'
+      };
+      const slug = fullName.toLowerCase().split('').map(ch => map[ch] !== undefined ? map[ch] : ch).join('')
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 22);
+      return (slug || 'student') + '-' + Date.now().toString(36).slice(-4);
+    }
+
     function getFullCatalog() {
       const baseRaw = Array.isArray(window.LESSON_CATALOG) ? window.LESSON_CATALOG : DEFAULT_CATALOG;
       const base = baseRaw.map(l => {
@@ -742,7 +864,7 @@
     }
 
     function getStudentAssignedIds(sid) {
-      const baseAssign = (window.STUDENT_ASSIGNMENTS && window.STUDENT_ASSIGNMENTS[sid]) ? window.STUDENT_ASSIGNMENTS[sid] : (DEFAULT_ASSIGNMENTS[sid] || []);
+      const baseAssign = (window.STUDENT_ASSIGNMENTS && window.STUDENT_ASSIGNMENTS[sid]) ? window.STUDENT_ASSIGNMENTS[sid] : [];
       const savedAssign = (state.studentAssignments && state.studentAssignments[sid]) ? state.studentAssignments[sid] : [];
       return Array.from(new Set([...baseAssign, ...savedAssign]));
     }
@@ -750,11 +872,11 @@
     function getStudentLessons(sid) {
       const catalog = getFullCatalog();
       const ids = getStudentAssignedIds(sid);
-      const list = ids.map(id => catalog.find(l => l.id === id)).filter(Boolean);
-      return list;
+      return ids.map(id => catalog.find(l => l.id === id)).filter(Boolean);
     }
 
     function assignLessonToStudent(sid, lessonId) {
+      if (!sid || !lessonId) return;
       const arr = state.studentAssignments[sid] || [];
       if (!arr.includes(lessonId)) {
         arr.push(lessonId);
@@ -763,10 +885,28 @@
       }
     }
 
+    function unassignLessonFromStudent(sid, lessonId) {
+      if (!sid || !lessonId) return;
+      state.studentAssignments[sid] = (state.studentAssignments[sid] || []).filter(id => id !== lessonId);
+      saveState();
+    }
+
+    function buildDirectLessonLink(sid, lessonId) {
+      const st = getStudentById(sid);
+      const base = location.origin + location.pathname;
+      const qs = new URLSearchParams();
+      qs.set('student', sid);
+      if (lessonId) qs.set('lesson', lessonId);
+      if (st && st.fullName) qs.set('name', st.fullName);
+      return `${base}?${qs.toString()}`;
+    }
+
     // ==================== SAFE STORAGE ====================
     function saveState() {
       try {
         const payload = {
+          students: state.students,
+          deletedStudentIds: state.deletedStudentIds,
           customCatalog: state.customCatalog,
           studentAssignments: state.studentAssignments,
           completedLessons: state.completedLessons,
@@ -775,23 +915,27 @@
           notes: state.notes,
           backupCallUrl: state.backupCallUrl
         };
-        localStorage.setItem('englishspace_v3', JSON.stringify(payload));
+        localStorage.setItem('englishspace_v4', JSON.stringify(payload));
       } catch (e) {}
     }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem('englishspace_v3');
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.customCatalog)) state.customCatalog = parsed.customCatalog;
-        if (parsed.studentAssignments) state.studentAssignments = parsed.studentAssignments;
-        if (parsed.completedLessons) state.completedLessons = parsed.completedLessons;
-        if (parsed.stars) state.stars = parsed.stars;
-        if (parsed.vocab) state.vocab = parsed.vocab;
-        if (parsed.notes) state.notes = parsed.notes;
-        if (parsed.backupCallUrl) state.backupCallUrl = parsed.backupCallUrl;
+        const raw = localStorage.getItem('englishspace_v4');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.students)) state.students = parsed.students;
+          if (Array.isArray(parsed.deletedStudentIds)) state.deletedStudentIds = parsed.deletedStudentIds;
+          if (Array.isArray(parsed.customCatalog)) state.customCatalog = parsed.customCatalog;
+          if (parsed.studentAssignments) state.studentAssignments = parsed.studentAssignments;
+          if (parsed.completedLessons) state.completedLessons = parsed.completedLessons;
+          if (parsed.stars) state.stars = parsed.stars;
+          if (parsed.vocab) state.vocab = parsed.vocab;
+          if (parsed.notes) state.notes = parsed.notes;
+          if (parsed.backupCallUrl) state.backupCallUrl = parsed.backupCallUrl;
+        }
       } catch (e) {}
+      initStudentsList();
     }
 
     // ==================== TOASTS & AUDIO ====================
@@ -846,14 +990,12 @@
       } catch (e) {}
     }
 
-    // ==================== LESSON SESSION TIMER (START / FINISH) ====================
+    // ==================== LESSON SESSION TIMER ====================
     function formatElapsed(sec) {
       const h = Math.floor(sec / 3600);
       const m = Math.floor((sec % 3600) / 60);
       const s = sec % 60;
-      if (h > 0) {
-        return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-      }
+      if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
       return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
 
@@ -901,23 +1043,18 @@
     function finishLessonSession(elapsedOverride = null, broadcast = true) {
       clearInterval(state.timerInterval);
       state.lessonSessionActive = false;
-      if (typeof elapsedOverride === 'number') {
-        state.lessonElapsedSeconds = elapsedOverride;
-      } else if (state.lessonStartedAt) {
-        state.lessonElapsedSeconds = Math.max(0, Math.floor((Date.now() - state.lessonStartedAt) / 1000));
-      }
+      if (typeof elapsedOverride === 'number') state.lessonElapsedSeconds = elapsedOverride;
+      else if (state.lessonStartedAt) state.lessonElapsedSeconds = Math.max(0, Math.floor((Date.now() - state.lessonStartedAt) / 1000));
       state.lessonStartedAt = null;
       updateLessonSessionUI();
 
       const durationStr = formatElapsed(state.lessonElapsedSeconds);
-      if (broadcast) {
-        publishSync({ type: 'lesson_session', active: false, elapsed: state.lessonElapsedSeconds }, 1);
-      }
+      if (broadcast) publishSync({ type: 'lesson_session', active: false, elapsed: state.lessonElapsedSeconds }, 1);
       showToast(`⏹ Урок завершён (длительность: ${durationStr})`, 'info');
     }
 
-    // ==================== ENTRY SCREEN ====================
-    function updateEntryUI() {
+    // ==================== ENTRY SCREEN & DYNAMIC STUDENTS ====================
+    function renderEntryStudents() {
       const isTeacher = state.selectedRole === 'teacher';
       document.getElementById('roleStudentBtn').className = isTeacher
         ? 'px-5 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-2'
@@ -926,14 +1063,105 @@
         ? 'px-5 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm flex items-center gap-2'
         : 'px-5 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-2';
 
-      document.querySelectorAll('.entry-action-label').forEach(el => {
-        el.textContent = isTeacher ? 'Открыть как учитель' : 'Войти в кабинет';
+      const adminBar = document.getElementById('entryAdminBar');
+      adminBar.classList.toggle('hidden', !isTeacher);
+      adminBar.classList.toggle('flex', isTeacher);
+
+      const grid = document.getElementById('studentsEntryGrid');
+      grid.innerHTML = '';
+
+      if (!state.students.length) {
+        grid.innerHTML = '<div class="col-span-full text-center py-10 text-sm text-slate-400">Пока нет учеников. Переключитесь в режим «Учитель / Админ» и нажмите «Добавить ученика».</div>';
+        return;
+      }
+
+      state.students.forEach(st => {
+        const assignedCount = getStudentLessons(st.id).length;
+        const card = document.createElement('div');
+        card.className = 'group bg-white rounded-3xl p-5 border-2 border-slate-200 hover:border-indigo-400 hover:shadow-lg transition-all duration-200 flex flex-col justify-between relative overflow-hidden';
+        const metaLine = [st.level ? `Уровень: ${st.level}` : '', st.age ? `Возраст: ${st.age}` : '', st.grade ? st.grade : ''].filter(Boolean).join(' · ');
+        const adminExtra = isTeacher && (st.parentName || st.parentPhone || st.goals)
+          ? `<div class="mt-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500 space-y-0.5">
+               ${st.parentName || st.parentPhone ? `<div>👨‍👩‍👧 ${escapeHtml(st.parentName || '')} ${escapeHtml(st.parentPhone || '')}</div>` : ''}
+               ${st.goals ? `<div class="line-clamp-1">🎯 ${escapeHtml(st.goals)}</div>` : ''}
+             </div>`
+          : '';
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${st.color || 'from-indigo-500 to-blue-600'} text-white flex items-center justify-center text-xl font-extrabold shadow-sm shrink-0">
+                ${getStudentInitial(st)}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">
+                  ${assignedCount > 0 ? `Уроков: ${assignedCount}` : 'Кабинет готов'}
+                </span>
+                ${isTeacher ? `<button data-edit-student="${st.id}" type="button" title="Редактировать профиль" class="p-1.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-500 hover:text-indigo-700 transition-colors"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>` : ''}
+              </div>
+            </div>
+            <h2 class="text-lg font-extrabold text-slate-900 leading-snug">${escapeHtml(st.fullName)}</h2>
+            <p class="text-xs text-slate-500 mt-1">${escapeHtml(metaLine || 'Персональный кабинет')}</p>
+            ${adminExtra}
+          </div>
+          <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+            <button data-enter-student="${st.id}" type="button" class="w-full py-2 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white text-xs font-extrabold flex items-center justify-between transition-colors">
+              <span>${isTeacher ? 'Открыть как учитель' : 'Войти в кабинет'}</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
       });
 
-      const aCount = getStudentLessons('andrey').length;
-      const sCount = getStudentLessons('sofia').length;
-      document.getElementById('andreyBadgeCount').textContent = aCount === 1 ? '1 урок готов' : `${aCount} уроков`;
-      document.getElementById('sofiaBadgeCount').textContent = sCount === 0 ? 'Готов к урокам' : `${sCount} уроков`;
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function populateStudentSelects() {
+      const headerSel = document.getElementById('teacherStudentSelect');
+      const catSel = document.getElementById('catalogTargetStudentSelect');
+      [headerSel, catSel].forEach(sel => {
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = '';
+        state.students.forEach(st => {
+          const opt = document.createElement('option');
+          opt.value = st.id;
+          opt.textContent = st.fullName;
+          sel.appendChild(opt);
+        });
+        if (state.studentId && state.students.some(s => s.id === state.studentId)) {
+          sel.value = state.studentId;
+        } else if (prev && state.students.some(s => s.id === prev)) {
+          sel.value = prev;
+        }
+      });
+    }
+
+    function openStudentModal(editId = null) {
+      const modal = document.getElementById('studentModal');
+      const delBtn = document.getElementById('deleteStudentBtn');
+      if (editId) {
+        const st = getStudentById(editId);
+        if (!st) return;
+        document.getElementById('studentModalTitle').textContent = 'Карточка ученика';
+        document.getElementById('stEditId').value = st.id;
+        document.getElementById('stFullName').value = st.fullName || '';
+        document.getElementById('stAge').value = st.age || '';
+        document.getElementById('stLevel').value = st.level || 'Starter';
+        document.getElementById('stGrade').value = st.grade || '';
+        document.getElementById('stParentPhone').value = st.parentPhone || '';
+        document.getElementById('stParentName').value = st.parentName || '';
+        document.getElementById('stGoals').value = st.goals || '';
+        document.getElementById('stNotes').value = st.notes || '';
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('studentModalTitle').textContent = 'Добавить нового ученика';
+        document.getElementById('studentForm').reset();
+        document.getElementById('stEditId').value = '';
+        delBtn.classList.add('hidden');
+      }
+      modal.classList.remove('hidden');
     }
 
     function enterCabinet(studentId, initialLessonId = null) {
@@ -943,23 +1171,30 @@
       state.lessonStartedAt = null;
       state.lessonElapsedSeconds = 0;
 
-      state.studentId = studentId;
+      const student = getStudentById(studentId);
+      if (!student) return;
+
+      state.studentId = student.id;
       state.currentSlideIndex = 0;
+      state.totalSlides = 0;
       state.drawStrokes = [];
+      if (!state.chat[student.id]) {
+        state.chat[student.id] = [{ sender: 'Евгений', role: 'teacher', text: `Привет, ${getStudentShortName(student)}! Добро пожаловать на урок 👋`, time: 'Сейчас' }];
+      }
+      if (!state.vocab[student.id]) state.vocab[student.id] = [];
+
       document.getElementById('entryScreen').classList.add('hidden');
       document.getElementById('classroomApp').classList.remove('hidden');
 
-      const meta = STUDENTS_META[studentId];
       const isTeacher = state.selectedRole === 'teacher';
-
       const avatar = document.getElementById('headerAvatar');
-      avatar.textContent = meta.short;
-      avatar.className = `w-7 h-7 rounded-lg ${meta.color} text-white font-extrabold text-xs flex items-center justify-center shrink-0`;
-      document.getElementById('headerCabinetName').textContent = meta.name;
-      document.getElementById('headerRoleBadge').textContent = isTeacher ? 'Режим учителя (Евгений)' : 'Кабинет ученика';
+      avatar.textContent = getStudentInitial(student);
+      avatar.className = `w-7 h-7 rounded-lg bg-gradient-to-br ${student.color || 'from-indigo-500 to-blue-600'} text-white font-extrabold text-xs flex items-center justify-center shrink-0`;
+      document.getElementById('headerCabinetName').textContent = getStudentShortName(student);
+      document.getElementById('headerRoleBadge').textContent = isTeacher ? 'Учитель / Админ' : 'Кабинет ученика';
 
-      document.getElementById('teacherStudentSwitcher').classList.toggle('hidden', !isTeacher);
-      document.getElementById('teacherStudentSwitcher').classList.toggle('flex', isTeacher);
+      document.getElementById('teacherStudentControls').classList.toggle('hidden', !isTeacher);
+      document.getElementById('teacherStudentControls').classList.toggle('flex', isTeacher);
       document.getElementById('awardStarBtn').classList.toggle('hidden', !isTeacher);
       document.getElementById('copyStudentLinkBtn').classList.toggle('hidden', !isTeacher);
       document.getElementById('copyStudentLinkBtn').classList.toggle('flex', isTeacher);
@@ -969,30 +1204,29 @@
       document.getElementById('emptyOpenCatalogBtn').classList.toggle('hidden', !isTeacher);
       document.getElementById('emptyOpenCatalogBtn').classList.toggle('inline-flex', isTeacher);
       document.getElementById('incomingCallBanner').classList.add('hidden');
+      document.getElementById('emptyLessonText').textContent = isTeacher
+        ? 'Выберите урок из общего каталога по уровням и отправьте ученику прямую ссылку на него.'
+        : 'Ожидайте: учитель сейчас откроет урок или отправьте ссылку на конкретный урок.';
 
+      populateStudentSelects();
       updateLessonSessionUI();
-      updateTeacherSwitcherStyles();
       renderStars();
-
-      // If opened via direct lesson link (?student=andrey&lesson=starter-1), ensure it's in the student's list
-      if (initialLessonId) {
-        const inCatalog = getFullCatalog().find(l => l.id === initialLessonId);
-        if (inCatalog) assignLessonToStudent(studentId, initialLessonId);
-      }
-
-      renderLessonsList();
       renderChat();
       renderVocab();
-      document.getElementById('sharedNotesArea').value = state.notes[studentId] || '';
+      document.getElementById('sharedNotesArea').value = state.notes[student.id] || '';
       document.getElementById('backupCallUrlInput').value = state.backupCallUrl || '';
 
-      const lessons = getStudentLessons(studentId);
-      if (initialLessonId && lessons.some(l => l.id === initialLessonId)) {
+      // Open lesson from URL link (?lesson=...) or first assigned lesson, otherwise show clean empty state
+      const catalog = getFullCatalog();
+      if (initialLessonId && catalog.some(l => l.id === initialLessonId)) {
+        assignLessonToStudent(student.id, initialLessonId);
+        renderLessonsList();
         openLesson(initialLessonId, false);
-      } else if (lessons.length > 0) {
-        openLesson(lessons[0].id, false);
       } else {
-        showEmptyLessonState();
+        const lessons = getStudentLessons(student.id);
+        renderLessonsList();
+        if (lessons.length > 0) openLesson(lessons[0].id, false);
+        else showEmptyLessonState();
       }
 
       resizeCanvas();
@@ -1000,125 +1234,10 @@
       if (window.lucide) window.lucide.createIcons();
     }
 
-    function updateTeacherSwitcherStyles() {
-      const aBtn = document.getElementById('switchAndreyBtn');
-      const sBtn = document.getElementById('switchSofiaBtn');
-      aBtn.className = state.studentId === 'andrey'
-        ? 'px-2 py-1 rounded-lg text-xs font-bold bg-white text-indigo-600 shadow-sm'
-        : 'px-2 py-1 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800';
-      sBtn.className = state.studentId === 'sofia'
-        ? 'px-2 py-1 rounded-lg text-xs font-bold bg-white text-pink-600 shadow-sm'
-        : 'px-2 py-1 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800';
-    }
-
-    // ==================== LESSONS & ROCK-SOLID SYNC BRIDGE ====================
-    function renderLessonsList() {
-      const sid = state.studentId;
-      const lessons = getStudentLessons(sid);
-      const completed = state.completedLessons[sid] || [];
-      const container = document.getElementById('lessonsList');
-      container.innerHTML = '';
-
-      const doneCount = lessons.filter(l => completed.includes(l.id)).length;
-      document.getElementById('progressText').textContent = `${doneCount} / ${lessons.length}`;
-      const pct = lessons.length ? Math.round((doneCount / lessons.length) * 100) : 0;
-      document.getElementById('progressBarFill').style.width = `${pct}%`;
-
-      if (!lessons.length) {
-        container.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Пока нет назначенных уроков для ${STUDENTS_META[sid].name}</div>`;
-        return;
-      }
-
-      lessons.forEach((lesson, idx) => {
-        const isActive = lesson.id === state.activeLessonId;
-        const isDone = completed.includes(lesson.id);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `w-full text-left p-3 rounded-2xl border transition-all ${
-          isActive
-            ? 'bg-indigo-50 border-indigo-400 shadow-sm'
-            : 'bg-white border-slate-200 hover:border-indigo-300 hover:bg-slate-50'
-        }`;
-        btn.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg text-xs font-extrabold flex items-center justify-center shrink-0 ${
-                isDone ? 'bg-emerald-500 text-white' : isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
-              }">${isDone ? '✓' : (lesson.number || idx + 1)}</span>
-              <span class="text-xs font-extrabold text-slate-800 leading-snug">${escapeHtml(lesson.title)}</span>
-            </div>
-          </div>
-          <p class="text-[11px] text-slate-500 mt-1.5 line-clamp-2">${escapeHtml(lesson.subtitle || 'Интерактивный HTML-урок')}</p>
-          <div class="flex items-center gap-2 mt-2">
-            <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-bold">${escapeHtml(lesson.level || 'Урок')}</span>
-            <span class="text-[10px] text-slate-400 font-semibold">${escapeHtml(lesson.duration || '50 мин')}</span>
-            ${isDone ? '<span class="ml-auto text-[10px] font-bold text-emerald-600">Пройден</span>' : ''}
-          </div>
-        `;
-        btn.addEventListener('click', () => openLesson(lesson.id, true));
-        container.appendChild(btn);
-      });
-    }
-
-    function renderCatalogModal() {
-      const filterLevel = state.catalogFilterLevel;
-      const query = (document.getElementById('catalogSearchInput').value || '').trim().toLowerCase();
-      const catalog = getFullCatalog();
-      const andreyIds = getStudentAssignedIds('andrey');
-      const sofiaIds = getStudentAssignedIds('sofia');
-      const grid = document.getElementById('catalogGrid');
-      grid.innerHTML = '';
-
-      const filtered = catalog.filter(l => {
-        const matchLevel = filterLevel === 'ALL' || (l.level || '').toLowerCase() === filterLevel.toLowerCase();
-        const matchQuery = !query || (l.title + ' ' + (l.subtitle || '') + ' ' + (l.level || '')).toLowerCase().includes(query);
-        return matchLevel && matchQuery;
-      });
-
-      if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full py-10 text-center text-xs text-slate-400">В уровне <b>${escapeHtml(filterLevel)}</b> пока нет уроков. Нажмите «+ Загрузить HTML» или добавьте файл в <code>lessons.js</code>.</div>`;
-        return;
-      }
-
-      filtered.forEach(lesson => {
-        const inAndrey = andreyIds.includes(lesson.id);
-        const inSofia = sofiaIds.includes(lesson.id);
-        const card = document.createElement('div');
-        card.className = 'p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between gap-3';
-        card.innerHTML = `
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 text-[11px] font-extrabold">${escapeHtml(lesson.level || 'Урок')}</span>
-              <span class="text-[11px] text-slate-400 font-semibold">${escapeHtml(lesson.duration || '50 мин')}</span>
-            </div>
-            <h4 class="text-sm font-extrabold text-slate-900">${escapeHtml(lesson.title)}</h4>
-            <p class="text-xs text-slate-500 mt-1">${escapeHtml(lesson.subtitle || '')}</p>
-          </div>
-          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200/80">
-            <button data-cat-open="${lesson.id}" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">Открыть сейчас</button>
-            <button data-cat-assign="andrey" data-cat-id="${lesson.id}" type="button" class="px-2.5 py-1.5 rounded-xl ${inAndrey ? 'bg-emerald-100 text-emerald-700' : 'bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50'} text-[11px] font-bold">
-              ${inAndrey ? '✓ У Андрея' : '+ Андрею'}
-            </button>
-            <button data-cat-assign="sofia" data-cat-id="${lesson.id}" type="button" class="px-2.5 py-1.5 rounded-xl ${inSofia ? 'bg-emerald-100 text-emerald-700' : 'bg-white border border-slate-200 text-slate-700 hover:bg-pink-50'} text-[11px] font-bold">
-              ${inSofia ? '✓ У Софьи' : '+ Софье'}
-            </button>
-            <button data-cat-link="${lesson.id}" type="button" class="ml-auto px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-bold">🔗 Ссылка</button>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    function showEmptyLessonState() {
-      state.activeLessonId = null;
-      document.getElementById('emptyLessonState').classList.remove('hidden');
-      document.getElementById('lessonStage').classList.add('hidden');
-      document.getElementById('lessonFooterBar').classList.add('hidden');
-    }
-
-    // ==================== DIRECT SAME-ORIGIN LESSON SYNC ENGINE ====================
+    // ==================== DIRECT SAME-ORIGIN LESSON SYNC ENGINE (INCLUDING SWIPE BASKETS!) ====================
     let isApplyingRemoteLesson = false;
     let activeSlideObserver = null;
+    let activeBasketObserver = null;
     let lastBroadcastSlide = -1;
 
     function getElPathInDoc(el, doc) {
@@ -1206,13 +1325,14 @@
         lastBroadcastSlide = after.index;
         updateSlideBadge();
       } catch (err) {}
-      setTimeout(() => { isApplyingRemoteLesson = false; }, 120);
+      setTimeout(() => { isApplyingRemoteLesson = false; }, 140);
     }
 
     function applyLessonEventToIframe(payload) {
       const frame = document.getElementById('lessonFrame');
       if (!frame || !frame.contentDocument || !frame.contentWindow || !payload) return;
       const doc = frame.contentDocument;
+      const win = frame.contentWindow;
 
       if (payload.type === 'slide' && typeof payload.index === 'number') {
         applySlideToIframe(payload.index);
@@ -1221,7 +1341,31 @@
 
       isApplyingRemoteLesson = true;
       try {
-        if (payload.type === 'click' && payload.path) {
+        if (payload.type === 'basket_move' && payload.basketId && payload.cardKey) {
+          // Sync drag-and-drop / Tinder swipe cards into baskets!
+          const stack = doc.getElementById('card-stack') || doc;
+          const cards = Array.from(stack.querySelectorAll('.tinder-card:not(.in-basket)'));
+          const matched = cards.find(c =>
+            (c.dataset.transformed && c.dataset.transformed === payload.cardKey) ||
+            (c.textContent && c.textContent.trim() === payload.cardKey)
+          );
+          if (matched) {
+            if (typeof win.moveToBasket === 'function') {
+              win.moveToBasket(matched, payload.basketId);
+            } else {
+              const basket = doc.getElementById(payload.basketId);
+              if (basket) {
+                matched.classList.add('in-basket');
+                if (matched.dataset.transformed) matched.innerHTML = matched.dataset.transformed;
+                matched.style.transform = '';
+                matched.style.opacity = '1';
+                basket.appendChild(matched);
+              }
+            }
+          }
+          setTimeout(() => { isApplyingRemoteLesson = false; }, 450);
+          return;
+        } else if (payload.type === 'click' && payload.path) {
           const el = doc.querySelector(payload.path);
           if (el) el.click();
         } else if (payload.type === 'input' && payload.path) {
@@ -1233,13 +1377,17 @@
           }
         }
       } catch (err) {}
-      setTimeout(() => { isApplyingRemoteLesson = false; }, 120);
+      setTimeout(() => { isApplyingRemoteLesson = false; }, 140);
     }
 
     function bindLessonIframe(frame, targetSlide = 0) {
       if (activeSlideObserver) {
         try { activeSlideObserver.disconnect(); } catch (e) {}
         activeSlideObserver = null;
+      }
+      if (activeBasketObserver) {
+        try { activeBasketObserver.disconnect(); } catch (e) {}
+        activeBasketObserver = null;
       }
       let doc, win;
       try {
@@ -1270,14 +1418,34 @@
         }
       };
 
-      // MutationObserver reliably catches ANY slide change inside the HTML lesson
+      // 1. Observe slide transitions
       const slides = doc.querySelectorAll('.slide');
       if (slides.length) {
         activeSlideObserver = new MutationObserver(checkAndBroadcastSlide);
         slides.forEach(s => activeSlideObserver.observe(s, { attributes: true, attributeFilter: ['class'] }));
       }
 
-      // Capture interactive clicks inside the HTML lesson
+      // 2. Observe drag-and-drop / Tinder swipe basket additions (fixes Slide 8!)
+      const baskets = doc.querySelectorAll('.basket-items, #basket-am, #basket-is');
+      if (baskets.length) {
+        activeBasketObserver = new MutationObserver((mutations) => {
+          if (isApplyingRemoteLesson || !state.syncEnabled) return;
+          mutations.forEach(m => {
+            m.addedNodes.forEach(node => {
+              if (node.nodeType === 1 && node.classList && node.classList.contains('tinder-card')) {
+                const basketId = m.target.id;
+                const cardKey = node.dataset.transformed || node.textContent.trim();
+                if (basketId && cardKey) {
+                  publishSync({ type: 'lesson_event', payload: { type: 'basket_move', basketId, cardKey } }, 1);
+                }
+              }
+            });
+          });
+        });
+        baskets.forEach(b => activeBasketObserver.observe(b, { childList: true }));
+      }
+
+      // 3. Capture clicks inside the HTML lesson
       doc.addEventListener('click', (e) => {
         if (isApplyingRemoteLesson || !state.syncEnabled) return;
         const target = e.target.closest('button, a, [onclick], .chunk-card, .grammar-box, .gap-wrapper, .vocab-lookup, .verb-target, .num-pill, .stage-btn, .reset-btn, .spin-btn, .vocab-modal-close') || e.target;
@@ -1293,7 +1461,7 @@
         }
       }, true);
 
-      // Capture form inputs for future HTML lessons
+      // 4. Capture form inputs
       doc.addEventListener('input', (e) => {
         if (isApplyingRemoteLesson || !state.syncEnabled) return;
         const el = e.target;
@@ -1309,6 +1477,113 @@
       if (targetSlide > 0) {
         setTimeout(() => applySlideToIframe(targetSlide), 150);
       }
+    }
+
+    // ==================== LESSONS LIST & CATALOG UI ====================
+    function renderLessonsList() {
+      const sid = state.studentId;
+      const lessons = getStudentLessons(sid);
+      const completed = state.completedLessons[sid] || [];
+      const container = document.getElementById('lessonsList');
+      container.innerHTML = '';
+
+      const doneCount = lessons.filter(l => completed.includes(l.id)).length;
+      document.getElementById('progressText').textContent = `${doneCount} / ${lessons.length}`;
+      const pct = lessons.length ? Math.round((doneCount / lessons.length) * 100) : 0;
+      document.getElementById('progressBarFill').style.width = `${pct}%`;
+
+      if (!lessons.length) {
+        container.innerHTML = `<div class="p-4 text-center text-xs text-slate-400 leading-relaxed">Уроки ещё не назначены.<br>${state.selectedRole === 'teacher' ? 'Откройте «Общий каталог уроков» ниже.' : 'Учитель откроет урок на занятии.'}</div>`;
+        return;
+      }
+
+      lessons.forEach((lesson, idx) => {
+        const isActive = lesson.id === state.activeLessonId;
+        const isDone = completed.includes(lesson.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-left p-3 rounded-2xl border transition-all ${
+          isActive
+            ? 'bg-indigo-50 border-indigo-400 shadow-sm'
+            : 'bg-white border-slate-200 hover:border-indigo-300 hover:bg-slate-50'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg text-xs font-extrabold flex items-center justify-center shrink-0 ${
+                isDone ? 'bg-emerald-500 text-white' : isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
+              }">${isDone ? '✓' : (idx + 1)}</span>
+              <span class="text-xs font-extrabold text-slate-800 leading-snug">${escapeHtml(lesson.title)}</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1.5 line-clamp-2">${escapeHtml(lesson.subtitle || 'Интерактивный HTML-урок')}</p>
+          <div class="flex items-center gap-2 mt-2">
+            <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-bold">${escapeHtml(lesson.level || 'Урок')}</span>
+            <span class="text-[10px] text-slate-400 font-semibold">${escapeHtml(lesson.duration || '50 мин')}</span>
+            ${isDone ? '<span class="ml-auto text-[10px] font-bold text-emerald-600">Пройден</span>' : ''}
+          </div>
+        `;
+        btn.addEventListener('click', () => openLesson(lesson.id, true));
+        container.appendChild(btn);
+      });
+    }
+
+    function renderCatalogModal() {
+      populateStudentSelects();
+      const targetSid = document.getElementById('catalogTargetStudentSelect').value || state.studentId || (state.students[0] && state.students[0].id);
+      const targetStudent = getStudentById(targetSid);
+      const assignedIds = targetSid ? getStudentAssignedIds(targetSid) : [];
+      const filterLevel = state.catalogFilterLevel;
+      const query = (document.getElementById('catalogSearchInput').value || '').trim().toLowerCase();
+      const catalog = getFullCatalog();
+      const grid = document.getElementById('catalogGrid');
+      grid.innerHTML = '';
+
+      const filtered = catalog.filter(l => {
+        const matchLevel = filterLevel === 'ALL' || (l.level || '').toLowerCase() === filterLevel.toLowerCase();
+        const matchQuery = !query || (l.title + ' ' + (l.subtitle || '') + ' ' + (l.level || '')).toLowerCase().includes(query);
+        return matchLevel && matchQuery;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full py-10 text-center text-xs text-slate-400">В уровне <b>${escapeHtml(filterLevel)}</b> пока нет уроков. Нажмите «+ Добавить HTML в каталог».</div>`;
+        return;
+      }
+
+      filtered.forEach(lesson => {
+        const isAssigned = assignedIds.includes(lesson.id);
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between gap-3';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 text-[11px] font-extrabold">${escapeHtml(lesson.level || 'Урок')}</span>
+              <span class="text-[11px] text-slate-400 font-semibold">${escapeHtml(lesson.duration || '50 мин')}</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-900">${escapeHtml(lesson.title)}</h4>
+            <p class="text-xs text-slate-500 mt-1">${escapeHtml(lesson.subtitle || '')}</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200/80">
+            <button data-cat-open="${lesson.id}" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold">Открыть урок</button>
+            <button data-cat-toggle-assign="${lesson.id}" type="button" class="px-2.5 py-1.5 rounded-xl ${isAssigned ? 'bg-emerald-100 text-emerald-700' : 'bg-white border border-slate-200 text-slate-700 hover:bg-indigo-50'} text-[11px] font-bold">
+              ${isAssigned ? '✓ В кабинете' : '+ В кабинет'}
+            </button>
+            <button data-cat-link="${lesson.id}" type="button" class="ml-auto px-2.5 py-1.5 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-50 text-indigo-700 text-[11px] font-bold">
+              🔗 Ссылка (${targetStudent ? escapeHtml(getStudentShortName(targetStudent)) : ''})
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function showEmptyLessonState() {
+      state.activeLessonId = null;
+      state.totalSlides = 0;
+      updateSlideBadge();
+      document.getElementById('emptyLessonState').classList.remove('hidden');
+      document.getElementById('lessonStage').classList.add('hidden');
+      document.getElementById('lessonFooterBar').classList.add('hidden');
     }
 
     async function openLesson(lessonId, broadcast = true, targetSlide = 0) {
@@ -1373,13 +1648,9 @@
       const completed = state.completedLessons[state.studentId] || [];
       const isDone = completed.includes(state.activeLessonId);
       const btn = document.getElementById('markCompleteBtn');
-      if (isDone) {
-        btn.className = 'px-3 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-bold flex items-center gap-1.5 transition-colors';
-        btn.innerHTML = '<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Пройден</span>';
-      } else {
-        btn.className = 'px-3 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 font-bold flex items-center gap-1.5 transition-colors';
-        btn.innerHTML = '<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Пройден</span>';
-      }
+      btn.className = isDone
+        ? 'px-3 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-bold flex items-center gap-1.5 transition-colors'
+        : 'px-3 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 font-bold flex items-center gap-1.5 transition-colors';
       if (window.lucide) window.lucide.createIcons();
     }
 
@@ -1387,7 +1658,8 @@
     function getRoomKey() {
       const hostSlug = (location.hostname || 'local').replace(/[^a-zA-Z0-9]/g, '').toLowerCase().slice(0, 18) || 'local';
       const pathSlug = (location.pathname || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase().slice(0, 14) || 'root';
-      return `es26_${hostSlug}_${pathSlug}_${state.studentId}`;
+      const studentSlug = (state.studentId || 'room').replace(/[^a-zA-Z0-9_-]/g, '').toLowerCase().slice(0, 24);
+      return `es26_${hostSlug}_${pathSlug}_${studentSlug}`;
     }
 
     function setConnectionStatus(status, label) {
@@ -1422,7 +1694,7 @@
       teardownSyncChannel();
       mqttBrokerIdx = brokerIndex % MQTT_BROKERS.length;
       const roomKey = getRoomKey();
-      mqttTopic = `englishspace/v3/${roomKey}/events`;
+      mqttTopic = `englishspace/v4/${roomKey}/events`;
       document.getElementById('roomIdDisplay').textContent = roomKey;
 
       if (typeof mqtt === 'undefined') {
@@ -1454,7 +1726,8 @@
           connected = true;
           clearTimeout(brokerFailoverTimer);
           mqttClient.subscribe(mqttTopic, { qos: 1 });
-          const partnerName = state.selectedRole === 'teacher' ? STUDENTS_META[state.studentId].name : 'Евгений';
+          const curSt = getStudentById(state.studentId);
+          const partnerName = state.selectedRole === 'teacher' ? getStudentShortName(curSt) : 'Евгений';
           setConnectionStatus('waiting', `Ожидание: ${partnerName}`);
           document.getElementById('brokerStatusDisplay').textContent = `Подключено (${broker.name})`;
 
@@ -1501,14 +1774,15 @@
     }
 
     function sendHello() {
-      const myName = state.selectedRole === 'teacher' ? 'Евгений' : STUDENTS_META[state.studentId].name;
+      const curSt = getStudentById(state.studentId);
+      const myName = state.selectedRole === 'teacher' ? 'Евгений' : getStudentShortName(curSt);
       publishSync({ type: 'hello', name: myName, videoActive: state.videoActive }, 0);
     }
 
     function pushFullStateToStudent() {
-      if (state.selectedRole !== 'teacher' || !state.activeLessonId) return;
+      if (state.selectedRole !== 'teacher') return;
       const catalog = getFullCatalog();
-      const lesson = catalog.find(l => l.id === state.activeLessonId);
+      const lesson = state.activeLessonId ? catalog.find(l => l.id === state.activeLessonId) : null;
       publishSync({
         type: 'state_sync',
         lessonId: state.activeLessonId,
@@ -1522,20 +1796,17 @@
     }
 
     function handleSyncMessage(data) {
+      const curSt = getStudentById(state.studentId);
       if (data.type === 'hello') {
         const wasOffline = partnerLastSeen === 0;
         partnerLastSeen = Date.now();
-        const partnerName = data.name || (state.selectedRole === 'teacher' ? STUDENTS_META[state.studentId].name : 'Евгений');
+        const partnerName = data.name || (state.selectedRole === 'teacher' ? getStudentShortName(curSt) : 'Евгений');
         setConnectionStatus('online', `Онлайн: ${partnerName}`);
         if (wasOffline) {
           showToast(`${partnerName} в классе! Синхронизация активна`, 'success');
-          if (state.selectedRole === 'teacher') {
-            setTimeout(pushFullStateToStudent, 400);
-          }
+          if (state.selectedRole === 'teacher') setTimeout(pushFullStateToStudent, 400);
         }
-        if (data.videoActive && !state.videoActive) {
-          showIncomingCallBanner(partnerName);
-        }
+        if (data.videoActive && !state.videoActive) showIncomingCallBanner(partnerName);
         return;
       }
 
@@ -1559,11 +1830,9 @@
       }
 
       if (data.type === 'state_sync' && state.syncEnabled) {
-        if (data.customLesson) {
-          if (!state.customCatalog.some(l => l.id === data.customLesson.id)) {
-            state.customCatalog.push(data.customLesson);
-            saveState();
-          }
+        if (data.customLesson && !state.customCatalog.some(l => l.id === data.customLesson.id)) {
+          state.customCatalog.push(data.customLesson);
+          saveState();
         }
         if (data.lessonId && data.lessonId !== state.activeLessonId) {
           openLesson(data.lessonId, false, data.slideIndex || 0);
@@ -1586,11 +1855,9 @@
       if (data.type === 'lesson_event' && state.syncEnabled) {
         applyLessonEventToIframe(data.payload);
       } else if (data.type === 'open_lesson' && state.syncEnabled) {
-        if (data.customLesson) {
-          if (!state.customCatalog.some(l => l.id === data.customLesson.id)) {
-            state.customCatalog.push(data.customLesson);
-            saveState();
-          }
+        if (data.customLesson && !state.customCatalog.some(l => l.id === data.customLesson.id)) {
+          state.customCatalog.push(data.customLesson);
+          saveState();
         }
         openLesson(data.lessonId, false, data.slideIndex || 0);
       } else if (data.type === 'cursor') {
@@ -1598,16 +1865,14 @@
       } else if (data.type === 'draw_chunk' && Array.isArray(data.points)) {
         drawPolylineNormalized(data.points, data.color);
       } else if (data.type === 'draw_stroke_complete' && data.stroke) {
-        const exists = state.drawStrokes.some(s => s.id === data.stroke.id);
-        if (!exists) {
-          state.drawStrokes.push(data.stroke);
-        }
+        if (!state.drawStrokes.some(s => s.id === data.stroke.id)) state.drawStrokes.push(data.stroke);
         redrawAllStrokes();
       } else if (data.type === 'clear_draw') {
         clearCanvas(false);
       } else if (data.type === 'whiteboard') {
         setWhiteboard(!!data.on, false);
       } else if (data.type === 'chat') {
+        if (!state.chat[state.studentId]) state.chat[state.studentId] = [];
         state.chat[state.studentId].push(data.msg);
         renderChat();
       } else if (data.type === 'star') {
@@ -1628,7 +1893,8 @@
     // ==================== HD VIDEO CALL (VDO.NINJA WITH TURN) ====================
     function getVdoNinjaUrl() {
       const room = getRoomKey();
-      const label = state.selectedRole === 'teacher' ? 'Евгений' : STUDENTS_META[state.studentId].name;
+      const curSt = getStudentById(state.studentId);
+      const label = state.selectedRole === 'teacher' ? 'Евгений' : getStudentShortName(curSt);
       return `https://vdo.ninja/?room=${encodeURIComponent(room)}&label=${encodeURIComponent(label)}&cleanoutput&autostart&denoise&autogain&hideheader&ln=ru`;
     }
 
@@ -1654,7 +1920,8 @@
       btn.className = 'flex-1 py-2 px-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors';
       label.textContent = 'Завершить звонок';
 
-      const myName = state.selectedRole === 'teacher' ? 'Евгений' : STUDENTS_META[state.studentId].name;
+      const curSt = getStudentById(state.studentId);
+      const myName = state.selectedRole === 'teacher' ? 'Евгений' : getStudentShortName(curSt);
       publishSync({ type: 'call_invite', from: myName }, 1);
       showToast('Видеокомната запущена', 'success');
     }
@@ -1704,16 +1971,12 @@
 
     function redrawAllStrokes() {
       ctx2d.clearRect(0, 0, canvas.width, canvas.height);
-      (state.drawStrokes || []).forEach(stroke => {
-        drawPolylineNormalized(stroke.points, stroke.color);
-      });
+      (state.drawStrokes || []).forEach(stroke => drawPolylineNormalized(stroke.points, stroke.color));
     }
 
     function setTool(toolName) {
       state.tool = toolName;
-      ['toolInteractBtn', 'toolLaserBtn', 'toolDrawBtn'].forEach(id => {
-        document.getElementById(id).classList.remove('active');
-      });
+      ['toolInteractBtn', 'toolLaserBtn', 'toolDrawBtn'].forEach(id => document.getElementById(id).classList.remove('active'));
       if (toolName === 'interact') {
         document.getElementById('toolInteractBtn').classList.add('active');
         canvas.style.pointerEvents = 'none';
@@ -1782,7 +2045,8 @@
 
     canvas.addEventListener('pointermove', (e) => {
       const pt = getCanvasNormPoint(e);
-      const myName = state.selectedRole === 'teacher' ? 'Евгений' : STUDENTS_META[state.studentId].name;
+      const curSt = getStudentById(state.studentId);
+      const myName = state.selectedRole === 'teacher' ? 'Евгений' : getStudentShortName(curSt);
       if (state.tool === 'laser') {
         showRemoteCursor(pt[0], pt[1], myName);
         if (Date.now() - lastCursorSent > 70) {
@@ -1791,8 +2055,7 @@
         }
       } else if (state.tool === 'draw' && isDrawing && activeStroke) {
         const prev = activeStroke.points[activeStroke.points.length - 1];
-        const dist = Math.hypot(pt[0] - prev[0], pt[1] - prev[1]);
-        if (dist < 0.002) return;
+        if (Math.hypot(pt[0] - prev[0], pt[1] - prev[1]) < 0.002) return;
         activeStroke.points.push(pt);
         pendingChunkPts.push(pt);
         drawPolylineNormalized([prev, pt], activeStroke.color);
@@ -1805,7 +2068,6 @@
       clearInterval(drawBatchTimer);
       if (activeStroke.points.length >= 2) {
         state.drawStrokes.push(activeStroke);
-        // Send complete final stroke with QoS 1 so 100% of the drawing is guaranteed to render on partner's screen!
         publishSync({ type: 'draw_stroke_complete', stroke: activeStroke }, 1);
       }
       activeStroke = null;
@@ -1822,9 +2084,7 @@
 
     function celebrateStar() {
       playStarChime();
-      if (typeof confetti === 'function') {
-        confetti({ particleCount: 55, spread: 60, origin: { y: 0.6 } });
-      }
+      if (typeof confetti === 'function') confetti({ particleCount: 55, spread: 60, origin: { y: 0.6 } });
       showToast('⭐ +1 звезда за отличную работу!', 'success');
     }
 
@@ -1837,7 +2097,7 @@
         const wrap = document.createElement('div');
         wrap.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'}`;
         wrap.innerHTML = `
-          <span class="text-[10px] font-bold text-slate-400 mb-0.5 px-1">${m.sender} · ${m.time}</span>
+          <span class="text-[10px] font-bold text-slate-400 mb-0.5 px-1">${escapeHtml(m.sender)} · ${m.time}</span>
           <div class="px-3 py-2 rounded-2xl text-xs max-w-[88%] break-words ${
             isMe ? 'bg-indigo-600 text-white rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
           }">${escapeHtml(m.text)}</div>
@@ -1851,8 +2111,10 @@
       if (!text.trim()) return;
       const now = new Date();
       const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      const sender = state.selectedRole === 'teacher' ? 'Евгений' : STUDENTS_META[state.studentId].name;
+      const curSt = getStudentById(state.studentId);
+      const sender = state.selectedRole === 'teacher' ? 'Евгений' : getStudentShortName(curSt);
       const msg = { sender, role: state.selectedRole, text: text.trim(), time };
+      if (!state.chat[state.studentId]) state.chat[state.studentId] = [];
       state.chat[state.studentId].push(msg);
       renderChat();
       publishSync({ type: 'chat', msg }, 1);
@@ -1922,10 +2184,79 @@
     }
 
     // ==================== EVENT LISTENERS ====================
-    document.getElementById('roleStudentBtn').addEventListener('click', () => { state.selectedRole = 'student'; updateEntryUI(); });
-    document.getElementById('roleTeacherBtn').addEventListener('click', () => { state.selectedRole = 'teacher'; updateEntryUI(); });
-    document.getElementById('enterAndreyBtn').addEventListener('click', () => enterCabinet('andrey'));
-    document.getElementById('enterSofiaBtn').addEventListener('click', () => enterCabinet('sofia'));
+    document.getElementById('roleStudentBtn').addEventListener('click', () => { state.selectedRole = 'student'; renderEntryStudents(); });
+    document.getElementById('roleTeacherBtn').addEventListener('click', () => { state.selectedRole = 'teacher'; renderEntryStudents(); });
+    document.getElementById('entryAddStudentBtn').addEventListener('click', () => openStudentModal(null));
+    document.getElementById('entryOpenCatalogBtn').addEventListener('click', () => {
+      renderCatalogModal();
+      document.getElementById('catalogModal').classList.remove('hidden');
+    });
+
+    document.getElementById('studentsEntryGrid').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-edit-student]');
+      if (editBtn) { openStudentModal(editBtn.dataset.editStudent); return; }
+      const enterBtn = e.target.closest('[data-enter-student]');
+      if (enterBtn) { enterCabinet(enterBtn.dataset.enterStudent); }
+    });
+
+    // Student Profile Form Submit / Delete
+    document.getElementById('studentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('stEditId').value;
+      const fullName = document.getElementById('stFullName').value.trim();
+      if (!fullName) return;
+
+      const data = {
+        fullName,
+        age: document.getElementById('stAge').value.trim(),
+        level: document.getElementById('stLevel').value,
+        grade: document.getElementById('stGrade').value.trim(),
+        parentPhone: document.getElementById('stParentPhone').value.trim(),
+        parentName: document.getElementById('stParentName').value.trim(),
+        goals: document.getElementById('stGoals').value.trim(),
+        notes: document.getElementById('stNotes').value.trim()
+      };
+
+      if (editId) {
+        const idx = state.students.findIndex(s => s.id === editId);
+        if (idx >= 0) {
+          state.students[idx] = Object.assign({}, state.students[idx], data);
+          if (state.studentId === editId) {
+            document.getElementById('headerCabinetName').textContent = getStudentShortName(state.students[idx]);
+          }
+        }
+        showToast('Профиль ученика обновлён', 'success');
+      } else {
+        const newStudent = Object.assign({
+          id: slugifyStudentId(fullName),
+          color: AVATAR_GRADIENTS[state.students.length % AVATAR_GRADIENTS.length]
+        }, data);
+        state.students.push(newStudent);
+        showToast(`Ученик ${fullName} добавлен!`, 'success');
+      }
+      saveState();
+      populateStudentSelects();
+      renderEntryStudents();
+      document.getElementById('studentModal').classList.add('hidden');
+    });
+
+    document.getElementById('deleteStudentBtn').addEventListener('click', () => {
+      const editId = document.getElementById('stEditId').value;
+      if (!editId) return;
+      state.students = state.students.filter(s => s.id !== editId);
+      if (!state.deletedStudentIds.includes(editId)) state.deletedStudentIds.push(editId);
+      saveState();
+      document.getElementById('studentModal').classList.add('hidden');
+      if (state.studentId === editId) {
+        stopVideoCall(false);
+        teardownSyncChannel();
+        document.getElementById('classroomApp').classList.add('hidden');
+        document.getElementById('entryScreen').classList.remove('hidden');
+      }
+      populateStudentSelects();
+      renderEntryStudents();
+      showToast('Ученик удалён');
+    });
 
     document.getElementById('backToEntryBtn').addEventListener('click', () => {
       stopVideoCall(false);
@@ -1934,11 +2265,16 @@
       state.lessonSessionActive = false;
       document.getElementById('classroomApp').classList.add('hidden');
       document.getElementById('entryScreen').classList.remove('hidden');
-      updateEntryUI();
+      renderEntryStudents();
     });
 
-    document.getElementById('switchAndreyBtn').addEventListener('click', () => enterCabinet('andrey'));
-    document.getElementById('switchSofiaBtn').addEventListener('click', () => enterCabinet('sofia'));
+    document.getElementById('teacherStudentSelect').addEventListener('change', (e) => {
+      if (e.target.value) enterCabinet(e.target.value);
+    });
+
+    document.getElementById('openStudentProfileBtn').addEventListener('click', () => {
+      if (state.studentId) openStudentModal(state.studentId);
+    });
 
     document.getElementById('toggleLeftBtn').addEventListener('click', () => {
       state.leftOpen = !state.leftOpen;
@@ -1964,11 +2300,9 @@
       box.classList.toggle('h-80', state.videoExpanded);
     });
 
-    // Start / Finish Lesson buttons
     document.getElementById('startLessonSessionBtn').addEventListener('click', () => startLessonSession(null, true));
     document.getElementById('finishLessonSessionBtn').addEventListener('click', () => finishLessonSession(null, true));
 
-    // Toolbar
     document.getElementById('toolInteractBtn').addEventListener('click', () => setTool('interact'));
     document.getElementById('toolLaserBtn').addEventListener('click', () => setTool('laser'));
     document.getElementById('toolDrawBtn').addEventListener('click', () => setTool('draw'));
@@ -2002,9 +2336,8 @@
     });
 
     document.getElementById('copyStudentLinkBtn').addEventListener('click', () => {
-      const base = location.origin + location.pathname;
-      const lessonParam = state.activeLessonId ? `&lesson=${encodeURIComponent(state.activeLessonId)}` : '';
-      copyTextSafe(`${base}?student=${state.studentId}${lessonParam}`, 'Прямая ссылка на урок скопирована!');
+      const url = buildDirectLessonLink(state.studentId, state.activeLessonId);
+      copyTextSafe(url, 'Прямая ссылка на урок для ученика скопирована!');
     });
 
     document.getElementById('markCompleteBtn').addEventListener('click', () => {
@@ -2023,29 +2356,23 @@
       if (state.currentSlideIndex > 0) {
         const target = state.currentSlideIndex - 1;
         applySlideToIframe(target);
-        if (state.syncEnabled) {
-          publishSync({ type: 'lesson_event', payload: { type: 'slide', index: target, total: state.totalSlides } }, 1);
-        }
+        if (state.syncEnabled) publishSync({ type: 'lesson_event', payload: { type: 'slide', index: target, total: state.totalSlides } }, 1);
       }
     });
+
     document.getElementById('footerNextSlideBtn').addEventListener('click', () => {
       if (state.totalSlides > 0 && state.currentSlideIndex < state.totalSlides - 1) {
         const target = state.currentSlideIndex + 1;
         applySlideToIframe(target);
-        if (state.syncEnabled) {
-          publishSync({ type: 'lesson_event', payload: { type: 'slide', index: target, total: state.totalSlides } }, 1);
-        }
+        if (state.syncEnabled) publishSync({ type: 'lesson_event', payload: { type: 'slide', index: target, total: state.totalSlides } }, 1);
       }
     });
 
     document.getElementById('nextLessonBtn').addEventListener('click', () => {
       const lessons = getStudentLessons(state.studentId);
       const idx = lessons.findIndex(l => l.id === state.activeLessonId);
-      if (idx >= 0 && idx < lessons.length - 1) {
-        openLesson(lessons[idx + 1].id, true);
-      } else {
-        showToast('Это последний назначенный урок - выберите новый в каталоге');
-      }
+      if (idx >= 0 && idx < lessons.length - 1) openLesson(lessons[idx + 1].id, true);
+      else showToast('Выберите следующий урок в общем каталоге');
     });
 
     // Catalog modal events
@@ -2056,6 +2383,7 @@
     document.getElementById('openCatalogBtn').addEventListener('click', openCatalog);
     document.getElementById('emptyOpenCatalogBtn').addEventListener('click', openCatalog);
 
+    document.getElementById('catalogTargetStudentSelect').addEventListener('change', renderCatalogModal);
     document.getElementById('catalogLevelFilters').addEventListener('click', (e) => {
       const btn = e.target.closest('.level-pill');
       if (!btn) return;
@@ -2072,30 +2400,39 @@
     });
 
     document.getElementById('catalogGrid').addEventListener('click', (e) => {
+      const targetSid = document.getElementById('catalogTargetStudentSelect').value || state.studentId;
       const openBtn = e.target.closest('[data-cat-open]');
       if (openBtn) {
         const lid = openBtn.dataset.catOpen;
         document.getElementById('catalogModal').classList.add('hidden');
-        openLesson(lid, true);
+        if (!state.studentId || state.studentId !== targetSid) {
+          enterCabinet(targetSid, lid);
+        } else {
+          openLesson(lid, true);
+        }
         showToast('Урок открыт и синхронизирован с учеником', 'success');
         return;
       }
-      const assignBtn = e.target.closest('[data-cat-assign]');
-      if (assignBtn) {
-        const sid = assignBtn.dataset.catAssign;
-        const lid = assignBtn.dataset.catId;
-        assignLessonToStudent(sid, lid);
+      const assignBtn = e.target.closest('[data-cat-toggle-assign]');
+      if (assignBtn && targetSid) {
+        const lid = assignBtn.dataset.catToggleAssign;
+        const already = getStudentAssignedIds(targetSid).includes(lid);
+        if (already) unassignLessonFromStudent(targetSid, lid);
+        else assignLessonToStudent(targetSid, lid);
         renderCatalogModal();
-        if (sid === state.studentId) renderLessonsList();
-        showToast(`Урок добавлен в кабинет: ${STUDENTS_META[sid].name}`, 'success');
+        if (targetSid === state.studentId) renderLessonsList();
+        renderEntryStudents();
+        showToast(already ? 'Урок убран из кабинета ученика' : 'Урок добавлен в кабинет ученика', 'success');
         return;
       }
       const linkBtn = e.target.closest('[data-cat-link]');
-      if (linkBtn) {
+      if (linkBtn && targetSid) {
         const lid = linkBtn.dataset.catLink;
-        const base = location.origin + location.pathname;
-        const url = `${base}?student=${state.studentId}&lesson=${encodeURIComponent(lid)}`;
-        copyTextSafe(url, `Ссылка на урок для ${STUDENTS_META[state.studentId].name} скопирована!`);
+        assignLessonToStudent(targetSid, lid);
+        if (targetSid === state.studentId) renderLessonsList();
+        const url = buildDirectLessonLink(targetSid, lid);
+        const st = getStudentById(targetSid);
+        copyTextSafe(url, `Ссылка на урок для ${getStudentShortName(st)} скопирована!`);
       }
     });
 
@@ -2194,14 +2531,8 @@
       document.getElementById('quizTapHint').classList.add('hidden');
     });
 
-    document.getElementById('quizSpeakBtn').addEventListener('click', () => {
-      speakEnglish(document.getElementById('quizWordEn').textContent);
-    });
-
-    document.getElementById('quizNextBtn').addEventListener('click', () => {
-      state.quizIndex++;
-      showQuizCard();
-    });
+    document.getElementById('quizSpeakBtn').addEventListener('click', () => speakEnglish(document.getElementById('quizWordEn').textContent));
+    document.getElementById('quizNextBtn').addEventListener('click', () => { state.quizIndex++; showQuizCard(); });
 
     document.getElementById('sharedNotesArea').addEventListener('input', (e) => {
       state.notes[state.studentId] = e.target.value;
@@ -2209,9 +2540,7 @@
       publishSync({ type: 'notes_sync', text: e.target.value }, 0);
     });
 
-    document.getElementById('verbSearchInput').addEventListener('input', (e) => {
-      renderIrregularVerbs(e.target.value);
-    });
+    document.getElementById('verbSearchInput').addEventListener('input', (e) => renderIrregularVerbs(e.target.value));
 
     // Add HTML Lesson Modal
     document.getElementById('openAddLessonModalBtn').addEventListener('click', () => {
@@ -2236,6 +2565,7 @@
       const title = document.getElementById('newLessonTitle').value.trim();
       const level = document.getElementById('newLessonLevel').value;
       const subtitle = document.getElementById('newLessonSubtitle').value.trim();
+      const homework = document.getElementById('newLessonHomework').value.trim();
       const rawHtml = document.getElementById('newLessonHtmlInput').value.trim();
       if (!title || !rawHtml) {
         showToast('Укажите название и загрузите HTML-код урока', 'error');
@@ -2247,16 +2577,17 @@
         number: getFullCatalog().length + 1,
         title,
         subtitle: subtitle || 'Интерактивный HTML-урок',
+        homework,
         duration: '50 мин',
         rawHtml
       };
       state.customCatalog.push(newLesson);
-      assignLessonToStudent(state.studentId, newLesson.id);
       saveState();
       document.getElementById('addLessonModal').classList.add('hidden');
       document.getElementById('addLessonForm').reset();
-      openLesson(newLesson.id, true);
-      showToast('Урок добавлен в каталог и открыт!', 'success');
+      renderCatalogModal();
+      document.getElementById('catalogModal').classList.remove('hidden');
+      showToast('Урок добавлен в общий каталог!', 'success');
     });
 
     document.getElementById('openCallSettingsBtn').addEventListener('click', () => {
@@ -2266,11 +2597,8 @@
       const url = document.getElementById('backupCallUrlInput').value.trim();
       state.backupCallUrl = url;
       saveState();
-      if (url && url.startsWith('https://')) {
-        window.open(url, '_blank', 'noopener,noreferrer');
-      } else {
-        showToast('Вставьте корректную https:// ссылку на звонок', 'error');
-      }
+      if (url && url.startsWith('https://')) window.open(url, '_blank', 'noopener,noreferrer');
+      else showToast('Вставьте корректную https:// ссылку на звонок', 'error');
     });
     document.getElementById('reconnectSyncBtn').addEventListener('click', () => {
       initSyncChannel((mqttBrokerIdx + 1) % MQTT_BROKERS.length);
@@ -2278,9 +2606,7 @@
     });
 
     document.querySelectorAll('[data-close-modal]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.getElementById(btn.dataset.closeModal).classList.add('hidden');
-      });
+      btn.addEventListener('click', () => document.getElementById(btn.dataset.closeModal).classList.add('hidden'));
     });
 
     window.addEventListener('resize', resizeCanvas);
@@ -2288,7 +2614,8 @@
     // ==================== INIT ====================
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
-      updateEntryUI();
+      renderEntryStudents();
+      populateStudentSelects();
       renderIrregularVerbs();
       if (window.lucide) window.lucide.createIcons();
 
@@ -2298,9 +2625,9 @@
       const qLesson = params.get('lesson');
       if (qRole === 'teacher' || qRole === 'student') {
         state.selectedRole = qRole;
-        updateEntryUI();
+        renderEntryStudents();
       }
-      if (qStudent === 'andrey' || qStudent === 'sofia') {
+      if (qStudent) {
         enterCabinet(qStudent, qLesson);
       }
     });
