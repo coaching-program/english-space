@@ -18,6 +18,18 @@ window.LESSON_CATALOG = [
     duration: "50 мин",
     file: "lessons/catalog/starter_lesson_1_v3.html",
     homework: "Выучить и записать голосовое по рассказу Сэма (Слайд 7) + написать 3 предложения про себя."
+  },
+  {
+    id: "starter-2",
+    ageGroup: "11-14 лет",
+    level: "Starter",
+    topic: "Семья и друзья",
+    number: 2,
+    title: "Starter Lesson 2: He & She - My Squad",
+    subtitle: "Глагол to be (He is / She is), слова-описания и US-фразы",
+    duration: "50 мин",
+    file: "lessons/catalog/starter_lesson_2_v2.html",
+    homework: "Выучить и записать голосовое со Слайда 7 + написать 4 предложения (2 с He is и 2 с She is)."
   }
   // Пример добавления нового урока по той же теме, но для другого возраста/уровня:
   // ,{
@@ -67,4 +79,6 @@ window.PLATFORM_STUDENTS = [
   }
 ];
 
-window.STUDENT_ASSIGNMENTS = {};
+window.STUDENT_ASSIGNMENTS = {
+  andrey: ["starter-2"]
+};

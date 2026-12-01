@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Starter Lesson 2: He & She — My Squad (He is / She is)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+        
+        body { margin: 0; font-family: 'Nunito', sans-serif; background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); color: #1e293b; overflow: hidden; user-select: none; }
+        #presentation { position: relative; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+        
+        /* Progress Bar & Slide Counter */
+        .progress-container { position: absolute; top: 0; left: 0; width: 100%; height: 6px; background: rgba(255,255,255,0.4); z-index: 100; }
+        .progress-bar { height: 100%; width: 8.33%; background: #4F46E5; transition: width 0.3s ease; }
+        .slide-counter { position: absolute; top: 18px; left: 28px; background: rgba(255,255,255,0.95); padding: 6px 18px; border-radius: 20px; font-weight: 900; color: #4F46E5; font-size: 1.05em; box-shadow: 0 4px 12px rgba(0,0,0,0.06); z-index: 10; }
+
+        /* Slide Frame */
+        .slide { display: none; width: 88%; height: 87%; background: #ffffff; border-radius: 32px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); padding: 55px 50px 25px; box-sizing: border-box; text-align: center; animation: popIn 0.35s ease; position: relative; overflow-y: auto; }
+        .slide.active { display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.97); } 100% { opacity: 1; transform: scale(1); } }
+        
+        /* Prominent, Large & Harmonious Slide Titles */
+        h1 { font-size: 3.3em; color: #4F46E5; margin: 0 0 8px 0; font-weight: 900; line-height: 1.15; letter-spacing: -0.5px; }
+        p { font-size: 1.35em; line-height: 1.45; margin: 6px 0; color: #475569; }
+        
+        /* Badges & Timers */
+        .badge { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); background: #F59E0B; color: white; padding: 6px 26px; border-radius: 30px; font-size: 0.95em; font-weight: 900; box-shadow: 0 6px 15px rgba(245, 158, 11, 0.25); letter-spacing: 1px; z-index: 5; }
+        .badge.pair { background: #EC4899; box-shadow: 0 6px 15px rgba(236, 72, 153, 0.25); }
+        .badge.group { background: #10B981; box-shadow: 0 6px 15px rgba(16, 185, 129, 0.25); }
+        .badge.open { background: #3B82F6; box-shadow: 0 6px 15px rgba(59, 130, 246, 0.25); }
+        
+        .timer { position: absolute; top: 18px; right: 28px; background: #1E293B; color: #F8FAFC; padding: 6px 18px; border-radius: 15px; font-size: 1.05em; font-weight: 800; z-index: 5; }
+        .emojis { font-size: 4.8em; margin: 12px 0; letter-spacing: 15px; }
+
+        /* Vocab Highlights */
+        .vocab-lookup { border-bottom: 2px dashed #EC4899; color: #EC4899; font-weight: 800; cursor: pointer; transition: 0.2s; padding: 0 3px; border-radius: 4px; }
+        .vocab-lookup:hover { background: #FDF2F8; color: #BE185D; }
+
+        /* Slide 2: iPhone Pro Expanded Screen */
+        .iphone-frame { 
+            width: 430px; 
+            height: 520px; 
+            border: 9px solid #1E293B; 
+            border-radius: 48px; 
+            background: #F8FAFC; 
+            position: relative; 
+            margin: 6px auto; 
+            box-shadow: 0 25px 50px rgba(0,0,0,0.18); 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden; 
+        }
+        .dynamic-island { 
+            position: absolute; 
+            top: 10px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            width: 110px; 
+            height: 25px; 
+            background: #000; 
+            border-radius: 20px; 
+            z-index: 10; 
+        }
+        .iphone-screen { 
+            flex-grow: 1; 
+            padding: 46px 18px 16px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 12px; 
+            background: #F1F5F9; 
+            overflow-y: hidden; 
+        }
+        .chat-bubble { 
+            opacity: 0; 
+            transform: translateY(15px); 
+            transition: all 0.4s ease; 
+            padding: 12px 18px; 
+            border-radius: 22px; 
+            font-size: 1.25em; 
+            max-width: 88%; 
+            text-align: left; 
+            line-height: 1.4; 
+        }
+        .chat-bubble.visible { opacity: 1; transform: translateY(0); }
+        
+        .chat-bubble.left { background: #E2E8F0; color: #1E293B; align-self: flex-start; border-bottom-left-radius: 6px; }
+        .chat-bubble.right { background: #3B82F6; color: #FFF; align-self: flex-end; border-bottom-right-radius: 6px; }
+
+        .chat-sender-max { display: block; font-size: 0.78em; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 900; color: #4338CA; margin-bottom: 4px; }
+        .chat-sender-leo { display: block; font-size: 0.78em; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 900; color: #DBEAFE; margin-bottom: 4px; }
+
+        .chat-bubble.right .vocab-lookup {
+            color: #FEF08A !important;
+            border-bottom: 2px dashed #FEF08A !important;
+            font-weight: 900;
+        }
+        .chat-bubble.right .vocab-lookup:hover {
+            background: rgba(254, 240, 138, 0.2) !important;
+            color: #FFFFFF !important;
+        }
+
+        /* Vocab Modal Popup */
+        .vocab-modal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; z-index: 1000; }
+        .vocab-modal-card { background: white; border-radius: 25px; width: 460px; padding: 30px; box-shadow: 0 25px 50px rgba(0,0,0,0.25); text-align: left; position: relative; animation: popIn 0.25s ease; }
+        .vocab-modal-card h2 { margin: 0 0 4px 0; color: #4F46E5; font-size: 2em; display: flex; align-items: center; justify-content: space-between; }
+        .vocab-modal-close { position: absolute; top: 15px; right: 20px; font-size: 1.8em; cursor: pointer; color: #94A3B8; font-weight: bold; border: none; background: transparent; }
+
+        /* Slide 3: 3x3 Chunks Category Matrix */
+        .vocab-columns { display: flex; justify-content: space-between; width: 100%; gap: 20px; margin-top: 12px; }
+        .vocab-col { flex: 1; background: #F8FAFC; border-radius: 20px; padding: 15px; border: 2px solid #E2E8F0; display: flex; flex-direction: column; gap: 10px; }
+        .vocab-col-title { font-size: 1.15em; font-weight: 900; padding-bottom: 8px; border-bottom: 2px solid #CBD5E1; }
+        .chunk-card { background: white; border-radius: 12px; padding: 12px 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.04); cursor: pointer; transition: 0.2s; text-align: left; border-left: 5px solid #4F46E5; }
+        .chunk-card:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(0,0,0,0.08); }
+        .chunk-card .term { font-weight: 900; font-size: 1.2em; color: #1E293B; display: flex; justify-content: space-between; align-items: center; }
+        .chunk-card .phonetic-hint { display: none; font-size: 0.9em; color: #64748B; font-weight: 700; margin-top: 3px; }
+        .chunk-card .meaning { display: none; margin-top: 4px; font-size: 1em; color: #EC4899; font-weight: 800; line-height: 1.3; }
+        .chunk-card.opened .meaning, .chunk-card.opened .phonetic-hint { display: block; }
+        .sound-icon { font-size: 0.85em; opacity: 0.6; transition: 0.2s; }
+        .chunk-card:hover .sound-icon { opacity: 1; transform: scale(1.15); }
+
+        /* Slide 4: Grammar Box */
+        .grammar-box { background: #F1F5F9; border-left: 8px solid #3B82F6; padding: 20px 30px; border-radius: 16px; margin: 10px 0; width: 86%; text-align: left; font-size: 1.35em; cursor: pointer; transition: 0.3s; }
+        .grammar-box:hover { background: #E2E8F0; }
+        .hidden-rule { opacity: 0; color: #3B82F6; font-weight: 900; transition: opacity 0.4s ease; display: inline-block; margin-left: 12px; background: #EFF6FF; padding: 4px 14px; border-radius: 10px; }
+        .grammar-box.revealed .hidden-rule { opacity: 1; }
+
+        /* Slide 5: Adjectives Grid */
+        .adj-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
+        .adj-pill { background: #FFFFFF; border: 2px solid #CBD5E1; border-radius: 14px; padding: 8px 16px; font-size: 1.1em; font-weight: 800; color: #1E293B; cursor: pointer; transition: 0.2s; }
+        .adj-pill:hover { border-color: #4F46E5; background: #EEF2FF; transform: translateY(-2px); }
+
+        /* Slide 6: Extended Contextual Story */
+        .oge-story-container { background: #FFFBEB; border: 3px dashed #F59E0B; padding: 25px 32px; border-radius: 20px; font-size: 1.42em; text-align: left; width: 92%; line-height: 2.6; margin-top: 10px; max-height: 455px; overflow-y: auto; }
+        .gap-wrapper { display: inline-flex; flex-direction: column; align-items: center; vertical-align: bottom; margin: 0 5px; cursor: pointer; }
+        .gap-comment { font-size: 0.8em !important; font-weight: 800 !important; color: transparent; line-height: 1.2; margin-bottom: 4px; transition: 0.3s; background: transparent; padding: 4px 10px; border-radius: 8px; white-space: nowrap; }
+        .gap-text-area { border-bottom: 3px solid #1E293B; min-width: 95px; text-align: center; color: transparent; transition: 0.3s; font-weight: 900; padding: 0 10px; font-size: 1.05em; }
+        .gap-wrapper.revealed .gap-comment { color: #FFFFFF; background: #2563EB; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3); }
+        .gap-wrapper.revealed .gap-text-area { color: #10B981; border-bottom-color: #10B981; }
+
+        /* Slide 7: Listening Lab */
+        .listening-station { background: #F8FAFC; border: 3px solid #E2E8F0; border-radius: 25px; padding: 24px 35px; width: 86%; margin-top: 10px; }
+        .audio-player-ui { display: flex; align-items: center; justify-content: center; gap: 20px; margin: 12px 0; }
+        .audio-play-btn { width: 65px; height: 65px; border-radius: 50%; background: #4F46E5; border: none; color: white; font-size: 1.8em; cursor: pointer; box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4); display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+        .audio-play-btn:hover { transform: scale(1.05); background: #4338CA; }
+        .sound-wave { display: flex; align-items: center; gap: 4px; height: 40px; }
+        .sound-bar { width: 6px; height: 12px; background: #CBD5E1; border-radius: 3px; transition: 0.2s; }
+        .sound-wave.playing .sound-bar { animation: soundJump 0.6s infinite alternate ease-in-out; }
+        .sound-wave.playing .sound-bar:nth-child(2) { animation-delay: 0.2s; }
+        .sound-wave.playing .sound-bar:nth-child(3) { animation-delay: 0.4s; }
+        .sound-wave.playing .sound-bar:nth-child(4) { animation-delay: 0.1s; }
+        .sound-wave.playing .sound-bar:nth-child(5) { animation-delay: 0.3s; }
+        @keyframes soundJump { 0% { height: 10px; background: #4F46E5; } 100% { height: 35px; background: #EC4899; } }
+        
+        .stage-tabs { display: flex; justify-content: center; gap: 15px; margin: 14px 0; }
+        .stage-btn { padding: 8px 18px; border-radius: 20px; border: 2px solid #4F46E5; background: white; color: #4F46E5; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .stage-btn.active { background: #4F46E5; color: white; }
+        
+        /* Subtle Semi-Transparent Subtitle Plate */
+        .subtitles-banner { 
+            background: rgba(240, 249, 255, 0.85); 
+            border: 1.5px solid rgba(186, 230, 253, 0.8); 
+            border-radius: 18px; 
+            padding: 14px 26px; 
+            min-height: 60px; 
+            display: none; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 1.6em; 
+            font-weight: 800; 
+            color: #0284C7; 
+            line-height: 1.45; 
+            font-style: italic; 
+            box-shadow: 0 4px 15px rgba(2, 132, 199, 0.04);
+            transition: all 0.2s ease;
+        }
+        .transcript-box { background: white; border-radius: 15px; padding: 18px 22px; border: 2px dashed #CBD5E1; text-align: left; font-size: 1.28em; line-height: 1.8; margin-top: 10px; display: none; }
+
+        /* Slide 8: Tinder Swipe */
+        .practice-container { display: flex; justify-content: space-between; width: 100%; height: 310px; margin-top: 10px; align-items: stretch; }
+        .basket { width: 27%; background: #F8FAFC; border: 3px dashed #CBD5E1; border-radius: 25px; display: flex; flex-direction: column; padding: 12px; box-sizing: border-box; }
+        .basket.he-basket { border-color: #3B82F6; background: #EFF6FF; }
+        .basket.she-basket { border-color: #EC4899; background: #FDF2F8; }
+        .basket-items { flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+        .swipe-area { position: relative; width: 42%; height: 100%; display: flex; align-items: center; justify-content: center; }
+        .tinder-card { position: absolute; width: 310px; height: 150px; background: #fff; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.15); border: 3px solid #E2E8F0; display: flex; align-items: center; justify-content: center; padding: 18px; box-sizing: border-box; font-size: 1.4em; font-weight: 900; cursor: grab; user-select: none; touch-action: none; transition: transform 0.4s ease, opacity 0.4s ease; }
+        .tinder-card.in-basket { position: static !important; width: 100% !important; height: auto !important; padding: 8px !important; font-size: 1.05em !important; border-radius: 10px !important; transform: none !important; cursor: default !important; border: 2px solid transparent !important; background: white !important; margin-bottom: 6px !important; }
+        .tinder-card.wrong { border-color: #EF4444; background: #FEE2E2; animation: shake 0.4s; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+
+        /* Slide 9: Cancel Posts - Dynamic Verb Hunter */
+        .post-list { text-align: left; font-size: 1.38em; list-style-type: none; padding: 0; width: 90%; margin: 0 auto; }
+        .post-list li { margin: 14px 0; background: #F8FAFC; padding: 15px 22px; border-radius: 16px; border-left: 8px solid #3B82F6; display: flex; align-items: center; line-height: 1.8; transition: 0.3s; position: relative; }
+
+        .verb-target {
+            display: inline-block;
+            position: relative;
+            background: #E2E8F0;
+            color: #1E293B;
+            font-weight: 800;
+            padding: 3px 12px;
+            margin: 0 4px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid #CBD5E1;
+            transition: all 0.2s ease;
+        }
+        .verb-target:hover {
+            background: #F1F5F9;
+            border-color: #64748B;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .verb-target.fixed-success {
+            background: #ECFDF5 !important;
+            border-color: #10B981 !important;
+            color: #065F46 !important;
+            pointer-events: none;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+        }
+        .verb-target.fixed-success .old-form {
+            text-decoration: line-through;
+            color: #EF4444;
+            margin-right: 6px;
+            font-weight: 700;
+        }
+        .verb-target.fixed-success .new-form {
+            color: #10B981;
+            font-weight: 900;
+        }
+
+        .verb-target.false-alarm {
+            background: #FEE2E2 !important;
+            border-color: #EF4444 !important;
+            color: #991B1B !important;
+            animation: shake 0.4s;
+        }
+
+        .verb-popover {
+            position: absolute;
+            bottom: 135%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1E293B;
+            color: #F8FAFC;
+            font-size: 0.72em;
+            font-weight: 800;
+            padding: 7px 14px;
+            border-radius: 10px;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 100;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            opacity: 0;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .verb-popover::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -6px;
+            border-width: 6px;
+            border-style: solid;
+            border-color: #1E293B transparent transparent transparent;
+        }
+        .verb-popover.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-4px);
+        }
+
+        /* Slide 10: Slot Machine */
+        .slot-machine { background: #1E293B; padding: 25px; border-radius: 20px; display: flex; justify-content: center; gap: 20px; align-items: center; margin: 15px auto; width: 82%; box-shadow: inset 0 0 20px rgba(0,0,0,0.5); }
+        .reel { background: #FFF; padding: 14px 25px; border-radius: 12px; font-size: 1.65em; font-weight: 900; min-width: 220px; color: #4F46E5; }
+
+        /* Global Controls */
+        .controls { position: absolute; bottom: 3%; width: 100%; display: flex; justify-content: space-between; padding: 0 6%; box-sizing: border-box; pointer-events: none; }
+        .controls button { pointer-events: auto; background: #4F46E5; color: white; border: none; padding: 10px 28px; font-size: 1.1em; border-radius: 50px; cursor: pointer; font-weight: bold; transition: 0.3s; box-shadow: 0 5px 15px rgba(79, 70, 229, 0.4); }
+        .controls button:hover { background: #4338CA; transform: translateY(-2px); }
+        .reset-btn { background: #10B981; margin-top: 10px; border-radius: 12px; font-size: 0.95em; padding: 8px 18px; color: white; border: none; cursor: pointer; font-weight: bold; }
+
+        /* Voice Picker Mini Button & Menu */
+        .voice-btn { position: absolute; top: 18px; right: 138px; background: rgba(255,255,255,0.95); color: #4F46E5; border: 2px solid #C7D2FE; padding: 5px 14px; border-radius: 15px; font-size: 0.95em; font-weight: 800; cursor: pointer; z-index: 20; transition: 0.2s; font-family: inherit; }
+        .voice-btn:hover { background: #EEF2FF; border-color: #4F46E5; }
+        .voice-picker-modal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; z-index: 1200; }
+        .voice-picker-card { background: #fff; border-radius: 24px; width: 420px; max-width: 90vw; padding: 24px; box-shadow: 0 25px 50px rgba(0,0,0,0.25); text-align: left; }
+        .voice-picker-card h3 { margin: 0 0 6px 0; color: #1E293B; font-size: 1.3em; font-weight: 900; }
+        .voice-picker-list { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
+        .voice-option { padding: 10px 14px; border-radius: 12px; border: 2px solid #E2E8F0; background: #F8FAFC; cursor: pointer; font-weight: 700; font-size: 0.95em; color: #1E293B; display: flex; justify-content: space-between; align-items: center; transition: 0.15s; text-align: left; font-family: inherit; }
+        .voice-option:hover { border-color: #4F46E5; background: #EEF2FF; }
+        .voice-option.selected { border-color: #10B981; background: #ECFDF5; color: #065F46; }
+
+    </style>
+</head>
+<body>
+    <div id="presentation">
+        <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="slide-counter" id="slideCounter">Slide 1 / 12</div>
+        <button type="button" class="voice-btn" id="voicePickerBtn" onclick="openVoicePicker()" title="Выбрать голос диктора">🎙️ Голос</button>
+
+        <!-- Slide 1: Welcome -->
+        <div class="slide active">
+            <div class="timer">⏱️ 2 mins</div>
+            <div class="badge open">👋 WELCOME • STARTER 2</div>
+            <h1>He & She: My Squad! 🤜🤛</h1>
+            <div style="background: #FEF3C7; padding: 14px 36px; border-radius: 20px; margin: 12px 0;">
+                <p style="color: #D97706; font-weight: 800; margin: 0;">Yo! I am Evgeny Burlev! Ready for Level 2?</p>
+            </div>
+            <p>Кто мои герои сегодня? Угадай по эмодзи:</p>
+            <div class="emojis">🦸‍♂️ 👧🏼 ⚡</div>
+            <p style="background: #4F46E5; color: white; padding: 12px 28px; border-radius: 15px; display: inline-block; font-weight: 800;">Пришли в чат эмодзи про своего лучшего друга!</p>
+        </div>
+
+        <!-- Slide 2: Real-time Chat (iPhone Pro Screen) -->
+        <div class="slide">
+            <div class="timer">⏱️ 4 mins</div>
+            <div class="badge open">🗣 LEAD-IN</div>
+            <h1>Meet My Bestie! 💬</h1>
+            <div class="iphone-frame">
+                <div class="dynamic-island"></div>
+                <div class="iphone-screen">
+                    <div class="chat-bubble left" id="msg1">
+                        <span class="chat-sender-max">MAX 🎮</span>
+                        <span class="vocab-lookup" onclick="openVocab('wake up')">Wake up</span>, Leo! <span class="vocab-lookup" onclick="openVocab('let\'s go')">Let's go</span> <span class="vocab-lookup" onclick="openVocab('hang out')">hang out</span>! ⚡
+                    </div>
+                    <div class="chat-bubble right" id="msg2">
+                        <span class="chat-sender-leo">LEO 🛹</span>
+                        Hi, Max! Look at Sam. <strong>He is</strong> my <span class="vocab-lookup" onclick="openVocab('bestie')">bestie</span>. <strong>He is</strong> <span class="vocab-lookup" onclick="openVocab('so funny')">so funny</span>! 😂
+                    </div>
+                    <div class="chat-bubble left" id="msg3">
+                        <span class="chat-sender-max">MAX 🎮</span>
+                        Cool! And look at Mia! <strong>She is</strong> a <span class="vocab-lookup" onclick="openVocab('pro')">pro</span>! <strong>She is</strong> <span class="vocab-lookup" onclick="openVocab('awesome')">awesome</span>! 🔥
+                    </div>
+                    <div class="chat-bubble right" id="msg4">
+                        <span class="chat-sender-leo">LEO 🛹</span>
+                        <span class="vocab-lookup" onclick="openVocab('stand up')">Stand up</span> and come! <span class="vocab-lookup" onclick="openVocab('see ya')">See ya</span>! 👋
+                    </div>
+                </div>
+            </div>
+            <p style="margin-top: 8px; font-weight: bold; color: #EC4899; font-size: 1.2em;">❓ Нажми на слова с пунктиром! Обрати внимание: <strong>He is</strong> (он) и <strong>She is</strong> (она).</p>
+        </div>
+
+        <!-- Slide 3: 3x3 Chunks Matrix -->
+        <div class="slide">
+            <div class="timer">⏱️ 5 mins</div>
+            <div class="badge open">📚 NEW US CHUNKS</div>
+            <h1>My Squad Words 🇺🇸</h1>
+            <p style="font-size: 1.15em; margin: 0;">Нажимай на карточки, чтобы услышать американское произношение и увидеть перевод:</p>
+            
+            <div class="vocab-columns">
+                <!-- Group 1: Mini Phrasal Verbs -->
+                <div class="vocab-col">
+                    <div class="vocab-col-title" style="color: #3B82F6;">🔥 Mini Phrasals</div>
+                    <div class="chunk-card" onclick="toggleAndSpeakChunk(this, 'hang out')">
+                        <div class="term"><span>1. hang out</span> <span class="sound-icon">🔊</span></div>
+                        <div class="phonetic-hint">[хэнг аут]</div>
+                        <div class="meaning">гулять / тусить вместе</div>
+                    </div>
+                    <div class="chunk-card" onclick="toggleAndSpeakChunk(this, 'wake up')">
+                        <div class="term"><span>2. wake up</span> <span class="sound-icon">🔊</span></div>
+                        <div class="phonetic-hint">[уэйк ап]</div>
+                        <div class="meaning">просыпайся! / проснуться</div>
+                    </div>
+                    <div class="chunk-card" onclick="toggleAndSpeakChunk(this, 'stand up')">
+                        <div class="term"><span>3. stand up</span> <span class="sound-icon">🔊</span></div>
+                        <div class="phonetic-hint">[стэнд ап]</div>
+                        <div class="meaning">вставай! / встать</div>
+                    </div>
+                </div>
+                <!-- Group 2: Easy US Slang -->
+                <div class="vocab-col">
+                    <div class="vocab-col-title" style="color: #EC4899;">⚡ Easy US Slang</div>
+                    <div class="chunk-card" onclick="toggleAndSpeakChunk(this, 'bestie')">
+                        <div class="term"><span>1. bestie 🤜🤛</span> <span class="sound-icon">🔊</span></div>
+                        <div class="phonetic-hint">[бэсти]</div>
+                        <div class="meaning">лучший друг / подруга</div>
+                    </div>
+                    <div class="chunk-card" onclick="toggleAndSpeakChunk(this, 'pro')">
+                        <div class="term"><span>2. pro 🏆</span> <span class="sound-icon">🔊</span></div>
+                        <div class="phonetic-hint">[проу]</div>
+                        <div class="meaning">профи, мастер</div>
+                    </div>
+                    <div class="chunk-card" onclick="toggleAndSpeakChunk(this, 'awesome')">
+                        <div class="term"><span>3. awesome 🔥</span> <span class="sound-icon">🔊</span></div>
+                        <div class="phonetic-hint">[осом]</div>
+                        <div class="meaning">потрясающий, супер!</div>
+                    </div>
+                </div>
+                <!-- Group 3: Mini US Phrases -->
+                <div class="vocab-col">
+                    <div class="vocab-col-title" style="color: #10B981;">🎨 Mini US Phrases</div>
+                    <div class="chunk-card" onclick="toggleAndSpeakChunk(this, 'let\'s go')">
+                        <div class="term"><span>1. let's go! 🚀</span> <span class="sound-icon">🔊</span></div>
+                        <div class="phonetic-hint">[летс гоу]</div>
+                        <div class="meaning">погнали! / вперёд!</div>
+                    </div>
+                    <div class="chunk-card" onclick="toggleAndSpeakChunk(this, 'so funny')">
+                        <div class="term"><span>2. so funny! 😂</span> <span class="sound-icon">🔊</span></div>
+                        <div class="phonetic-hint">[соу фани]</div>
+                        <div class="meaning">так смешно! / очень смешной</div>
+                    </div>
+                    <div class="chunk-card" onclick="toggleAndSpeakChunk(this, 'see ya')">
+                        <div class="term"><span>3. see ya! 👋</span> <span class="sound-icon">🔊</span></div>
+                        <div class="phonetic-hint">[си я]</div>
+                        <div class="meaning">увидимся! / пока!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Grammar Rule -->
+        <div class="slide">
+            <div class="timer">⏱️ 5 mins</div>
+            <div class="badge open">🧠 GRAMMAR RULE</div>
+            <h1>He is & She is 👦👧</h1>
+            <p style="font-size: 1.15em; margin-bottom: 8px;">Когда рассказываем про <strong>одного</strong> друга или подругу, тоже ставим <strong>IS</strong>! Нажми на блоки:</p>
+            
+            <div class="grammar-box" onclick="this.classList.toggle('revealed'); SoundFX.click();">
+                <strong>1. Про МАЛЬЧИКА / МУЖЧИНУ: He [хи]</strong> ➔ <span class="hidden-rule">He is (He's) — Он есть...</span>
+                <p style="font-size: 0.82em; margin: 8px 0 0; color: #475569;">
+                    <span style="color: #3B82F6; font-weight: bold;">Примеры:</span> <strong>He is Sam.</strong> (Он Сэм.) • <strong>He is fast!</strong> (Он быстрый!) • <strong>He's a pro!</strong> (Он профи!)
+                </p>
+            </div>
+            
+            <div class="grammar-box" style="border-color: #EC4899;" onclick="this.classList.toggle('revealed'); SoundFX.click();">
+                <strong>2. Про ДЕВОЧКУ / ЖЕНЩИНУ: She [ши]</strong> ➔ <span class="hidden-rule" style="background: #FDF2F8; color: #EC4899;">She is (She's) — Она есть...</span>
+                <p style="font-size: 0.82em; margin: 8px 0 0; color: #475569;">
+                    <span style="color: #EC4899; font-weight: bold;">Примеры:</span> <strong>She is Mia.</strong> (Она Мия.) • <strong>She is awesome!</strong> (Она супер!) • <strong>She's kind!</strong> (Она добрая!)
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 5: The Cheat Sheet + Adjectives -->
+        <div class="slide">
+            <div class="timer">⏱️ 2 mins</div>
+            <div class="badge open">📸 TAKE A SCREENSHOT</div>
+            <h1>Cheat Sheet + Descriptions 📱</h1>
+            <div style="display: flex; justify-content: space-between; width: 100%; gap: 20px; margin-top: 10px;">
+                <div style="background: #EFF6FF; padding: 18px 24px; border-radius: 20px; flex: 1; border: 3px solid #BFDBFE; font-size: 1.25em; text-align: left;">
+                    <h3 style="color: #3B82F6; margin: 0 0 8px 0;">👦 HE IS (He's)</h3>
+                    <p style="font-size: 0.95em; margin: 4px 0;">Читаем: <strong>[хи из]</strong> / <strong>[хиз]</strong></p>
+                    <p style="font-size: 0.95em; margin: 4px 0; color: #1E293B;">• He is Max. / He's 12.</p>
+                    <p style="font-size: 0.95em; margin: 4px 0; color: #1E293B;">• He is my bestie!</p>
+                </div>
+                <div style="background: #FDF2F8; padding: 18px 24px; border-radius: 20px; flex: 1; border: 3px solid #FBCFE8; font-size: 1.25em; text-align: left;">
+                    <h3 style="color: #EC4899; margin: 0 0 8px 0;">👧 SHE IS (She's)</h3>
+                    <p style="font-size: 0.95em; margin: 4px 0;">Читаем: <strong>[ши из]</strong> / <strong>[шиз]</strong></p>
+                    <p style="font-size: 0.95em; margin: 4px 0; color: #1E293B;">• She is Mia. / She's a pro.</p>
+                    <p style="font-size: 0.95em; margin: 4px 0; color: #1E293B;">• She is awesome!</p>
+                </div>
+            </div>
+            <p style="font-size: 1.05em; font-weight: 800; color: #4F46E5; margin: 14px 0 4px 0;">Слова-описания (нажми, чтобы послушать):</p>
+            <div class="adj-grid">
+                <span class="adj-pill" onclick="speakVocabWord('fast')">⚡ fast (быстрый)</span>
+                <span class="adj-pill" onclick="speakVocabWord('funny')">😂 funny (смешной)</span>
+                <span class="adj-pill" onclick="speakVocabWord('smart')">🧠 smart (умный)</span>
+                <span class="adj-pill" onclick="speakVocabWord('kind')">💛 kind (добрый)</span>
+                <span class="adj-pill" onclick="speakVocabWord('tall')">🦒 tall (высокий)</span>
+                <span class="adj-pill" onclick="speakVocabWord('strong')">💪 strong (сильный)</span>
+            </div>
+        </div>
+
+        <!-- Slide 6: Simple Gap Fill Story -->
+        <div class="slide">
+            <div class="timer">⏱️ 6 mins</div>
+            <div class="badge pair">🤝 STORY GAP-FILL</div>
+            <h1>My Cool Squad! ⚡</h1>
+            <p style="font-size: 1.15em; margin: 0;">Вставь <strong>He is</strong>, <strong>She is</strong> или <strong>I am</strong>! Нажми на пропуск, чтобы проверить:</p>
+            
+            <div class="oge-story-container">
+                Hi! 
+                <div class="gap-wrapper" onclick="revealGap(this)">
+                    <span class="gap-comment">Про себя -> I am</span>
+                    <span class="gap-text-area">I am</span>
+                </div>
+                Max. Look at Sam! 
+                <div class="gap-wrapper" onclick="revealGap(this)">
+                    <span class="gap-comment">Сэм (мальчик) -> He is</span>
+                    <span class="gap-text-area">He is</span>
+                </div>
+                my <span class="vocab-lookup" onclick="openVocab('bestie')">bestie</span>. 
+                <div class="gap-wrapper" onclick="revealGap(this)">
+                    <span class="gap-comment">Он -> He is</span>
+                    <span class="gap-text-area">He is</span>
+                </div>
+                <span class="vocab-lookup" onclick="openVocab('so funny')">so funny</span> and fast! Now look at Mia. 
+                <div class="gap-wrapper" onclick="revealGap(this)">
+                    <span class="gap-comment">Мия (девочка) -> She is</span>
+                    <span class="gap-text-area">She is</span>
+                </div>
+                12. 
+                <div class="gap-wrapper" onclick="revealGap(this)">
+                    <span class="gap-comment">Она -> She is</span>
+                    <span class="gap-text-area">She is</span>
+                </div>
+                smart and <span class="vocab-lookup" onclick="openVocab('awesome')">awesome</span>! 
+                <div class="gap-wrapper" onclick="revealGap(this)">
+                    <span class="gap-comment">Она -> She is</span>
+                    <span class="gap-text-area">She is</span>
+                </div>
+                a <span class="vocab-lookup" onclick="openVocab('pro')">pro</span> at games! <span class="vocab-lookup" onclick="openVocab('wake up')">Wake up</span>, <span class="vocab-lookup" onclick="openVocab('stand up')">stand up</span>, and <span class="vocab-lookup" onclick="openVocab('let\'s go')">let's go</span> <span class="vocab-lookup" onclick="openVocab('hang out')">hang out</span>! <span class="vocab-lookup" onclick="openVocab('see ya')">See ya</span>! 👋
+            </div>
+            <button class="reset-btn" onclick="document.querySelectorAll('.gap-wrapper').forEach(function(g){g.classList.remove('revealed');});">🔄 Сбросить</button>
+        </div>
+
+        <!-- Slide 7: Listening Lab -->
+        <div class="slide">
+            <div class="timer">⏱️ 6 mins</div>
+            <div class="badge group">🎧 LISTENING LAB</div>
+            <h1>Audio: "Meet My Besties!" 🎙️</h1>
+            <p style="font-size: 1.15em; margin: 0;">Послушай Макса (12 лет, США). Он рассказывает про Сэма и Мию!</p>
+            
+            <div class="listening-station">
+                <div class="audio-player-ui">
+                    <button class="audio-play-btn" id="listenBtn" onclick="toggleAudioSpeech()">▶</button>
+                    <div class="sound-wave" id="soundWave">
+                        <div class="sound-bar"></div><div class="sound-bar"></div><div class="sound-bar"></div><div class="sound-bar"></div><div class="sound-bar"></div>
+                    </div>
+                    <span style="font-weight: 800; font-size: 1.25em; color: #4F46E5;" id="audioStatus">Нажми Play ▶</span>
+                </div>
+                
+                <div class="stage-tabs">
+                    <button class="stage-btn active" id="tab1" onclick="setListenStage(1)">1. Только звук</button>
+                    <button class="stage-btn" id="tab2" onclick="setListenStage(2)">2. Субтитры</button>
+                    <button class="stage-btn" id="tab3" onclick="setListenStage(3)">3. Весь текст</button>
+                </div>
+
+                <!-- Subtle Semi-Transparent Subtitle Plate -->
+                <div class="subtitles-banner" id="subtitlesBanner">
+                    <span id="subtitlesText">“Нажми Play ▶ чтобы слушать с субтитрами.”</span>
+                </div>
+
+                <!-- Stage 3: Full Script -->
+                <div class="transcript-box" id="transcriptBox">
+                    <p style="margin: 0;">
+                        "<span class="vocab-lookup" onclick="openVocab('wake up')">Wake up</span>! <span class="vocab-lookup" onclick="openVocab('let\'s go')">Let's go</span> <span class="vocab-lookup" onclick="openVocab('hang out')">hang out</span>! Look at Sam. <strong>He is</strong> my <span class="vocab-lookup" onclick="openVocab('bestie')">bestie</span>. <strong>He is</strong> fast. <strong>He is</strong> <span class="vocab-lookup" onclick="openVocab('so funny')">so funny</span>! Now look at Mia. <strong>She is</strong> a <span class="vocab-lookup" onclick="openVocab('pro')">pro</span>. <strong>She is</strong> smart and <span class="vocab-lookup" onclick="openVocab('awesome')">awesome</span>! <span class="vocab-lookup" onclick="openVocab('stand up')">Stand up</span> and come! <span class="vocab-lookup" onclick="openVocab('see ya')">See ya</span>!"
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Tinder Swipe -->
+        <div class="slide" style="padding: 60px 40px 25px;">
+            <div class="timer">⏱️ 5 mins</div>
+            <div class="badge open">🕹️ SWIPE GAME</div>
+            <h1>HE IS или SHE IS? ⚡</h1>
+            <p style="font-size: 1.15em; margin: 4px 0;">Тащи карточку влево для <strong>HE IS (мальчик/мужчина)</strong>, вправо для <strong>SHE IS (девочка/женщина)</strong>!</p>
+            
+            <div class="practice-container">
+                <div class="basket he-basket">
+                    <h3 style="margin:0 0 8px 0; color:#3B82F6;">⬅️ HE IS 👦</h3>
+                    <div class="basket-items" id="basket-he"></div>
+                </div>
+                <div class="swipe-area" id="card-stack"></div>
+                <div class="basket she-basket">
+                    <h3 style="margin:0 0 8px 0; color:#EC4899;">SHE IS 👧 ➡️</h3>
+                    <div class="basket-items" id="basket-she"></div>
+                </div>
+            </div>
+            <button class="reset-btn" onclick="initDeck()">🔄 Ещё раз</button>
+        </div>
+
+        <!-- Slide 9: Cancel Posts (Dynamic Verb Hunter) -->
+        <div class="slide">
+            <div class="timer">⏱️ 6 mins</div>
+            <div class="badge pair">🤝 CATCH THE BUG</div>
+            <h1>Найди ошибку 🐛</h1>
+            <p style="font-size: 1.15em; margin: 0 0 10px 0;">
+                Нажми на серый блок, если там <strong>ошибка</strong>! Осторожно: некоторые фразы уже <strong>правильные</strong>!
+            </p>
+            <ul class="post-list" id="post-list-ul"></ul>
+            <button class="reset-btn" onclick="nextPostSet()">🔄 Следующие примеры</button>
+        </div>
+
+        <!-- Slide 10: Randomizer -->
+        <div class="slide">
+            <div class="timer">⏱️ 5 mins</div>
+            <div class="badge group">👥 SPEAKING GAME</div>
+            <h1>Колесо друзей 🎲</h1>
+            <p>Крути барабан и составь предложение с <strong>He is</strong> или <strong>She is</strong>!</p>
+            
+            <div class="slot-machine">
+                <div class="reel" id="reel1">Sam (He) 👦</div>
+                <div class="reel" id="reel2" style="color: #EC4899;">so funny! 😂</div>
+            </div>
+            
+            <button class="spin-btn" style="background: #F59E0B; font-size: 1.35em; padding: 12px 32px; border-radius: 50px; border:none; color:white; font-weight:bold; cursor:pointer;" onclick="spinReels()">🎲 SPIN</button>
+            <div id="excuse-example" style="margin-top: 15px; font-style: italic; color: #10B981; font-size: 1.25em;">
+                Пример: Sam (He) + so funny! ➔ <strong>"He is so funny!"</strong> • Mia (She) + a pro! ➔ <strong>"She is a pro!"</strong>
+            </div>
+        </div>
+
+        <!-- Slide 11: Production -->
+        <div class="slide">
+            <div class="timer">⏱️ 5 mins</div>
+            <div class="badge open">🗣 SPEAKING</div>
+            <h1>Расскажи про друзей 🎙️</h1>
+            
+            <div style="display: flex; flex-direction: column; gap: 15px; width: 85%; margin: 12px auto;">
+                <div style="background: #EFF6FF; padding: 20px 25px; border-radius: 20px; border-left: 8px solid #3B82F6; text-align: left;">
+                    <h3 style="color: #3B82F6; margin: 0 0 6px 0; font-size: 1.35em;">Задание 1: Про друга / папу / героя (He is)</h3>
+                    <p style="font-size: 1.2em; margin: 0;">Скажи 2–3 предложения Евгению:<br>
+                    <em>"<strong>He is</strong> [имя]. <strong>He is</strong> my bestie / a pro! <strong>He is</strong> fast / funny!"</em></p>
+                </div>
+                
+                <div style="background: #FDF2F8; padding: 20px 25px; border-radius: 20px; border-left: 8px solid #EC4899; text-align: left;">
+                    <h3 style="color: #EC4899; margin: 0 0 6px 0; font-size: 1.35em;">Задание 2: Про маму / сестру / подругу (She is)</h3>
+                    <p style="font-size: 1.2em; margin: 0;">Скажи 2–3 предложения:<br>
+                    <em>"<strong>She is</strong> [имя]. <strong>She is</strong> kind / smart! <strong>She is</strong> awesome!"</em></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Wrap-up & Homework -->
+        <div class="slide">
+            <div class="timer">⏱️ 2 mins</div>
+            <div class="badge open">🏆 LEVEL 2 COMPLETE</div>
+            <h1>Домашка & See Ya! 👋</h1>
+            
+            <div style="background: #F8FAFC; padding: 25px 35px; border-radius: 25px; width: 80%; margin: 18px auto; border: 3px solid #E2E8F0; text-align: left;">
+                <h3 style="color: #10B981; margin: 0 0 10px 0; font-size: 1.5em;">Твоя миссия до следующего урока:</h3>
+                <p style="font-size: 1.2em; margin: 10px 0;">
+                    🎙️ <strong>Выучи наизусть и запиши голосовое:</strong> рассказ со <strong>Слайда 7</strong> ("Wake up! Let's go hang out! Look at Sam...") и отправь Евгению!
+                </p>
+                <p style="font-size: 1.2em; margin: 10px 0;">
+                    ✍️ <strong>Про свою команду:</strong> напиши 4 коротких предложения: 2 с <strong>He is</strong> и 2 с <strong>She is</strong>.
+                </p>
+            </div>
+            
+            <p style="font-weight: 900; margin-top: 12px; font-size: 1.7em; color: #4F46E5;">You are awesome! See ya! 🚀👋</p>
+        </div>
+
+        <!-- Global Navigation Controls -->
+        <div class="controls">
+            <button onclick="prevSlide()">❮ Prev</button>
+            <button onclick="nextSlide()">Next ❯</button>
+        </div>
+    </div>
+
+    <!-- Vocab Modal Popup -->
+    <div class="vocab-modal" id="vocabModal" onclick="closeVocab(event)">
+        <div class="vocab-modal-card" onclick="event.stopPropagation()">
+            <button class="vocab-modal-close" onclick="closeVocab()">&times;</button>
+            <span id="vocabTag" style="background:#EC4899;color:white;padding:4px 10px;border-radius:8px;font-size:0.8em;font-weight:bold;">Tag</span>
+            <h2>
+                <span id="vocabWord">Word</span>
+                <span style="cursor:pointer;font-size:0.8em;" onclick="speakVocabWord(document.getElementById('vocabWord').dataset.speak)">🔊</span>
+            </h2>
+            <div id="vocabIpa" style="color:#64748B;font-size:1.15em;margin-bottom:8px;font-weight:700;">[ipa]</div>
+            <div id="vocabRu" style="color:#EC4899;font-weight:900;font-size:1.4em;margin-bottom:10px;">Перевод</div>
+            <p id="vocabEx" style="font-style:italic;color:#475569;font-size:1.15em;line-height:1.4;margin:0;"></p>
+            <button id="addToPlatformVocabBtn" type="button" onclick="addCurrentModalWordToPlatformVocab()" style="margin-top:14px;width:100%;padding:10px 16px;border-radius:14px;border:none;background:#4F46E5;color:#fff;font-weight:800;font-size:0.95em;cursor:pointer;">➕ Добавить в словарь урока</button>
+        </div>
+    </div>
+
+
+    <!-- Voice Picker Modal -->
+    <div class="voice-picker-modal" id="voicePickerModal" onclick="closeVoicePicker()">
+        <div class="voice-picker-card" onclick="event.stopPropagation()">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <h3>🎙️ Выбор голоса (US English)</h3>
+                <button type="button" onclick="closeVoicePicker()" style="border:none;background:transparent;font-size:1.6em;cursor:pointer;color:#94A3B8;font-weight:bold;">&times;</button>
+            </div>
+            <p style="font-size:0.92em;margin:4px 0 8px;color:#64748B;">Автоматически выбран самый естественный голос. Нажми на любой, чтобы проверить звучание:</p>
+            <div class="voice-picker-list" id="voicePickerList"></div>
+            <button type="button" onclick="closeVoicePicker()" style="width:100%;padding:10px;border-radius:12px;border:none;background:#4F46E5;color:#fff;font-weight:800;font-size:0.95em;cursor:pointer;font-family:inherit;">Готово</button>
+        </div>
+    </div>
+
+    <script>
+        // ================= 1. SOUND FX ENGINE (WEB AUDIO API) =================
+        var audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playTone(freq, type, duration, delay) {
+            delay = delay || 0;
+            setTimeout(function() {
+                try {
+                    var osc = audioCtx.createOscillator();
+                    var gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + duration);
+                } catch(e) {}
+            }, delay);
+        }
+
+        var SoundFX = {
+            send: function() { playTone(523.25, 'sine', 0.08); playTone(659.25, 'sine', 0.15, 60); },
+            receive: function() { playTone(880, 'triangle', 0.1); playTone(1174.66, 'sine', 0.2, 80); },
+            correct: function() { playTone(523.25, 'sine', 0.1); playTone(659.25, 'sine', 0.1, 90); playTone(783.99, 'sine', 0.25, 180); },
+            wrong: function() { playTone(160, 'sawtooth', 0.18); playTone(130, 'sawtooth', 0.25, 120); },
+            click: function() { playTone(400, 'sine', 0.04); },
+            flip: function() { playTone(300, 'triangle', 0.06); },
+            spin: function() { playTone(350, 'square', 0.03); }
+        };
+
+        // ================= 2. NATURAL HUMAN US VOICE ENGINE (PRE-WARMED + ZERO-LAG) =================
+        var cachedVoices = [];
+        var stalledVoiceNames = {};
+        var ttsWatchdogTimer = null;
+        var ttsDelayTimer = null;
+        var currentVocabKey = null;
+        var voiceWarmedUp = false;
+        var savedVoiceName = '';
+        try { savedVoiceName = localStorage.getItem('es_preferred_us_voice') || ''; } catch (e) {}
+
+        function preloadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            try {
+                var list = window.speechSynthesis.getVoices() || [];
+                if (list.length) cachedVoices = list;
+            } catch (e) {}
+        }
+
+        preloadVoices();
+        if ('speechSynthesis' in window && 'onvoiceschanged' in window.speechSynthesis) {
+            window.speechSynthesis.onvoiceschanged = preloadVoices;
+        }
+
+        function scoreVoice(v) {
+            if (!v || !v.lang) return -1;
+            var lang = v.lang.replace('_', '-').toLowerCase();
+            if (lang.indexOf('en') !== 0) return -1;
+            if (stalledVoiceNames[v.name]) return 0;
+
+            var name = (v.name || '').toLowerCase();
+            var isUS = lang.indexOf('en-us') === 0;
+            var score = isUS ? 50 : 20;
+
+            // Highest priority: Neural / Natural human voices (Edge Natural, Chrome Google US, Apple Premium/Enhanced)
+            if (name.indexOf('natural') >= 0 || name.indexOf('neural') >= 0) score += 120;
+            if (name.indexOf('google us english') >= 0) score += 110;
+            if (name.indexOf('aria') >= 0 || name.indexOf('jenny') >= 0 || name.indexOf('guy') >= 0 || name.indexOf('ana') >= 0 || name.indexOf('christopher') >= 0 || name.indexOf('steffan') >= 0 || name.indexOf('andrew') >= 0 || name.indexOf('brian') >= 0 || name.indexOf('emma') >= 0) score += 35;
+            if (name.indexOf('premium') >= 0 || name.indexOf('enhanced') >= 0) score += 105;
+            if (name.indexOf('ava') >= 0 || name.indexOf('zoe') >= 0 || name.indexOf('samantha') >= 0 || name.indexOf('nicky') >= 0 || name.indexOf('aaron') >= 0 || name.indexOf('alex') >= 0) score += 85;
+
+            // Deprioritize robotic legacy SAPI5 voices on Windows so human voices always win
+            if (name.indexOf('david') >= 0 || name.indexOf('zira') >= 0 || name.indexOf('mark') >= 0 || name.indexOf('hazel') >= 0 || name.indexOf('george') >= 0) score -= 35;
+            if (name.indexOf('espeak') >= 0 || name.indexOf('compact') >= 0) score -= 50;
+
+            return score;
+        }
+
+        function getRankedEnglishVoices() {
+            if (!cachedVoices.length) preloadVoices();
+            return cachedVoices
+                .filter(function(v) { return v.lang && v.lang.toLowerCase().indexOf('en') === 0; })
+                .slice()
+                .sort(function(a, b) { return scoreVoice(b) - scoreVoice(a); });
+        }
+
+        function getBestUsVoice(skipNames) {
+            var ranked = getRankedEnglishVoices();
+            if (!ranked.length) return null;
+
+            if (savedVoiceName && (!skipNames || !skipNames[savedVoiceName]) && !stalledVoiceNames[savedVoiceName]) {
+                var picked = ranked.find(function(v) { return v.name === savedVoiceName; });
+                if (picked) return picked;
+            }
+
+            for (var i = 0; i < ranked.length; i++) {
+                var v = ranked[i];
+                if (skipNames && skipNames[v.name]) continue;
+                if (stalledVoiceNames[v.name]) continue;
+                return v;
+            }
+            return ranked[0];
+        }
+
+        function prewarmVoiceEngine() {
+            if (voiceWarmedUp || !('speechSynthesis' in window)) return;
+            voiceWarmedUp = true;
+            preloadVoices();
+            try {
+                // Silent warm-up so cloud/neural TLS socket & OS audio pipeline are hot before Slide 2/3
+                var u = new SpeechSynthesisUtterance('hi');
+                u.lang = 'en-US';
+                u.volume = 0;
+                u.rate = 2.0;
+                var v = getBestUsVoice();
+                if (v) u.voice = v;
+                window.speechSynthesis.speak(u);
+            } catch (e) {}
+        }
+
+        function speakVocabWord(text, rateOverride) {
+            if (!('speechSynthesis' in window) || !text) return;
+            clearTimeout(ttsWatchdogTimer);
+            clearTimeout(ttsDelayTimer);
+
+            var cleanText = String(text).replace(/[^a-zA-Z0-9\s'.,!?-]/g, '').trim();
+            if (!cleanText) return;
+
+            var needCancel = false;
+            try {
+                needCancel = !!(window.speechSynthesis.speaking || window.speechSynthesis.pending);
+                if (needCancel) window.speechSynthesis.cancel();
+            } catch (e) {}
+
+            // Async dispatch: modal/card renders in 0ms; prevents Chromium cancel()+speak() freeze
+            ttsDelayTimer = setTimeout(function() {
+                executeVocabSpeak(cleanText, rateOverride || 0.88, {});
+            }, needCancel ? 35 : 5);
+        }
+
+        function executeVocabSpeak(cleanText, rate, triedNames) {
+            try {
+                var utter = new SpeechSynthesisUtterance(cleanText);
+                utter.lang = 'en-US';
+                utter.rate = rate;
+                var usVoice = getBestUsVoice(triedNames);
+                if (usVoice) utter.voice = usVoice;
+
+                var started = false;
+                utter.onstart = function() {
+                    started = true;
+                    clearTimeout(ttsWatchdogTimer);
+                };
+
+                utter.onerror = function() {
+                    clearTimeout(ttsWatchdogTimer);
+                    if (!started && usVoice && !triedNames[usVoice.name]) {
+                        triedNames[usVoice.name] = true;
+                        stalledVoiceNames[usVoice.name] = true;
+                        executeVocabSpeak(cleanText, rate, triedNames);
+                    }
+                };
+
+                // Smart watchdog (1.4s): if a cloud voice stalls on slow Wi-Fi, mark it stalled for this session and instantly switch to next natural voice
+                if (usVoice && !usVoice.localService) {
+                    ttsWatchdogTimer = setTimeout(function() {
+                        if (!started) {
+                            triedNames[usVoice.name] = true;
+                            stalledVoiceNames[usVoice.name] = true;
+                            try { window.speechSynthesis.cancel(); } catch (e) {}
+                            setTimeout(function() {
+                                executeVocabSpeak(cleanText, rate, triedNames);
+                            }, 30);
+                        }
+                    }, 1400);
+                }
+
+                window.speechSynthesis.speak(utter);
+            } catch (e) {}
+        }
+
+        function openVoicePicker() {
+            SoundFX.click();
+            preloadVoices();
+            var listEl = document.getElementById('voicePickerList');
+            if (!listEl) return;
+            listEl.innerHTML = '';
+
+            var ranked = getRankedEnglishVoices();
+            var active = getBestUsVoice();
+
+            if (!ranked.length) {
+                listEl.innerHTML = '<div style="padding:12px;color:#64748B;font-size:0.95em;">Голоса браузера ещё загружаются. Попробуйте открыть снова через пару секунд.</div>';
+            } else {
+                ranked.slice(0, 18).forEach(function(v) {
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    var isSelected = active && active.name === v.name;
+                    btn.className = 'voice-option' + (isSelected ? ' selected' : '');
+                    var isHuman = /natural|neural|google us|premium|enhanced|samantha|ava|zoe|aria|jenny|guy/i.test(v.name);
+                    var badge = isHuman ? '⭐ Natural' : (v.localService ? 'Локальный' : 'Онлайн');
+                    btn.innerHTML = '<span>' + v.name + ' <small style="color:#64748B;">(' + v.lang + ')</small></span><span style="font-size:0.8em;font-weight:800;color:#4F46E5;">' + badge + '</span>';
+                    btn.onclick = function() {
+                        savedVoiceName = v.name;
+                        delete stalledVoiceNames[v.name];
+                        try { localStorage.setItem('es_preferred_us_voice', v.name); } catch (e) {}
+                        listEl.querySelectorAll('.voice-option').forEach(function(o) { o.classList.remove('selected'); });
+                        btn.classList.add('selected');
+                        speakVocabWord("Yo, bro! It is super cool!", 0.90);
+                    };
+                    listEl.appendChild(btn);
+                });
+            }
+            document.getElementById('voicePickerModal').style.display = 'flex';
+        }
+
+        function closeVoicePicker() {
+            SoundFX.click();
+            var m = document.getElementById('voicePickerModal');
+            if (m) m.style.display = 'none';
+        }
+
+        function toggleAndSpeakChunk(card, word) {
+            card.classList.toggle('opened');
+            SoundFX.flip();
+            if (!window.__esSilent) speakVocabWord(word);
+        }
+
+        function addCurrentModalWordToPlatformVocab() {
+            if (!currentVocabKey || !vocabDb[currentVocabKey]) return;
+            var item = vocabDb[currentVocabKey];
+            try {
+                if (window.parent && window.parent !== window && typeof window.parent.__esAddVocabFromLesson === 'function') {
+                    window.parent.__esAddVocabFromLesson({
+                        en: item.speak || item.word.replace(/[^\x20-\x7E]/g, '').trim() || item.word,
+                        ipa: item.ipa || '',
+                        ru: item.ru || ''
+                    });
+                    var btn = document.getElementById('addToPlatformVocabBtn');
+                    if (btn) {
+                        btn.innerText = '✓ Добавлено в словарь!';
+                        btn.style.background = '#10B981';
+                        setTimeout(function() {
+                            btn.innerText = '➕ Добавить в словарь урока';
+                            btn.style.background = '#4F46E5';
+                        }, 1500);
+                    }
+                }
+            } catch (e) {}
+        }
+
+        window.addEventListener('click', function() {
+            try { if (audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) {}
+            prewarmVoiceEngine();
+        }, { once: true });
+
+        // ================= 3. VOCABULARY DICTIONARY & MODAL =================
+        var vocabDb = {
+            'hang out': { word: 'hang out', speak: 'hang out', tag: 'Mini Phrasal Verb', ipa: '[hæŋ aʊt] • [хэнг аут]', ru: 'гулять / тусить вместе', ex: "Let's go hang out!" },
+            'wake up': { word: 'wake up', speak: 'wake up', tag: 'Mini Phrasal Verb', ipa: '[weɪk ʌp] • [уэйк ап]', ru: 'просыпайся! / проснуться', ex: 'Wake up, Leo!' },
+            'stand up': { word: 'stand up', speak: 'stand up', tag: 'Mini Phrasal Verb', ipa: '[stænd ʌp] • [стэнд ап]', ru: 'вставай! / встать', ex: 'Stand up and come!' },
+            'bestie': { word: 'bestie 🤜🤛', speak: 'bestie', tag: 'Easy US Slang', ipa: '[ˈbesti] • [бэсти]', ru: 'лучший друг / подруга', ex: 'He is my bestie!' },
+            'pro': { word: 'pro 🏆', speak: 'pro', tag: 'Easy US Slang', ipa: '[proʊ] • [проу]', ru: 'профи, мастер', ex: 'She is a pro!' },
+            'awesome': { word: 'awesome 🔥', speak: 'awesome', tag: 'Easy US Slang', ipa: '[ˈɔːsəm] • [осом]', ru: 'потрясающий, супер!', ex: 'She is awesome!' },
+            "let's go": { word: "let's go! 🚀", speak: "let's go", tag: 'Mini US Phrase', ipa: '[lets ɡoʊ] • [летс гоу]', ru: 'погнали! / вперёд!', ex: "Let's go, bro!" },
+            'so funny': { word: 'so funny! 😂', speak: 'so funny', tag: 'Mini US Phrase', ipa: '[soʊ ˈfʌni] • [соу фани]', ru: 'так смешно! / очень смешной', ex: 'He is so funny!' },
+            'see ya': { word: 'see ya! 👋', speak: 'see ya', tag: 'Mini US Phrase', ipa: '[siː jə] • [си я]', ru: 'увидимся! / пока!', ex: 'Good job! See ya!' }
+        };
+
+        function openVocab(key) {
+            var item = vocabDb[key];
+            if (!item) return;
+            currentVocabKey = key;
+            SoundFX.click();
+            var wordEl = document.getElementById('vocabWord');
+            wordEl.innerText = item.word;
+            wordEl.dataset.speak = item.speak;
+            document.getElementById('vocabTag').innerText = item.tag;
+            document.getElementById('vocabIpa').innerText = item.ipa;
+            document.getElementById('vocabRu').innerText = item.ru;
+            document.getElementById('vocabEx').innerText = 'Пример: ' + item.ex;
+            document.getElementById('vocabModal').style.display = 'flex';
+            if (!window.__esSilent) speakVocabWord(item.speak);
+        }
+
+        function closeVocab() {
+            SoundFX.click();
+            document.getElementById('vocabModal').style.display = 'none';
+        }
+
+        // ================= 4. SLIDE CONTROLLER & PROGRESS =================
+        var currentSlide = 0;
+        var slides = document.querySelectorAll('.slide');
+        var progressBar = document.getElementById('progressBar');
+        var slideCounter = document.getElementById('slideCounter');
+
+        function updateProgress() {
+            progressBar.style.width = ((currentSlide + 1) / slides.length * 100) + '%';
+            slideCounter.innerText = 'Slide ' + (currentSlide + 1) + ' / ' + slides.length;
+        }
+
+        function showSlide(index) {
+            if (index !== 6 && isSpeaking) stopAudioPlayback();
+            slides.forEach(function(slide, i) {
+                slide.classList.remove('active');
+                if (i === index) {
+                    slide.classList.add('active');
+                    if (index === 1) triggerChatAnimation();
+                    if (index === 8 && document.getElementById('post-list-ul').innerHTML.trim() === '') nextPostSet();
+                }
+            });
+            updateProgress();
+        }
+
+        function nextSlide() { SoundFX.click(); if (currentSlide < slides.length - 1) { currentSlide++; showSlide(currentSlide); } }
+        function prevSlide() { SoundFX.click(); if (currentSlide > 0) { currentSlide--; showSlide(currentSlide); } }
+        function goToSlide(idx) {
+            if (typeof idx !== 'number' || idx < 0 || idx >= slides.length) return;
+            currentSlide = idx;
+            showSlide(currentSlide);
+        }
+        window.goToSlide = goToSlide;
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // Chat Animation (Slide 2)
+        function triggerChatAnimation() {
+            var m1 = document.getElementById('msg1');
+            var m2 = document.getElementById('msg2');
+            var m3 = document.getElementById('msg3');
+            var m4 = document.getElementById('msg4');
+            [m1, m2, m3, m4].forEach(function(m) { m.classList.remove('visible'); });
+            setTimeout(function() { m1.classList.add('visible'); SoundFX.receive(); }, 600);
+            setTimeout(function() { m2.classList.add('visible'); SoundFX.send(); }, 2300);
+            setTimeout(function() { m3.classList.add('visible'); SoundFX.receive(); }, 4000);
+            setTimeout(function() { m4.classList.add('visible'); SoundFX.send(); }, 5700);
+        }
+
+        // Gap Reveal (Slide 6)
+        function revealGap(wrapper) {
+            if (!wrapper.classList.contains('revealed')) {
+                wrapper.classList.add('revealed');
+                SoundFX.correct();
+            }
+        }
+
+        // ================= 5. LISTENING LAB (CHAINED ZERO-LAG ENGINE) =================
+        var isSpeaking = false;
+        var currentSentenceIdx = 0;
+        var currentListenStage = 1;
+
+        var audioSentences = [
+            "Wake up! Let's go hang out!",
+            "Look at Sam.",
+            "He is my bestie.",
+            "He is fast. He is so funny!",
+            "Now look at Mia.",
+            "She is a pro.",
+            "She is smart and awesome!",
+            "Stand up and come! See ya!"
+        ];
+
+        function toggleAudioSpeech() {
+            if (isSpeaking) {
+                stopAudioPlayback();
+                return;
+            }
+            startAudioPlayback();
+        }
+
+        function startAudioPlayback() {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+            isSpeaking = true;
+            currentSentenceIdx = 0;
+            document.getElementById('listenBtn').innerText = '⏸';
+            document.getElementById('soundWave').classList.add('playing');
+            document.getElementById('audioStatus').innerText = 'Слушай внимательно...';
+            setTimeout(playNextSentence, 35);
+        }
+
+        function playNextSentence() {
+            if (!isSpeaking || currentSentenceIdx >= audioSentences.length) {
+                stopAudioPlayback();
+                return;
+            }
+
+            var sentenceText = audioSentences[currentSentenceIdx];
+            var utter = new SpeechSynthesisUtterance(sentenceText);
+            utter.lang = 'en-US';
+            utter.rate = 0.78;
+            utter.pitch = 1.05;
+            
+            var usVoice = getBestUsVoice();
+            if (usVoice) utter.voice = usVoice;
+
+            utter.onstart = function() {
+                var subElem = document.getElementById('subtitlesText');
+                if (subElem) subElem.innerText = '“' + sentenceText + '”';
+            };
+
+            utter.onend = function() {
+                currentSentenceIdx++;
+                setTimeout(playNextSentence, 240);
+            };
+
+            utter.onerror = function() {
+                stopAudioPlayback();
+            };
+
+            window.speechSynthesis.speak(utter);
+        }
+
+        function stopAudioPlayback() {
+            isSpeaking = false;
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+            document.getElementById('listenBtn').innerText = '▶';
+            document.getElementById('soundWave').classList.remove('playing');
+            document.getElementById('audioStatus').innerText = 'Готово! Послушать ещё раз?';
+        }
+
+        function setListenStage(stage) {
+            currentListenStage = stage;
+            SoundFX.click();
+            document.querySelectorAll('.stage-btn').forEach(function(b, idx) { b.classList.toggle('active', idx + 1 === stage); });
+            
+            var subBanner = document.getElementById('subtitlesBanner');
+            var transBox = document.getElementById('transcriptBox');
+
+            subBanner.style.display = (stage === 2) ? 'flex' : 'none';
+            transBox.style.display = (stage === 3) ? 'block' : 'none';
+
+            if (stage === 2 && !isSpeaking) {
+                document.getElementById('subtitlesText').innerText = '“Нажми Play ▶ чтобы слушать с субтитрами.”';
+            }
+        }
+
+        // ================= 6. TINDER SWIPE (SLIDE 8: HE IS vs SHE IS) =================
+        var cardData = [
+            { text: "Sam 👦 — (___) fast!", answer: "he", transformed: "He is fast! 👦" },
+            { text: "Mia 👧 — (___) a pro!", answer: "she", transformed: "She is a pro! 👧" },
+            { text: "Dad 👨 — (___) strong!", answer: "he", transformed: "He is strong! 👨" },
+            { text: "Mom 👩 — (___) kind!", answer: "she", transformed: "She is kind! 👩" },
+            { text: "Leo 🛹 — (___) so funny!", answer: "he", transformed: "He is so funny! 🛹" },
+            { text: "Anna 👧 — (___) smart!", answer: "she", transformed: "She is smart! 👧" },
+            { text: "Spider-Man 🦸‍♂️ — (___) awesome!", answer: "he", transformed: "He is awesome! 🦸‍♂️" },
+            { text: "Sister 👧 — (___) my bestie!", answer: "she", transformed: "She is my bestie! 👧" }
+        ];
+
+        var activeCard = null, startX = 0, currentX = 0;
+
+        function initDeck() {
+            var stack = document.getElementById('card-stack');
+            var bHe = document.getElementById('basket-he');
+            var bShe = document.getElementById('basket-she');
+            stack.innerHTML = ''; bHe.innerHTML = ''; bShe.innerHTML = '';
+            activeCard = null;
+
+            cardData.slice().reverse().forEach(function(data, index) {
+                var card = document.createElement('div');
+                card.className = 'tinder-card';
+                card.innerHTML = data.text;
+                card.dataset.answer = data.answer;
+                card.dataset.transformed = data.transformed;
+                card.style.zIndex = index + 1;
+                card.addEventListener('mousedown', dragStart);
+                card.addEventListener('touchstart', dragStart, {passive: true});
+                stack.appendChild(card);
+            });
+        }
+
+        function dragStart(e) {
+            if (this.classList.contains('in-basket')) return;
+            activeCard = this;
+            startX = e.type.indexOf('mouse') >= 0 ? e.pageX : e.touches[0].pageX;
+            activeCard.style.transition = 'none';
+        }
+
+        window.addEventListener('mousemove', dragMove);
+        window.addEventListener('touchmove', dragMove, {passive: false});
+
+        function dragMove(e) {
+            if (!activeCard) return;
+            currentX = (e.type.indexOf('mouse') >= 0 ? e.pageX : e.touches[0].pageX) - startX;
+            activeCard.style.transform = 'translateX(' + currentX + 'px) rotate(' + (currentX * 0.05) + 'deg)';
+        }
+
+        window.addEventListener('mouseup', dragEnd);
+        window.addEventListener('touchend', dragEnd);
+
+        function dragEnd() {
+            if (!activeCard) return;
+            var card = activeCard; activeCard = null;
+            card.style.transition = 'transform 0.4s ease, border-color 0.2s';
+            var ans = card.dataset.answer;
+
+            if (currentX > 90) {
+                ans === 'she' ? moveToBasket(card, 'basket-she') : flashWrong(card);
+            } else if (currentX < -90) {
+                ans === 'he' ? moveToBasket(card, 'basket-he') : flashWrong(card);
+            } else {
+                card.style.transform = 'translateX(0px) rotate(0deg)';
+            }
+            currentX = 0;
+        }
+
+        function moveToBasket(card, basketId) {
+            SoundFX.correct();
+            card.style.pointerEvents = 'none'; card.style.opacity = 0;
+            setTimeout(function() {
+                var b = document.getElementById(basketId);
+                card.classList.add('in-basket');
+                card.innerHTML = card.dataset.transformed;
+                card.style.transform = ''; card.style.opacity = 1;
+                b.appendChild(card);
+                b.scrollTop = b.scrollHeight;
+            }, 250);
+        }
+
+        function flashWrong(card) {
+            SoundFX.wrong();
+            card.classList.add('wrong'); card.style.transform = 'translateX(0px) rotate(0deg)';
+            setTimeout(function() { card.classList.remove('wrong'); }, 400);
+        }
+
+        // ================= 7. CANCEL THE POSTS - DYNAMIC VERB HUNTER =================
+        var postSets = [
+            [
+                {
+                    text: '1. Look at Sam! <span class="verb-target" data-status="wrong" data-fix="He is" data-reason="Сэм — мальчик, значит He is!">She is</span> my bestie.'
+                },
+                {
+                    text: '2. Mia <span class="verb-target" data-status="correct" data-reason="Мия (She) + IS — всё верно!">is</span> a pro!'
+                },
+                {
+                    text: '3. He <span class="verb-target" data-status="wrong" data-fix="is" data-reason="С He всегда ставим IS, а не am!">am</span> so funny!'
+                },
+                {
+                    text: '4. She <span class="verb-target" data-status="correct" data-reason="She + IS — 100% верно!">is</span> awesome!'
+                }
+            ],
+            [
+                {
+                    text: '1. Look at Mom! <span class="verb-target" data-status="wrong" data-fix="She is" data-reason="Мама — женщина, значит She is!">He is</span> kind.'
+                },
+                {
+                    text: '2. <span class="verb-target" data-status="wrong" data-fix="He is" data-reason="Нельзя терять IS после He!">He</span> tall and strong!'
+                },
+                {
+                    text: '3. My sister <span class="verb-target" data-status="correct" data-reason="Сестра (She) + IS — верно!">is</span> smart.'
+                },
+                {
+                    text: '4. Leo <span class="verb-target" data-status="wrong" data-fix="is" data-reason="Лео (He) -> всегда IS!">am</span> fast!'
+                }
+            ]
+        ];
+
+        var currentPostSetIdx = -1;
+        function nextPostSet() {
+            SoundFX.click();
+            currentPostSetIdx = (currentPostSetIdx + 1) % postSets.length;
+            var set = postSets[currentPostSetIdx];
+            var ul = document.getElementById('post-list-ul');
+            ul.innerHTML = '';
+
+            set.forEach(function(item) {
+                var li = document.createElement('li');
+                li.innerHTML = item.text;
+
+                li.querySelectorAll('.verb-target').forEach(function(verbSpan) {
+                    var popover = document.createElement('div');
+                    popover.className = 'verb-popover';
+                    verbSpan.appendChild(popover);
+
+                    verbSpan.onclick = function(e) {
+                        e.stopPropagation();
+                        handleVerbInspection(this, popover);
+                    };
+                });
+
+                ul.appendChild(li);
+            });
+        }
+
+        function handleVerbInspection(el, popover) {
+            var status = el.dataset.status;
+            var reason = el.dataset.reason;
+
+            if (status === 'wrong') {
+                SoundFX.correct();
+                var fix = el.dataset.fix;
+                var oldText = el.childNodes[0] && el.childNodes[0].nodeValue ? el.childNodes[0].nodeValue.trim() : el.innerText.trim();
+                
+                el.innerHTML = '<span class="old-form">' + oldText + '</span> ➔ <span class="new-form">' + fix + ' ✅</span>';
+                el.classList.add('fixed-success');
+                el.appendChild(popover);
+
+                popover.innerText = '🎯 Исправлено! ' + reason;
+                popover.classList.add('visible');
+                setTimeout(function() { popover.classList.remove('visible'); }, 3200);
+
+                var parentLi = el.closest('li');
+                if (parentLi) {
+                    parentLi.style.borderLeftColor = '#10B981';
+                    parentLi.style.background = '#ECFDF5';
+                }
+
+            } else if (status === 'correct') {
+                SoundFX.wrong();
+                el.classList.add('false-alarm');
+                popover.innerText = '❌ Тут нет ошибки! ' + reason;
+                popover.classList.add('visible');
+
+                setTimeout(function() {
+                    el.classList.remove('false-alarm');
+                    popover.classList.remove('visible');
+                }, 2200);
+            }
+        }
+
+        // ================= 8. RANDOMIZER (SLIDE 10) =================
+        var wheelSubjects = ["Sam (He) 👦", "Mia (She) 👧", "My dad (He) 👨", "My mom (She) 👩", "Leo (He) 🛹", "Anna (She) 👧"];
+        var wheelVibes = ["so funny! 😂", "a pro! 🏆", "awesome! 🔥", "fast! ⚡", "smart! 🧠", "kind! 💛", "strong! 💪"];
+
+        function spinReels(forcedIdx1, forcedIdx2) {
+            var target1 = (typeof forcedIdx1 === 'number') ? forcedIdx1 : Math.floor(Math.random() * wheelSubjects.length);
+            var target2 = (typeof forcedIdx2 === 'number') ? forcedIdx2 : Math.floor(Math.random() * wheelVibes.length);
+
+            if (typeof forcedIdx1 !== 'number' && !window.__esSilent) {
+                try {
+                    if (window.parent && window.parent !== window && typeof window.parent.__esLessonSpinResult === 'function') {
+                        window.parent.__esLessonSpinResult(target1, target2);
+                    }
+                } catch (e) {}
+            }
+
+            SoundFX.spin();
+            var r1 = document.getElementById('reel1');
+            var r2 = document.getElementById('reel2');
+            var count = 0;
+            var timer = setInterval(function() {
+                SoundFX.spin();
+                r1.innerText = wheelSubjects[Math.floor(Math.random() * wheelSubjects.length)];
+                r2.innerText = wheelVibes[Math.floor(Math.random() * wheelVibes.length)];
+                count++;
+                if (count > 10) {
+                    clearInterval(timer);
+                    r1.innerText = wheelSubjects[target1 % wheelSubjects.length];
+                    r2.innerText = wheelVibes[target2 % wheelVibes.length];
+                    SoundFX.correct();
+                }
+            }, 50);
+        }
+        window.spinReels = spinReels;
+
+        // ================= 9. ENGLISHSPACE SYNC & PERSISTENCE BRIDGE =================
+        window.__esGetLessonVocab = function() {
+            var out = [];
+            try {
+                Object.keys(vocabDb).forEach(function(k) {
+                    var v = vocabDb[k];
+                    out.push({
+                        en: (v.speak || v.word || k).replace(/[^\x20-\x7E]/g, '').trim() || k,
+                        ipa: v.ipa || '',
+                        ru: v.ru || ''
+                    });
+                });
+            } catch (e) {}
+            return out;
+        };
+
+        window.__esGetLessonSnapshot = function() {
+            var snap = {
+                slide: currentSlide,
+                openedChunks: [],
+                revealedGrammar: [],
+                revealedGaps: [],
+                listenStage: currentListenStage,
+                baskets: {},
+                postSetIdx: currentPostSetIdx,
+                fixedVerbs: [],
+                reel1: (document.getElementById('reel1') || {}).innerText || '',
+                reel2: (document.getElementById('reel2') || {}).innerText || ''
+            };
+            document.querySelectorAll('.chunk-card').forEach(function(el, i) { if (el.classList.contains('opened')) snap.openedChunks.push(i); });
+            document.querySelectorAll('.grammar-box').forEach(function(el, i) { if (el.classList.contains('revealed')) snap.revealedGrammar.push(i); });
+            document.querySelectorAll('.gap-wrapper').forEach(function(el, i) { if (el.classList.contains('revealed')) snap.revealedGaps.push(i); });
+            document.querySelectorAll('.basket-items').forEach(function(b) {
+                if (!b.id) return;
+                var items = [];
+                b.querySelectorAll('.tinder-card').forEach(function(c) { items.push(c.dataset.transformed || c.textContent.trim()); });
+                snap.baskets[b.id] = items;
+            });
+            document.querySelectorAll('#post-list-ul .verb-target').forEach(function(el, i) { if (el.classList.contains('fixed-success')) snap.fixedVerbs.push(i); });
+            return snap;
+        };
+
+        window.__esApplyLessonSnapshot = function(snap) {
+            if (!snap || typeof snap !== 'object') return;
+            window.__esSilent = true;
+            try {
+                document.querySelectorAll('.chunk-card').forEach(function(el, i) { el.classList.toggle('opened', Array.isArray(snap.openedChunks) && snap.openedChunks.indexOf(i) >= 0); });
+                document.querySelectorAll('.grammar-box').forEach(function(el, i) { el.classList.toggle('revealed', Array.isArray(snap.revealedGrammar) && snap.revealedGrammar.indexOf(i) >= 0); });
+                document.querySelectorAll('.gap-wrapper').forEach(function(el, i) { el.classList.toggle('revealed', Array.isArray(snap.revealedGaps) && snap.revealedGaps.indexOf(i) >= 0); });
+                if (typeof snap.listenStage === 'number') setListenStage(snap.listenStage);
+                if (snap.baskets) {
+                    initDeck();
+                    var stack = document.getElementById('card-stack');
+                    Object.keys(snap.baskets).forEach(function(bid) {
+                        var basket = document.getElementById(bid);
+                        if (!basket || !Array.isArray(snap.baskets[bid])) return;
+                        snap.baskets[bid].forEach(function(cardKey) {
+                            var cards = stack ? Array.from(stack.querySelectorAll('.tinder-card')) : [];
+                            var matched = cards.find(function(c) { return (c.dataset.transformed === cardKey) || (c.textContent.trim() === cardKey); });
+                            if (matched) {
+                                matched.classList.add('in-basket');
+                                if (matched.dataset.transformed) matched.innerHTML = matched.dataset.transformed;
+                                matched.style.pointerEvents = 'none'; matched.style.transform = ''; matched.style.opacity = '1';
+                                basket.appendChild(matched);
+                            }
+                        });
+                    });
+                }
+                if (typeof snap.postSetIdx === 'number' && postSets.length) {
+                    currentPostSetIdx = ((snap.postSetIdx - 1) + postSets.length) % postSets.length;
+                    nextPostSet();
+                    if (Array.isArray(snap.fixedVerbs)) {
+                        var verbs = document.querySelectorAll('#post-list-ul .verb-target');
+                        snap.fixedVerbs.forEach(function(vi) {
+                            var el = verbs[vi];
+                            if (el && el.dataset.status === 'wrong' && !el.classList.contains('fixed-success')) {
+                                var fix = el.dataset.fix || '';
+                                var oldText = el.childNodes[0] && el.childNodes[0].nodeValue ? el.childNodes[0].nodeValue.trim() : el.innerText.trim();
+                                var pop = el.querySelector('.verb-popover');
+                                el.innerHTML = '<span class="old-form">' + oldText + '</span> ➔ <span class="new-form">' + fix + ' ✅</span>';
+                                el.classList.add('fixed-success');
+                                if (pop) el.appendChild(pop);
+                                var parentLi = el.closest('li');
+                                if (parentLi) { parentLi.style.borderLeftColor = '#10B981'; parentLi.style.background = '#ECFDF5'; }
+                            }
+                        });
+                    }
+                }
+                if (snap.reel1 && document.getElementById('reel1')) document.getElementById('reel1').innerText = snap.reel1;
+                if (snap.reel2 && document.getElementById('reel2')) document.getElementById('reel2').innerText = snap.reel2;
+                if (typeof snap.slide === 'number' && snap.slide >= 0 && snap.slide < slides.length) {
+                    currentSlide = snap.slide;
+                    showSlide(currentSlide);
+                }
+            } catch (e) {}
+            setTimeout(function() { window.__esSilent = false; }, 120);
+        };
+
+        window.onload = function() {
+            preloadVoices();
+            initDeck();
+            nextPostSet();
+            updateProgress();
+        };
+    </script>
+</body>
+</html>
