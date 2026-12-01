@@ -864,12 +864,20 @@
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="font-bold text-slate-700">Канал синхронизации</span>
-            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V10 Triple-WSS</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V11 RU-WSS + P2P</span>
           </div>
           <div id="roomIdDisplay" class="font-mono text-indigo-600 break-all">...</div>
           <div id="brokerStatusDisplay" class="text-[11px] text-slate-600 leading-relaxed">Статус: подключение...</div>
           <div id="p2pStatusDisplay" class="text-[11px] text-emerald-600 font-semibold">Прямой канал P2P: ожидание партнёра</div>
           <div id="pingResultDisplay" class="text-[11px] text-slate-500">Пинг до партнёра: не проверялся</div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Российский сервер синхронизации (WSS, порт 443 — Yandex Cloud / VPS)</label>
+          <div class="flex gap-1.5">
+            <input id="customWsUrlInput" type="url" placeholder="wss://ваш-шлюз.apigw.yandexcloud.net/ws" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <button id="saveCustomWsBtn" type="button" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">Применить</button>
+          </div>
+          <div class="text-[10px] text-slate-400 mt-1">Адрес автоматически добавится в ссылку для ученика (кнопка «Ссылка»).</div>
         </div>
         <div>
           <label class="block font-bold text-slate-600 mb-1">Резервная ссылка на звонок (Яндекс Телемост)</label>
@@ -1054,11 +1062,13 @@
       vocab: {},
       notes: {},
       chat: {},
-      backupCallUrl: ''
+      backupCallUrl: '',
+      customWsUrl: ''
     };
 
     // ==================== TRIPLE-ACTIVE CROSS-WIFI SYNC V10 (P2P + EMQX 8084 + HiveMQ 8884 + Eclipse 443) ====================
-    const SYNC_VERSION = 'v10';
+    const SYNC_VERSION = 'v11';
+    const DEFAULT_SYNC_WS_URL = ''; // Можно вставить wss://...apigw.yandexcloud.net/ws сюда один раз
     const MQTT_BROKERS = [
       { id: 'emqx', name: 'EMQX (8084)', url: 'wss://broker.emqx.io:8084/mqtt' },
       { id: 'hivemq', name: 'HiveMQ (8884)', url: 'wss://broker.hivemq.com:8884/mqtt' },
@@ -1073,6 +1083,11 @@
     let hasSyncedPartnerOnce = false;
     let p2pAttemptedForSession = false;
     let warnedPartnerOldVersion = false;
+    let customWs = null;
+    let customWsStatus = 'idle';
+    let customWsTx = 0;
+    let customWsRx = 0;
+    let customWsReconnectTimer = null;
 
     let rtcPeer = null;
     let rtcDataChannel = null;
@@ -1383,6 +1398,8 @@
       qs.set('student', sid);
       if (lessonId) qs.set('lesson', lessonId);
       if (st && st.fullName) qs.set('name', st.fullName);
+      const activeWs = getActiveCustomWsUrl();
+      if (activeWs) qs.set('ws', activeWs);
       return `${base}?${qs.toString()}`;
     }
 
@@ -1406,7 +1423,8 @@
           stars: state.stars,
           vocab: state.vocab,
           notes: state.notes,
-          backupCallUrl: state.backupCallUrl
+          backupCallUrl: state.backupCallUrl,
+          customWsUrl: state.customWsUrl
         }));
       } catch (e) {}
     }
@@ -1427,6 +1445,7 @@
           if (parsed.vocab) state.vocab = parsed.vocab;
           if (parsed.notes) state.notes = parsed.notes;
           if (parsed.backupCallUrl) state.backupCallUrl = parsed.backupCallUrl;
+          if (parsed.customWsUrl) state.customWsUrl = parsed.customWsUrl;
         }
       } catch (e) {}
       initStudentsList();
@@ -2069,6 +2088,8 @@
       updateHwDockBadge();
       document.getElementById('sharedNotesArea').value = state.notes[student.id] || '';
       document.getElementById('backupCallUrlInput').value = state.backupCallUrl || '';
+      const wsInp = document.getElementById('customWsUrlInput');
+      if (wsInp) wsInp.value = getActiveCustomWsUrl();
 
       const catalog = getFullCatalog();
       if (initialLessonId && catalog.some(l => l.id === initialLessonId)) {
@@ -2469,17 +2490,27 @@
       return state.selectedRole === 'teacher' ? getStudentShortName(curSt) : 'Евгений';
     }
 
+    function getActiveCustomWsUrl() {
+      return (state.customWsUrl || DEFAULT_SYNC_WS_URL || '').trim();
+    }
+
     function updateBrokerStatusUI() {
       const el = document.getElementById('brokerStatusDisplay');
-      const labels = mqttClients.map(entry => {
+      const labels = [];
+      const activeWs = getActiveCustomWsUrl();
+      if (activeWs) {
+        const wst = customWsStatus === 'connected' ? 'OK (РФ 443)' : (customWsStatus === 'connecting' ? 'подкл...' : 'переподкл...');
+        labels.push(`Свой WSS: ${wst} [↑${customWsTx} ↓${customWsRx}]`);
+      }
+      mqttClients.forEach(entry => {
         const st = entry.status === 'connected'
           ? (entry.subscribed ? 'OK' : 'SUB...')
           : (entry.status === 'reconnecting' ? 'переподкл...' : 'подкл...');
-        return `${entry.name}: ${st} [↑${entry.tx} ↓${entry.rx}]`;
+        labels.push(`${entry.name}: ${st} [↑${entry.tx} ↓${entry.rx}]`);
       });
       if (el) el.textContent = labels.length ? labels.join(' • ') : 'Статус: автономный режим';
 
-      const connectedCount = mqttClients.filter(e => e.status === 'connected').length;
+      const connectedCount = mqttClients.filter(e => e.status === 'connected').length + (customWsStatus === 'connected' ? 1 : 0);
       const partnerName = getExpectedPartnerName();
       if (partnerLastSeen > 0) {
         setConnectionStatus('online', p2pConnected ? `Онлайн: ${partnerName} ⚡P2P` : `Онлайн: ${partnerName}`);
@@ -2558,10 +2589,57 @@
       hasSyncedPartnerOnce = false;
       p2pAttemptedForSession = false;
       warnedPartnerOldVersion = false;
+      clearTimeout(customWsReconnectTimer);
+      if (customWs) { try { customWs.onclose = null; customWs.close(); } catch (e) {} customWs = null; }
+      customWsStatus = 'idle'; customWsTx = 0; customWsRx = 0;
       mqttClients.forEach(entry => {
         try { if (entry.client) entry.client.end(true); } catch (e) {}
       });
       mqttClients = [];
+    }
+
+    function connectCustomWs(roomKey) {
+      const baseUrl = getActiveCustomWsUrl();
+      if (!baseUrl) return;
+      clearTimeout(customWsReconnectTimer);
+      if (customWs) { try { customWs.onclose = null; customWs.close(); } catch (e) {} customWs = null; }
+      customWsStatus = 'connecting';
+      updateBrokerStatusUI();
+      try {
+        const sep = baseUrl.includes('?') ? '&' : '?';
+        const fullUrl = `${baseUrl}${sep}room=${encodeURIComponent(roomKey)}`;
+        const ws = new WebSocket(fullUrl);
+        customWs = ws;
+        ws.onopen = () => {
+          customWsStatus = 'connected';
+          updateBrokerStatusUI();
+          sendHello(true);
+        };
+        ws.onmessage = (ev) => {
+          try {
+            const parsed = JSON.parse(typeof ev.data === 'string' ? ev.data : '');
+            if (parsed && parsed.senderId !== TAB_CLIENT_ID) {
+              customWsRx++;
+              updateBrokerStatusUI();
+            }
+            processIncomingSync(parsed, 'RU-WSS');
+          } catch (e) {}
+        };
+        ws.onerror = () => {
+          customWsStatus = 'reconnecting';
+          updateBrokerStatusUI();
+        };
+        ws.onclose = () => {
+          customWsStatus = 'reconnecting';
+          updateBrokerStatusUI();
+          if (state.studentId && getActiveCustomWsUrl() === baseUrl) {
+            customWsReconnectTimer = setTimeout(() => connectCustomWs(roomKey), 1500);
+          }
+        };
+      } catch (e) {
+        customWsStatus = 'reconnecting';
+        updateBrokerStatusUI();
+      }
     }
 
     function initSyncChannel() {
@@ -2569,11 +2647,13 @@
       const roomKey = getRoomKey();
       mqttTopic = `englishspace/v7/${roomKey}/events`;
       document.getElementById('roomIdDisplay').textContent = roomKey;
-      if (typeof mqtt === 'undefined') { setConnectionStatus('offline', 'Автономный режим'); return; }
+      const activeWs = getActiveCustomWsUrl();
+      if (!activeWs && typeof mqtt === 'undefined') { setConnectionStatus('offline', 'Автономный режим'); return; }
 
       setConnectionStatus('waiting', 'Подключение...');
+      if (activeWs) connectCustomWs(roomKey);
 
-      MQTT_BROKERS.forEach(broker => {
+      if (!activeWs && typeof mqtt !== 'undefined') MQTT_BROKERS.forEach(broker => {
         const entry = { id: broker.id, name: broker.name, client: null, status: 'connecting', subscribed: false, tx: 0, rx: 0 };
         mqttClients.push(entry);
         try {
@@ -2648,11 +2728,19 @@
       }, 5000);
     }
 
+    function sendViaCustomWs(raw) {
+      if (customWs && customWs.readyState === 1) {
+        try { customWs.send(raw); customWsTx++; return true; } catch (e) {}
+      }
+      return false;
+    }
+
     function publishMqttRaw(payload, qos = 1) {
-      if (!mqttTopic || !mqttClients.length) return;
       const raw = JSON.stringify(Object.assign({
         senderId: TAB_CLIENT_ID, role: state.selectedRole, msgId: `${TAB_CLIENT_ID}_${++msgSeqCounter}`, ts: Date.now()
       }, payload));
+      sendViaCustomWs(raw);
+      if (!mqttTopic || !mqttClients.length) return;
       mqttClients.forEach(entry => {
         if (entry.client && entry.client.connected) {
           try {
@@ -2673,6 +2761,7 @@
         try { rtcDataChannel.send(raw); sentViaP2P = true; } catch (e) {}
       }
       if (sentViaP2P && isEphemeral) return;
+      sendViaCustomWs(raw);
       if (mqttTopic && mqttClients.length) {
         const qos = isEphemeral ? 0 : 1;
         mqttClients.forEach(entry => {
@@ -2696,6 +2785,7 @@
       if (p2pConnected && rtcDataChannel && rtcDataChannel.readyState === 'open') {
         try { rtcDataChannel.send(raw); } catch (e) {}
       }
+      sendViaCustomWs(raw);
       if (mqttTopic && mqttClients.length) {
         mqttClients.forEach(entry => {
           if (entry.client && entry.client.connected) {
@@ -3931,6 +4021,17 @@
     });
 
     document.getElementById('openCallSettingsBtn').addEventListener('click', () => document.getElementById('callSettingsModal').classList.remove('hidden'));
+    document.getElementById('saveCustomWsBtn').addEventListener('click', () => {
+      const rawUrl = (document.getElementById('customWsUrlInput').value || '').trim();
+      if (rawUrl && !rawUrl.startsWith('wss://')) {
+        showToast('Адрес сервера должен начинаться с wss://', 'error');
+        return;
+      }
+      state.customWsUrl = rawUrl;
+      saveState();
+      initSyncChannel();
+      showToast(rawUrl ? 'Подключаемся к российскому WSS-серверу!' : 'Возврат на стандартные каналы', 'success');
+    });
     document.getElementById('openBackupCallBtn').addEventListener('click', () => {
       const url = document.getElementById('backupCallUrlInput').value.trim();
       state.backupCallUrl = url; saveState();
@@ -3989,6 +4090,11 @@
       const qStudent = params.get('student');
       const qRole = params.get('role');
       const qLesson = params.get('lesson');
+      const qWs = params.get('ws');
+      if (qWs && qWs.startsWith('wss://')) {
+        state.customWsUrl = qWs.trim();
+        saveState();
+      }
       if (qRole === 'teacher' || qRole === 'student') {
         state.selectedRole = qRole;
         renderEntryStudents();
