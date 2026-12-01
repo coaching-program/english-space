@@ -1050,19 +1050,19 @@
       backupCallUrl: ''
     };
 
-    // ==================== DUAL-TRANSPORT SYNC (P2P DataChannel + EU MQTT WSS) ====================
+    // ==================== DUAL-ACTIVE CROSS-WIFI SYNC (P2P DataChannel + Dual-WSS EMQX & HiveMQ) ====================
     const MQTT_BROKERS = [
-      { name: 'Mosquitto EU WSS', url: 'wss://test.mosquitto.org:8081/mqtt' },
-      { name: 'EMQX WSS', url: 'wss://broker.emqx.io:8084/mqtt' },
-      { name: 'HiveMQ WSS', url: 'wss://broker.hivemq.com:8884/mqtt' }
+      { id: 'emqx', name: 'EMQX WSS', url: 'wss://broker.emqx.io:8084/mqtt' },
+      { id: 'hivemq', name: 'HiveMQ WSS', url: 'wss://broker.hivemq.com:8884/mqtt' }
     ];
-    let mqttClient = null;
-    let mqttBrokerIdx = 0;
+    let mqttClients = [];
     let mqttTopic = '';
     let heartbeatTimer = null;
     let partnerLastSeen = 0;
+    let partnerOnlineName = '';
     let partnerWatchdog = null;
-    let brokerFailoverTimer = null;
+    let hasSyncedPartnerOnce = false;
+    let p2pAttemptedForSession = false;
 
     let rtcPeer = null;
     let rtcDataChannel = null;
@@ -2453,47 +2453,81 @@
       }
     }
 
-    function teardownP2P() {
+    function getExpectedPartnerName() {
+      if (partnerOnlineName) return partnerOnlineName;
+      const curSt = getStudentById(state.studentId);
+      return state.selectedRole === 'teacher' ? getStudentShortName(curSt) : 'Евгений';
+    }
+
+    function updateBrokerStatusUI() {
+      const el = document.getElementById('brokerStatusDisplay');
+      const labels = mqttClients.map(entry => {
+        const st = entry.status === 'connected' ? 'Подключён' : (entry.status === 'reconnecting' ? 'Переподключение...' : 'Подключение...');
+        return `${entry.name}: ${st}`;
+      });
+      if (el) el.textContent = labels.length ? labels.join(' • ') : 'Статус: автономный режим';
+
+      const connectedCount = mqttClients.filter(e => e.status === 'connected').length;
+      const partnerName = getExpectedPartnerName();
+      if (partnerLastSeen > 0) {
+        setConnectionStatus('online', p2pConnected ? `Онлайн: ${partnerName} ⚡P2P` : `Онлайн: ${partnerName}`);
+      } else if (connectedCount > 0) {
+        setConnectionStatus('waiting', `Ожидание: ${partnerName}`);
+      } else {
+        setConnectionStatus('waiting', 'Подключение...');
+      }
+    }
+
+    function teardownP2P(statusText = 'Прямой канал P2P: ожидание партнёра') {
       p2pConnected = false;
       try { if (rtcDataChannel) rtcDataChannel.close(); } catch (e) {}
       try { if (rtcPeer) rtcPeer.close(); } catch (e) {}
       rtcDataChannel = null; rtcPeer = null;
       const el = document.getElementById('p2pStatusDisplay');
-      if (el) el.textContent = 'Прямой канал P2P: ожидание партнёра';
+      if (el) el.textContent = statusText;
     }
 
     function attachDataChannel(ch) {
       rtcDataChannel = ch;
       ch.onopen = () => {
         p2pConnected = true;
-        const curSt = getStudentById(state.studentId);
-        const partnerName = state.selectedRole === 'teacher' ? getStudentShortName(curSt) : 'Евгений';
-        setConnectionStatus('online', `Онлайн: ${partnerName} ⚡P2P`);
+        updateBrokerStatusUI();
         const el = document.getElementById('p2pStatusDisplay');
         if (el) el.textContent = 'Прямой канал P2P: АКТИВЕН (~20 мс)';
       };
       ch.onclose = () => {
         p2pConnected = false;
+        updateBrokerStatusUI();
         const el = document.getElementById('p2pStatusDisplay');
-        if (el) el.textContent = 'Прямой канал P2P: отключён (резерв WSS)';
+        if (el) el.textContent = 'Прямой канал P2P: не активен (работает Dual-WSS EMQX + HiveMQ)';
       };
       ch.onmessage = (ev) => { try { processIncomingSync(JSON.parse(ev.data)); } catch (e) {} };
     }
 
     function createPeerForP2P() {
-      teardownP2P();
+      teardownP2P('Прямой канал P2P: попытка соединения...');
       if (typeof RTCPeerConnection === 'undefined') return null;
       const pc = new RTCPeerConnection({
         iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }]
       });
       pc.onicecandidate = (e) => { if (e.candidate) publishMqttRaw({ type: 'rtc_ice', candidate: e.candidate }); };
+      pc.oniceconnectionstatechange = () => {
+        if (!pc) return;
+        if (pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'disconnected') {
+          p2pConnected = false;
+          const el = document.getElementById('p2pStatusDisplay');
+          if (el) el.textContent = 'Прямой канал P2P: разные сети NAT — активен Dual-WSS (EMQX + HiveMQ)';
+          updateBrokerStatusUI();
+        }
+      };
       pc.ondatachannel = (e) => attachDataChannel(e.channel);
       rtcPeer = pc;
       return pc;
     }
 
     async function initiateP2PDataChannel() {
-      if (state.selectedRole !== 'teacher') return;
+      if (state.selectedRole !== 'teacher' || p2pAttemptedForSession) return;
+      p2pAttemptedForSession = true;
       try {
         const pc = createPeerForP2P();
         if (!pc) return;
@@ -2506,69 +2540,94 @@
 
     function teardownSyncChannel() {
       teardownP2P();
-      clearInterval(heartbeatTimer); clearInterval(partnerWatchdog); clearTimeout(brokerFailoverTimer);
+      clearInterval(heartbeatTimer); clearInterval(partnerWatchdog);
       partnerLastSeen = 0;
-      if (mqttClient) { try { mqttClient.end(true); } catch (e) {} mqttClient = null; }
+      partnerOnlineName = '';
+      hasSyncedPartnerOnce = false;
+      p2pAttemptedForSession = false;
+      mqttClients.forEach(entry => {
+        try { if (entry.client) entry.client.end(true); } catch (e) {}
+      });
+      mqttClients = [];
     }
 
-    function initSyncChannel(brokerIndex = 0) {
+    function initSyncChannel() {
       teardownSyncChannel();
-      mqttBrokerIdx = brokerIndex % MQTT_BROKERS.length;
       const roomKey = getRoomKey();
       mqttTopic = `englishspace/v7/${roomKey}/events`;
       document.getElementById('roomIdDisplay').textContent = roomKey;
       if (typeof mqtt === 'undefined') { setConnectionStatus('offline', 'Автономный режим'); return; }
 
-      const broker = MQTT_BROKERS[mqttBrokerIdx];
       setConnectionStatus('waiting', 'Подключение...');
-      document.getElementById('brokerStatusDisplay').textContent = `Подключение к ${broker.name}...`;
 
-      let connected = false;
-      try {
-        mqttClient = mqtt.connect(broker.url, {
-          clientId: `${TAB_CLIENT_ID}_${Date.now().toString(36)}`,
-          clean: true, connectTimeout: 5000, reconnectPeriod: 2500
-        });
-        brokerFailoverTimer = setTimeout(() => {
-          if (!connected && mqttBrokerIdx < MQTT_BROKERS.length - 1) initSyncChannel(mqttBrokerIdx + 1);
-        }, 5500);
+      MQTT_BROKERS.forEach(broker => {
+        const entry = { id: broker.id, name: broker.name, client: null, status: 'connecting' };
+        mqttClients.push(entry);
+        try {
+          const client = mqtt.connect(broker.url, {
+            clientId: `${TAB_CLIENT_ID}_${broker.id}_${Date.now().toString(36)}`,
+            clean: true,
+            keepalive: 25,
+            connectTimeout: 8000,
+            reconnectPeriod: 1500
+          });
+          entry.client = client;
 
-        mqttClient.on('connect', () => {
-          connected = true; clearTimeout(brokerFailoverTimer);
-          mqttClient.subscribe(mqttTopic, { qos: 0 });
-          const curSt = getStudentById(state.studentId);
-          const partnerName = state.selectedRole === 'teacher' ? getStudentShortName(curSt) : 'Евгений';
-          setConnectionStatus('waiting', `Ожидание: ${partnerName}`);
-          document.getElementById('brokerStatusDisplay').textContent = `Подключено (${broker.name})`;
-          sendHello();
-          clearInterval(heartbeatTimer); heartbeatTimer = setInterval(sendHello, 4000);
-          clearInterval(partnerWatchdog);
-          partnerWatchdog = setInterval(() => {
-            if (partnerLastSeen > 0 && Date.now() - partnerLastSeen > 12000) {
-              partnerLastSeen = 0; teardownP2P();
-              setConnectionStatus('waiting', `Ожидание: ${partnerName}`);
-            }
-          }, 4000);
-        });
+          client.on('connect', () => {
+            entry.status = 'connected';
+            try { client.subscribe(mqttTopic, { qos: 0 }); } catch (e) {}
+            updateBrokerStatusUI();
+            sendHello();
+          });
 
-        mqttClient.on('message', (topic, messageBuffer) => {
-          if (topic !== mqttTopic) return;
-          try { processIncomingSync(JSON.parse(messageBuffer.toString())); } catch (e) {}
-        });
+          client.on('message', (topic, messageBuffer) => {
+            if (topic !== mqttTopic) return;
+            try { processIncomingSync(JSON.parse(messageBuffer.toString())); } catch (e) {}
+          });
 
-        mqttClient.on('error', () => {
-          document.getElementById('brokerStatusDisplay').textContent = `Ошибка ${broker.name}, переподключение...`;
-        });
-      } catch (e) { setConnectionStatus('offline', 'Автономный режим'); }
+          client.on('reconnect', () => {
+            entry.status = 'reconnecting';
+            updateBrokerStatusUI();
+          });
+
+          client.on('offline', () => {
+            entry.status = 'reconnecting';
+            updateBrokerStatusUI();
+          });
+
+          client.on('error', () => {
+            entry.status = 'reconnecting';
+            updateBrokerStatusUI();
+          });
+        } catch (e) {
+          entry.status = 'reconnecting';
+        }
+      });
+
+      updateBrokerStatusUI();
+      clearInterval(heartbeatTimer);
+      heartbeatTimer = setInterval(sendHello, 3000);
+      clearInterval(partnerWatchdog);
+      partnerWatchdog = setInterval(() => {
+        if (partnerLastSeen > 0 && Date.now() - partnerLastSeen > 35000) {
+          partnerLastSeen = 0;
+          p2pAttemptedForSession = false;
+          teardownP2P();
+          updateBrokerStatusUI();
+        }
+      }, 5000);
     }
 
     function publishMqttRaw(payload) {
-      if (!mqttClient || !mqttClient.connected || !mqttTopic) return;
-      try {
-        mqttClient.publish(mqttTopic, JSON.stringify(Object.assign({
-          senderId: TAB_CLIENT_ID, role: state.selectedRole, msgId: `${TAB_CLIENT_ID}_${++msgSeqCounter}`, ts: Date.now()
-        }, payload)), { qos: 0 });
-      } catch (e) {}
+      if (!mqttTopic || !mqttClients.length) return;
+      const raw = JSON.stringify(Object.assign({
+        senderId: TAB_CLIENT_ID, role: state.selectedRole, msgId: `${TAB_CLIENT_ID}_${++msgSeqCounter}`, ts: Date.now()
+      }, payload));
+      mqttClients.forEach(entry => {
+        if (entry.client && entry.client.connected) {
+          try { entry.client.publish(mqttTopic, raw, { qos: 0 }); } catch (e) {}
+        }
+      });
     }
 
     function sendFastSync(payload) {
@@ -2578,15 +2637,32 @@
       if (p2pConnected && rtcDataChannel && rtcDataChannel.readyState === 'open') {
         try { rtcDataChannel.send(raw); return; } catch (e) {}
       }
-      if (mqttClient && mqttClient.connected && mqttTopic) {
-        try { mqttClient.publish(mqttTopic, raw, { qos: 0 }); } catch (e) {}
+      if (mqttTopic && mqttClients.length) {
+        mqttClients.forEach(entry => {
+          if (entry.client && entry.client.connected) {
+            try { entry.client.publish(mqttTopic, raw, { qos: 0 }); } catch (e) {}
+          }
+        });
       }
     }
 
     function sendHello() {
       const curSt = getStudentById(state.studentId);
       const myName = state.selectedRole === 'teacher' ? 'Евгений' : getStudentShortName(curSt);
-      publishMqttRaw({ type: 'hello', name: myName, videoActive: state.videoActive });
+      const payload = { type: 'hello', name: myName, videoActive: state.videoActive };
+      const raw = JSON.stringify(Object.assign({
+        senderId: TAB_CLIENT_ID, role: state.selectedRole, msgId: `${TAB_CLIENT_ID}_${++msgSeqCounter}`, ts: Date.now()
+      }, payload));
+      if (p2pConnected && rtcDataChannel && rtcDataChannel.readyState === 'open') {
+        try { rtcDataChannel.send(raw); } catch (e) {}
+      }
+      if (mqttTopic && mqttClients.length) {
+        mqttClients.forEach(entry => {
+          if (entry.client && entry.client.connected) {
+            try { entry.client.publish(mqttTopic, raw, { qos: 0 }); } catch (e) {}
+          }
+        });
+      }
     }
 
     function pushFullStateToStudent() {
@@ -2608,8 +2684,13 @@
       if (data.msgId) {
         if (seenMsgIds.has(data.msgId)) return;
         seenMsgIds.add(data.msgId);
-        if (seenMsgIds.size > 400) seenMsgIds.delete(seenMsgIds.values().next().value);
+        if (seenMsgIds.size > 1000) seenMsgIds.delete(seenMsgIds.values().next().value);
       }
+
+      const wasOffline = partnerLastSeen === 0;
+      partnerLastSeen = Date.now();
+      if (data.name) partnerOnlineName = data.name;
+      if (wasOffline) updateBrokerStatusUI();
 
       if (data.type === 'rtc_offer' && state.selectedRole === 'student') {
         try {
@@ -2628,13 +2709,21 @@
 
       const curSt = getStudentById(state.studentId);
       if (data.type === 'hello') {
-        const wasOffline = partnerLastSeen === 0;
-        partnerLastSeen = Date.now();
         const partnerName = data.name || (state.selectedRole === 'teacher' ? getStudentShortName(curSt) : 'Евгений');
-        setConnectionStatus('online', p2pConnected ? `Онлайн: ${partnerName} ⚡P2P` : `Онлайн: ${partnerName}`);
-        if (wasOffline) {
+        partnerOnlineName = partnerName;
+        updateBrokerStatusUI();
+        if (!hasSyncedPartnerOnce) {
+          hasSyncedPartnerOnce = true;
           showToast(`${partnerName} в классе!`, 'success');
-          if (state.selectedRole === 'teacher') setTimeout(() => { initiateP2PDataChannel(); pushFullStateToStudent(); }, 300);
+          if (state.selectedRole === 'teacher') {
+            setTimeout(() => {
+              pushFullStateToStudent();
+              if (!p2pAttemptedForSession) initiateP2PDataChannel();
+            }, 250);
+          }
+        } else if (wasOffline) {
+          showToast(`${partnerName} снова в сети`, 'info');
+          if (state.selectedRole === 'teacher') setTimeout(() => pushFullStateToStudent(), 250);
         }
         if (data.videoActive && !state.videoActive) showIncomingCallBanner(partnerName);
         return;
@@ -3775,7 +3864,15 @@
       if (url && url.startsWith('https://')) window.open(url, '_blank', 'noopener,noreferrer');
       else showToast('Вставьте корректную https:// ссылку', 'error');
     });
-    document.getElementById('reconnectSyncBtn').addEventListener('click', () => { initSyncChannel((mqttBrokerIdx + 1) % MQTT_BROKERS.length); showToast('Переподключение...'); });
+    document.getElementById('reconnectSyncBtn').addEventListener('click', () => { initSyncChannel(); showToast('Переподключение к EMQX и HiveMQ...'); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && state.studentId) sendHello(); });
+    window.addEventListener('online', () => {
+      if (!state.studentId) return;
+      mqttClients.forEach(entry => {
+        if (entry.client && !entry.client.connected) { try { entry.client.reconnect(); } catch (e) {} }
+      });
+      setTimeout(sendHello, 500);
+    });
 
     document.querySelectorAll('[data-close-modal]').forEach(btn => {
       btn.addEventListener('click', () => document.getElementById(btn.dataset.closeModal).classList.add('hidden'));
