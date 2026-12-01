@@ -861,11 +861,15 @@
         </button>
       </div>
       <div class="space-y-3 text-xs">
-        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-          <div class="font-bold text-slate-700">Канал синхронизации</div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-700">Канал синхронизации</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V10 Triple-WSS</span>
+          </div>
           <div id="roomIdDisplay" class="font-mono text-indigo-600 break-all">...</div>
-          <div id="brokerStatusDisplay" class="text-[11px] text-slate-500">Статус: подключение...</div>
+          <div id="brokerStatusDisplay" class="text-[11px] text-slate-600 leading-relaxed">Статус: подключение...</div>
           <div id="p2pStatusDisplay" class="text-[11px] text-emerald-600 font-semibold">Прямой канал P2P: ожидание партнёра</div>
+          <div id="pingResultDisplay" class="text-[11px] text-slate-500">Пинг до партнёра: не проверялся</div>
         </div>
         <div>
           <label class="block font-bold text-slate-600 mb-1">Резервная ссылка на звонок (Яндекс Телемост)</label>
@@ -874,8 +878,11 @@
             <button id="openBackupCallBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold">Открыть</button>
           </div>
         </div>
-        <div class="flex justify-between items-center pt-2">
-          <button id="reconnectSyncBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">Переподключить</button>
+        <div class="flex justify-between items-center gap-2 pt-2">
+          <div class="flex gap-1.5">
+            <button id="reconnectSyncBtn" type="button" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">Переподключить</button>
+            <button id="pingSyncBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold">Тест связи (Ping)</button>
+          </div>
           <button data-close-modal="callSettingsModal" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold">Готово</button>
         </div>
       </div>
@@ -1050,10 +1057,12 @@
       backupCallUrl: ''
     };
 
-    // ==================== DUAL-ACTIVE CROSS-WIFI SYNC (P2P DataChannel + Dual-WSS EMQX & HiveMQ) ====================
+    // ==================== TRIPLE-ACTIVE CROSS-WIFI SYNC V10 (P2P + EMQX 8084 + HiveMQ 8884 + Eclipse 443) ====================
+    const SYNC_VERSION = 'v10';
     const MQTT_BROKERS = [
-      { id: 'emqx', name: 'EMQX WSS', url: 'wss://broker.emqx.io:8084/mqtt' },
-      { id: 'hivemq', name: 'HiveMQ WSS', url: 'wss://broker.hivemq.com:8884/mqtt' }
+      { id: 'emqx', name: 'EMQX (8084)', url: 'wss://broker.emqx.io:8084/mqtt' },
+      { id: 'hivemq', name: 'HiveMQ (8884)', url: 'wss://broker.hivemq.com:8884/mqtt' },
+      { id: 'eclipse', name: 'Eclipse (443)', url: 'wss://mqtt.eclipseprojects.io:443/mqtt' }
     ];
     let mqttClients = [];
     let mqttTopic = '';
@@ -1063,6 +1072,7 @@
     let partnerWatchdog = null;
     let hasSyncedPartnerOnce = false;
     let p2pAttemptedForSession = false;
+    let warnedPartnerOldVersion = false;
 
     let rtcPeer = null;
     let rtcDataChannel = null;
@@ -2462,8 +2472,10 @@
     function updateBrokerStatusUI() {
       const el = document.getElementById('brokerStatusDisplay');
       const labels = mqttClients.map(entry => {
-        const st = entry.status === 'connected' ? 'Подключён' : (entry.status === 'reconnecting' ? 'Переподключение...' : 'Подключение...');
-        return `${entry.name}: ${st}`;
+        const st = entry.status === 'connected'
+          ? (entry.subscribed ? 'OK' : 'SUB...')
+          : (entry.status === 'reconnecting' ? 'переподкл...' : 'подкл...');
+        return `${entry.name}: ${st} [↑${entry.tx} ↓${entry.rx}]`;
       });
       if (el) el.textContent = labels.length ? labels.join(' • ') : 'Статус: автономный режим';
 
@@ -2499,9 +2511,9 @@
         p2pConnected = false;
         updateBrokerStatusUI();
         const el = document.getElementById('p2pStatusDisplay');
-        if (el) el.textContent = 'Прямой канал P2P: не активен (работает Dual-WSS EMQX + HiveMQ)';
+        if (el) el.textContent = 'Прямой канал P2P: не активен (работает Triple-WSS)';
       };
-      ch.onmessage = (ev) => { try { processIncomingSync(JSON.parse(ev.data)); } catch (e) {} };
+      ch.onmessage = (ev) => { try { processIncomingSync(JSON.parse(ev.data), 'P2P'); } catch (e) {} };
     }
 
     function createPeerForP2P() {
@@ -2510,13 +2522,13 @@
       const pc = new RTCPeerConnection({
         iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }]
       });
-      pc.onicecandidate = (e) => { if (e.candidate) publishMqttRaw({ type: 'rtc_ice', candidate: e.candidate }); };
+      pc.onicecandidate = (e) => { if (e.candidate) publishMqttRaw({ type: 'rtc_ice', candidate: e.candidate }, 0); };
       pc.oniceconnectionstatechange = () => {
         if (!pc) return;
         if (pc.iceConnectionState === 'failed' || pc.iceConnectionState === 'disconnected') {
           p2pConnected = false;
           const el = document.getElementById('p2pStatusDisplay');
-          if (el) el.textContent = 'Прямой канал P2P: разные сети NAT — активен Dual-WSS (EMQX + HiveMQ)';
+          if (el) el.textContent = 'Прямой канал P2P: разные сети NAT — активен Triple-WSS';
           updateBrokerStatusUI();
         }
       };
@@ -2534,7 +2546,7 @@
         attachDataChannel(pc.createDataChannel('englishspace-sync', { ordered: true }));
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
-        publishMqttRaw({ type: 'rtc_offer', sdp: offer });
+        publishMqttRaw({ type: 'rtc_offer', sdp: offer }, 0);
       } catch (e) {}
     }
 
@@ -2545,6 +2557,7 @@
       partnerOnlineName = '';
       hasSyncedPartnerOnce = false;
       p2pAttemptedForSession = false;
+      warnedPartnerOldVersion = false;
       mqttClients.forEach(entry => {
         try { if (entry.client) entry.client.end(true); } catch (e) {}
       });
@@ -2561,37 +2574,54 @@
       setConnectionStatus('waiting', 'Подключение...');
 
       MQTT_BROKERS.forEach(broker => {
-        const entry = { id: broker.id, name: broker.name, client: null, status: 'connecting' };
+        const entry = { id: broker.id, name: broker.name, client: null, status: 'connecting', subscribed: false, tx: 0, rx: 0 };
         mqttClients.push(entry);
         try {
+          const shortCid = `es_${broker.id[0]}_${Math.random().toString(36).slice(2, 10)}`;
           const client = mqtt.connect(broker.url, {
-            clientId: `${TAB_CLIENT_ID}_${broker.id}_${Date.now().toString(36)}`,
+            clientId: shortCid,
+            protocolVersion: 4,
             clean: true,
             keepalive: 25,
             connectTimeout: 8000,
-            reconnectPeriod: 1500
+            reconnectPeriod: 2000
           });
           entry.client = client;
 
           client.on('connect', () => {
             entry.status = 'connected';
-            try { client.subscribe(mqttTopic, { qos: 0 }); } catch (e) {}
+            entry.subscribed = false;
             updateBrokerStatusUI();
-            sendHello();
+            try {
+              client.subscribe(mqttTopic, { qos: 1 }, (err) => {
+                entry.subscribed = !err;
+                updateBrokerStatusUI();
+                if (!err) sendHello(true);
+              });
+            } catch (e) {}
           });
 
           client.on('message', (topic, messageBuffer) => {
             if (topic !== mqttTopic) return;
-            try { processIncomingSync(JSON.parse(messageBuffer.toString())); } catch (e) {}
+            try {
+              const parsed = JSON.parse(messageBuffer.toString());
+              if (parsed && parsed.senderId !== TAB_CLIENT_ID) {
+                entry.rx++;
+                updateBrokerStatusUI();
+              }
+              processIncomingSync(parsed, entry.name);
+            } catch (e) {}
           });
 
           client.on('reconnect', () => {
             entry.status = 'reconnecting';
+            entry.subscribed = false;
             updateBrokerStatusUI();
           });
 
           client.on('offline', () => {
             entry.status = 'reconnecting';
+            entry.subscribed = false;
             updateBrokerStatusUI();
           });
 
@@ -2606,7 +2636,7 @@
 
       updateBrokerStatusUI();
       clearInterval(heartbeatTimer);
-      heartbeatTimer = setInterval(sendHello, 3000);
+      heartbeatTimer = setInterval(() => sendHello(false), 3000);
       clearInterval(partnerWatchdog);
       partnerWatchdog = setInterval(() => {
         if (partnerLastSeen > 0 && Date.now() - partnerLastSeen > 35000) {
@@ -2618,14 +2648,17 @@
       }, 5000);
     }
 
-    function publishMqttRaw(payload) {
+    function publishMqttRaw(payload, qos = 1) {
       if (!mqttTopic || !mqttClients.length) return;
       const raw = JSON.stringify(Object.assign({
         senderId: TAB_CLIENT_ID, role: state.selectedRole, msgId: `${TAB_CLIENT_ID}_${++msgSeqCounter}`, ts: Date.now()
       }, payload));
       mqttClients.forEach(entry => {
         if (entry.client && entry.client.connected) {
-          try { entry.client.publish(mqttTopic, raw, { qos: 0 }); } catch (e) {}
+          try {
+            entry.client.publish(mqttTopic, raw, { qos });
+            entry.tx++;
+          } catch (e) {}
         }
       });
     }
@@ -2634,22 +2667,29 @@
       const raw = JSON.stringify(Object.assign({
         senderId: TAB_CLIENT_ID, role: state.selectedRole, msgId: `${TAB_CLIENT_ID}_${++msgSeqCounter}`, ts: Date.now()
       }, payload));
+      const isEphemeral = payload && (payload.type === 'cursor' || payload.type === 'draw_chunk');
+      let sentViaP2P = false;
       if (p2pConnected && rtcDataChannel && rtcDataChannel.readyState === 'open') {
-        try { rtcDataChannel.send(raw); return; } catch (e) {}
+        try { rtcDataChannel.send(raw); sentViaP2P = true; } catch (e) {}
       }
+      if (sentViaP2P && isEphemeral) return;
       if (mqttTopic && mqttClients.length) {
+        const qos = isEphemeral ? 0 : 1;
         mqttClients.forEach(entry => {
           if (entry.client && entry.client.connected) {
-            try { entry.client.publish(mqttTopic, raw, { qos: 0 }); } catch (e) {}
+            try {
+              entry.client.publish(mqttTopic, raw, { qos });
+              entry.tx++;
+            } catch (e) {}
           }
         });
       }
     }
 
-    function sendHello() {
+    function sendHello(needAck = false) {
       const curSt = getStudentById(state.studentId);
       const myName = state.selectedRole === 'teacher' ? 'Евгений' : getStudentShortName(curSt);
-      const payload = { type: 'hello', name: myName, videoActive: state.videoActive };
+      const payload = { type: 'hello', name: myName, videoActive: state.videoActive, ver: SYNC_VERSION, needAck };
       const raw = JSON.stringify(Object.assign({
         senderId: TAB_CLIENT_ID, role: state.selectedRole, msgId: `${TAB_CLIENT_ID}_${++msgSeqCounter}`, ts: Date.now()
       }, payload));
@@ -2659,7 +2699,10 @@
       if (mqttTopic && mqttClients.length) {
         mqttClients.forEach(entry => {
           if (entry.client && entry.client.connected) {
-            try { entry.client.publish(mqttTopic, raw, { qos: 0 }); } catch (e) {}
+            try {
+              entry.client.publish(mqttTopic, raw, { qos: 1 });
+              entry.tx++;
+            } catch (e) {}
           }
         });
       }
@@ -2670,21 +2713,32 @@
       const snap = saveCurrentLessonSnapshot(true);
       const catalog = getFullCatalog();
       const lesson = state.activeLessonId ? catalog.find(l => l.id === state.activeLessonId) : null;
-      sendFastSync({
+      let customLessonPayload = (lesson && lesson.rawHtml) ? lesson : null;
+      // Guard against oversized MQTT packets (>16KB) that could cause public brokers to drop or disconnect
+      if (customLessonPayload && JSON.stringify(customLessonPayload).length > 16000) {
+        customLessonPayload = null;
+      }
+      const syncObj = {
         type: 'state_sync', lessonId: state.activeLessonId, slideIndex: state.currentSlideIndex || 0,
-        snapshot: snap, whiteboardOn: state.whiteboardOn, drawStrokes: state.drawStrokes,
+        snapshot: snap, whiteboardOn: state.whiteboardOn,
+        drawStrokes: (state.drawStrokes || []).slice(-60),
         lessonSessionActive: state.lessonSessionActive, lessonStartedAt: state.lessonStartedAt,
         homeworks: getStudentHomeworks(state.studentId),
-        customLesson: (lesson && lesson.rawHtml) ? lesson : null
-      });
+        customLesson: customLessonPayload
+      };
+      if (JSON.stringify(syncObj).length > 24000) {
+        syncObj.drawStrokes = [];
+        syncObj.customLesson = null;
+      }
+      sendFastSync(syncObj);
     }
 
-    async function processIncomingSync(data) {
+    async function processIncomingSync(data, viaTransport = '') {
       if (!data || data.senderId === TAB_CLIENT_ID) return;
       if (data.msgId) {
         if (seenMsgIds.has(data.msgId)) return;
         seenMsgIds.add(data.msgId);
-        if (seenMsgIds.size > 1000) seenMsgIds.delete(seenMsgIds.values().next().value);
+        if (seenMsgIds.size > 1200) seenMsgIds.delete(seenMsgIds.values().next().value);
       }
 
       const wasOffline = partnerLastSeen === 0;
@@ -2692,12 +2746,24 @@
       if (data.name) partnerOnlineName = data.name;
       if (wasOffline) updateBrokerStatusUI();
 
+      if (data.type === 'ping') {
+        sendFastSync({ type: 'pong', pingTs: data.pingTs, via: viaTransport });
+        return;
+      }
+      if (data.type === 'pong') {
+        const rtt = Math.max(1, Date.now() - (data.pingTs || Date.now()));
+        const el = document.getElementById('pingResultDisplay');
+        if (el) el.textContent = `Пинг до партнёра: ${rtt} мс (канал: ${viaTransport || 'WSS'})`;
+        showToast(`Связь в обе стороны работает! Пинг: ${rtt} мс`, 'success');
+        return;
+      }
+
       if (data.type === 'rtc_offer' && state.selectedRole === 'student') {
         try {
           const pc = createPeerForP2P(); if (!pc) return;
           await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
           const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
-          publishMqttRaw({ type: 'rtc_answer', sdp: ans });
+          publishMqttRaw({ type: 'rtc_answer', sdp: ans }, 0);
         } catch (e) {} return;
       }
       if (data.type === 'rtc_answer' && state.selectedRole === 'teacher' && rtcPeer) {
@@ -2712,6 +2778,13 @@
         const partnerName = data.name || (state.selectedRole === 'teacher' ? getStudentShortName(curSt) : 'Евгений');
         partnerOnlineName = partnerName;
         updateBrokerStatusUI();
+        if (data.ver !== SYNC_VERSION && !warnedPartnerOldVersion) {
+          warnedPartnerOldVersion = true;
+          showToast(`У ${partnerName} открыта старая версия из кэша — попросите нажать Ctrl+F5`, 'error');
+        }
+        if (data.needAck || !hasSyncedPartnerOnce) {
+          sendHello(false);
+        }
         if (!hasSyncedPartnerOnce) {
           hasSyncedPartnerOnce = true;
           showToast(`${partnerName} в классе!`, 'success');
@@ -3864,7 +3937,13 @@
       if (url && url.startsWith('https://')) window.open(url, '_blank', 'noopener,noreferrer');
       else showToast('Вставьте корректную https:// ссылку', 'error');
     });
-    document.getElementById('reconnectSyncBtn').addEventListener('click', () => { initSyncChannel(); showToast('Переподключение к EMQX и HiveMQ...'); });
+    document.getElementById('reconnectSyncBtn').addEventListener('click', () => { initSyncChannel(); showToast('Переподключение к EMQX, HiveMQ и Eclipse...'); });
+    document.getElementById('pingSyncBtn').addEventListener('click', () => {
+      const el = document.getElementById('pingResultDisplay');
+      if (el) el.textContent = 'Отправка пинга партнёру...';
+      sendHello(true);
+      sendFastSync({ type: 'ping', pingTs: Date.now() });
+    });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && state.studentId) sendHello(); });
     window.addEventListener('online', () => {
       if (!state.studentId) return;
