@@ -864,7 +864,7 @@
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="font-bold text-slate-700">Канал синхронизации</span>
-            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V12 Firebase HTTPS + P2P</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V13 Firebase + TURN Video</span>
           </div>
           <div id="roomIdDisplay" class="font-mono text-indigo-600 break-all">...</div>
           <div id="brokerStatusDisplay" class="text-[11px] text-slate-600 leading-relaxed">Статус: подключение...</div>
@@ -879,6 +879,13 @@
           </div>
           <div class="text-[10px] text-slate-400 mt-1">Адрес автоматически добавится в ссылку для ученика (кнопка «Ссылка»).</div>
         </div>
+        <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-amber-50 border border-amber-200 cursor-pointer">
+          <input id="videoRelayToggle" type="checkbox" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500">
+          <div>
+            <div class="font-bold text-slate-800">Режим для разных сетей / мобильного интернета (TURN TCP 443)</div>
+            <div class="text-[11px] text-slate-600">Включите на обоих компьютерах, если камеры не видят друг друга через VPN или мобильный интернет.</div>
+          </div>
+        </label>
         <div>
           <label class="block font-bold text-slate-600 mb-1">Резервная ссылка на звонок (Яндекс Телемост)</label>
           <div class="flex gap-1.5">
@@ -1063,11 +1070,12 @@
       notes: {},
       chat: {},
       backupCallUrl: '',
-      customWsUrl: ''
+      customWsUrl: '',
+      videoRelayMode: false
     };
 
     // ==================== TRIPLE-ACTIVE CROSS-WIFI SYNC V10 (P2P + EMQX 8084 + HiveMQ 8884 + Eclipse 443) ====================
-    const SYNC_VERSION = 'v12';
+    const SYNC_VERSION = 'v13';
     const DEFAULT_SYNC_WS_URL = 'https://englishspace-sync-default-rtdb.europe-west1.firebasedatabase.app';
     const MQTT_BROKERS = [
       { id: 'emqx', name: 'EMQX (8084)', url: 'wss://broker.emqx.io:8084/mqtt' },
@@ -1426,7 +1434,8 @@
           vocab: state.vocab,
           notes: state.notes,
           backupCallUrl: state.backupCallUrl,
-          customWsUrl: state.customWsUrl
+          customWsUrl: state.customWsUrl,
+          videoRelayMode: state.videoRelayMode
         }));
       } catch (e) {}
     }
@@ -1448,6 +1457,7 @@
           if (parsed.notes) state.notes = parsed.notes;
           if (parsed.backupCallUrl) state.backupCallUrl = parsed.backupCallUrl;
           if (parsed.customWsUrl) state.customWsUrl = parsed.customWsUrl;
+          if (typeof parsed.videoRelayMode === 'boolean') state.videoRelayMode = parsed.videoRelayMode;
         }
       } catch (e) {}
       initStudentsList();
@@ -2092,6 +2102,8 @@
       document.getElementById('backupCallUrlInput').value = state.backupCallUrl || '';
       const wsInp = document.getElementById('customWsUrlInput');
       if (wsInp) wsInp.value = getActiveCustomWsUrl();
+      const relayChk = document.getElementById('videoRelayToggle');
+      if (relayChk) relayChk.checked = !!state.videoRelayMode;
 
       const catalog = getFullCatalog();
       if (initialLessonId && catalog.some(l => l.id === initialLessonId)) {
@@ -3066,9 +3078,13 @@
       };
     }
 
+    function getVdoNetworkParams() {
+      return state.videoRelayMode ? '&relay&tcp' : '&autorelay';
+    }
+
     function getLocalPushUrl() {
       const { myPushId } = getVideoStreamIds();
-      return `https://vdo.ninja/?push=${encodeURIComponent(myPushId)}&webcam&autostart&cleanoutput&denoise&autogain&hideheader&transparent&cover&ln=ru`;
+      return `https://vdo.ninja/?push=${encodeURIComponent(myPushId)}&webcam&autostart&cleanoutput&denoise&autogain&hideheader&transparent&cover&ln=ru${getVdoNetworkParams()}`;
     }
 
     function getLocalScreenPushUrl() {
@@ -3078,7 +3094,7 @@
 
     function getRemoteViewUrl() {
       const { partnerViewId } = getVideoStreamIds();
-      return `https://vdo.ninja/?view=${encodeURIComponent(partnerViewId)}&autoplay&cleanoutput&transparent&cover&ln=ru`;
+      return `https://vdo.ninja/?view=${encodeURIComponent(partnerViewId)}&autoplay&cleanoutput&transparent&cover&ln=ru${getVdoNetworkParams()}`;
     }
 
     function updateMediaButtonsUI() {
@@ -4093,6 +4109,15 @@
     });
 
     document.getElementById('openCallSettingsBtn').addEventListener('click', () => document.getElementById('callSettingsModal').classList.remove('hidden'));
+    document.getElementById('videoRelayToggle').addEventListener('change', (e) => {
+      state.videoRelayMode = !!e.target.checked;
+      saveState();
+      if (state.videoActive) {
+        stopVideoCall(false);
+        setTimeout(() => startVideoCall(), 250);
+      }
+      showToast(state.videoRelayMode ? 'Включён режим TURN TCP 443 для видео' : 'Включён авто-режим видео (AutoRelay)', 'success');
+    });
     document.getElementById('saveCustomWsBtn').addEventListener('click', () => {
       const rawUrl = (document.getElementById('customWsUrlInput').value || '').trim();
       if (rawUrl && !rawUrl.startsWith('https://') && !rawUrl.startsWith('wss://')) {
