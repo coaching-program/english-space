@@ -864,7 +864,7 @@
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="font-bold text-slate-700">Канал синхронизации</span>
-            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V13 Firebase + TURN Video</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V14 Firebase + Fixed Video</span>
           </div>
           <div id="roomIdDisplay" class="font-mono text-indigo-600 break-all">...</div>
           <div id="brokerStatusDisplay" class="text-[11px] text-slate-600 leading-relaxed">Статус: подключение...</div>
@@ -1075,7 +1075,7 @@
     };
 
     // ==================== TRIPLE-ACTIVE CROSS-WIFI SYNC V10 (P2P + EMQX 8084 + HiveMQ 8884 + Eclipse 443) ====================
-    const SYNC_VERSION = 'v13';
+    const SYNC_VERSION = 'v14';
     const DEFAULT_SYNC_WS_URL = 'https://englishspace-sync-default-rtdb.europe-west1.firebasedatabase.app';
     const MQTT_BROKERS = [
       { id: 'emqx', name: 'EMQX (8084)', url: 'wss://broker.emqx.io:8084/mqtt' },
@@ -3069,12 +3069,23 @@
     }
 
     // ==================== HD VIDEO CALL: PARTNER BIG + SELF PIP BOTTOM-LEFT (VDO.NINJA PUSH/VIEW) ====================
+    function shortRoomHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36).slice(0, 7);
+    }
+
     function getVideoStreamIds() {
-      const base = getRoomKey().slice(0, 48);
+      const rk = getRoomKey();
+      const stSlug = (state.studentId || 'rm').replace(/[^a-zA-Z0-9]/g, '').toLowerCase().slice(0, 8) || 'rm';
+      const suffix = `${stSlug}${shortRoomHash(rk)}`; // <= 15 chars, total stream ID <= 19 chars (strictly under VDO.Ninja 31-char limit!)
       const isTeacher = state.selectedRole === 'teacher';
       return {
-        myPushId: `${base}${isTeacher ? 'T' : 'S'}`,
-        partnerViewId: `${base}${isTeacher ? 'S' : 'T'}`
+        myPushId: `es${isTeacher ? 'T' : 'S'}${suffix}`,
+        partnerViewId: `es${isTeacher ? 'S' : 'T'}${suffix}`
       };
     }
 
