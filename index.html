@@ -265,8 +265,7 @@
           </div>
 
           <!-- BIG PARTNER VIDEO FRAME -->
-          <video id="remoteVideoEl" autoplay playsinline class="hidden w-full h-full object-cover bg-slate-900"></video>
-          <div id="videoConnStatusBadge" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 px-2.5 py-1 rounded-full bg-slate-950/80 text-amber-300 text-[11px] font-semibold backdrop-blur pointer-events-none text-center max-w-[90%]">Ожидание камеры собеседника...</div>
+          <iframe id="remoteVideoFrame" title="Видео собеседника" class="hidden w-full h-full border-0 bg-slate-900" allow="camera; microphone; fullscreen; display-capture; autoplay; speaker-selection"></iframe>
 
           <!-- Idle Placeholder when call is off -->
           <div id="videoIdlePlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
@@ -279,7 +278,7 @@
 
           <!-- SMALL SELF PIP SQUARE IN BOTTOM-LEFT CORNER -->
           <div id="localPipBox" class="hidden absolute bottom-3 left-3 w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border-2 border-white/80 shadow-2xl bg-slate-950 z-20">
-            <video id="localVideoEl" autoplay muted playsinline class="w-full h-full object-cover bg-slate-950 -scale-x-100"></video>
+            <iframe id="localVideoFrame" title="Моя камера" class="w-full h-full border-0 bg-slate-950" allow="camera; microphone; display-capture; autoplay"></iframe>
             <div id="localPipLabel" class="absolute bottom-1 left-1.5 px-1.5 py-0.5 rounded-md bg-slate-950/75 text-white text-[10px] font-bold pointer-events-none">Вы</div>
           </div>
         </div>
@@ -865,7 +864,7 @@
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="font-bold text-slate-700">Канал синхронизации</span>
-            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V15 Native WebRTC + Firebase</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V13 Firebase + TURN Video</span>
           </div>
           <div id="roomIdDisplay" class="font-mono text-indigo-600 break-all">...</div>
           <div id="brokerStatusDisplay" class="text-[11px] text-slate-600 leading-relaxed">Статус: подключение...</div>
@@ -880,10 +879,13 @@
           </div>
           <div class="text-[10px] text-slate-400 mt-1">Адрес автоматически добавится в ссылку для ученика (кнопка «Ссылка»).</div>
         </div>
-        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-800">
-          <div class="font-bold">Видеосвязь V15: прямой WebRTC через ваш Firebase</div>
-          <div id="videoIceDiag" class="mt-0.5 text-emerald-700">Статус видео: не запущено</div>
-        </div>
+        <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-amber-50 border border-amber-200 cursor-pointer">
+          <input id="videoRelayToggle" type="checkbox" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500">
+          <div>
+            <div class="font-bold text-slate-800">Режим для разных сетей / мобильного интернета (TURN TCP 443)</div>
+            <div class="text-[11px] text-slate-600">Включите на обоих компьютерах, если камеры не видят друг друга через VPN или мобильный интернет.</div>
+          </div>
+        </label>
         <div>
           <label class="block font-bold text-slate-600 mb-1">Резервная ссылка на звонок (Яндекс Телемост)</label>
           <div class="flex gap-1.5">
@@ -1073,7 +1075,7 @@
     };
 
     // ==================== TRIPLE-ACTIVE CROSS-WIFI SYNC V10 (P2P + EMQX 8084 + HiveMQ 8884 + Eclipse 443) ====================
-    const SYNC_VERSION = 'v15';
+    const SYNC_VERSION = 'v13';
     const DEFAULT_SYNC_WS_URL = 'https://englishspace-sync-default-rtdb.europe-west1.firebasedatabase.app';
     const MQTT_BROKERS = [
       { id: 'emqx', name: 'EMQX (8084)', url: 'wss://broker.emqx.io:8084/mqtt' },
@@ -2100,7 +2102,8 @@
       document.getElementById('backupCallUrlInput').value = state.backupCallUrl || '';
       const wsInp = document.getElementById('customWsUrlInput');
       if (wsInp) wsInp.value = getActiveCustomWsUrl();
-
+      const relayChk = document.getElementById('videoRelayToggle');
+      if (relayChk) relayChk.checked = !!state.videoRelayMode;
 
       const catalog = getFullCatalog();
       if (initialLessonId && catalog.some(l => l.id === initialLessonId)) {
@@ -2972,11 +2975,6 @@
         return;
       }
 
-      if (data.type && data.type.startsWith('vid_')) {
-        await handleIncomingVideoSignal(data);
-        return;
-      }
-
       if (data.type === 'call_invite') {
         if (!state.videoActive) {
           showIncomingCallBanner(data.from || 'Партнёр');
@@ -3070,32 +3068,33 @@
       }
     }
 
-    // ==================== NATIVE WEBRTC HD VIDEO + AUDIO + SCREEN SHARE OVER FIREBASE ====================
-    let videoPc = null;
-    let localMediaStream = null;
-    let screenMediaStream = null;
-    let pendingVideoIce = [];
-    let isCreatingVideoOffer = false;
+    // ==================== HD VIDEO CALL: PARTNER BIG + SELF PIP BOTTOM-LEFT (VDO.NINJA PUSH/VIEW) ====================
+    function getVideoStreamIds() {
+      const base = getRoomKey().slice(0, 48);
+      const isTeacher = state.selectedRole === 'teacher';
+      return {
+        myPushId: `${base}${isTeacher ? 'T' : 'S'}`,
+        partnerViewId: `${base}${isTeacher ? 'S' : 'T'}`
+      };
+    }
 
-    const VIDEO_ICE_SERVERS = [
-      { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' },
-      { urls: 'stun:stun2.l.google.com:19302' },
-      { urls: 'stun:stun3.l.google.com:19302' },
-      { urls: 'stun:stun4.l.google.com:19302' }
-    ];
+    function getVdoNetworkParams() {
+      return state.videoRelayMode ? '&relay&tcp' : '&autorelay';
+    }
 
-    function setVideoStatusOverlay(text, isConnected = false) {
-      const badge = document.getElementById('videoConnStatusBadge');
-      const diag = document.getElementById('videoIceDiag');
-      if (diag) diag.textContent = `Статус видео: ${text}`;
-      if (!badge) return;
-      if (!state.videoActive || isConnected) {
-        badge.classList.add('hidden');
-      } else {
-        badge.textContent = text;
-        badge.classList.remove('hidden');
-      }
+    function getLocalPushUrl() {
+      const { myPushId } = getVideoStreamIds();
+      return `https://vdo.ninja/?push=${encodeURIComponent(myPushId)}&webcam&autostart&cleanoutput&denoise&autogain&hideheader&transparent&cover&ln=ru${getVdoNetworkParams()}`;
+    }
+
+    function getLocalScreenPushUrl() {
+      const { myPushId } = getVideoStreamIds();
+      return `https://vdo.ninja/?push=${encodeURIComponent(myPushId)}&screenshare&autostart&cleanoutput&denoise&autogain&hideheader&transparent&ln=ru`;
+    }
+
+    function getRemoteViewUrl() {
+      const { partnerViewId } = getVideoStreamIds();
+      return `https://vdo.ninja/?view=${encodeURIComponent(partnerViewId)}&autoplay&cleanoutput&transparent&cover&ln=ru${getVdoNetworkParams()}`;
     }
 
     function updateMediaButtonsUI() {
@@ -3117,12 +3116,9 @@
     }
 
     function sendLocalVdoCommand(cmd) {
-      if (!localMediaStream) return;
-      if (typeof cmd.mic === 'boolean') {
-        localMediaStream.getAudioTracks().forEach(t => { t.enabled = cmd.mic; });
-      }
-      if (typeof cmd.camera === 'boolean') {
-        localMediaStream.getVideoTracks().forEach(t => { t.enabled = cmd.camera; });
+      const frame = document.getElementById('localVideoFrame');
+      if (frame && frame.contentWindow && state.videoActive) {
+        try { frame.contentWindow.postMessage(cmd, '*'); } catch (e) {}
       }
     }
 
@@ -3132,177 +3128,26 @@
       banner.classList.remove('hidden');
     }
 
-    function closeVideoPeerOnly() {
-      pendingVideoIce = [];
-      isCreatingVideoOffer = false;
-      if (videoPc) {
-        try { videoPc.ontrack = null; videoPc.onicecandidate = null; videoPc.oniceconnectionstatechange = null; videoPc.close(); } catch (e) {}
-        videoPc = null;
-      }
-      const remoteEl = document.getElementById('remoteVideoEl');
-      if (remoteEl) remoteEl.srcObject = null;
-    }
-
-    function ensureVideoPeer() {
-      closeVideoPeerOnly();
-      const pc = new RTCPeerConnection({ iceServers: VIDEO_ICE_SERVERS });
-      videoPc = pc;
-
-      const activeStream = state.screenOn && screenMediaStream ? screenMediaStream : localMediaStream;
-      if (localMediaStream) {
-        localMediaStream.getAudioTracks().forEach(track => pc.addTrack(track, localMediaStream));
-        const vTrack = (activeStream && activeStream.getVideoTracks()[0]) || localMediaStream.getVideoTracks()[0];
-        if (vTrack) pc.addTrack(vTrack, activeStream || localMediaStream);
-      }
-
-      pc.onicecandidate = (ev) => {
-        if (ev.candidate) {
-          sendFastSync({ type: 'vid_ice', candidate: ev.candidate });
-        }
-      };
-
-      pc.ontrack = (ev) => {
-        const remoteEl = document.getElementById('remoteVideoEl');
-        if (!remoteEl) return;
-        const stream = (ev.streams && ev.streams[0]) || new MediaStream([ev.track]);
-        if (remoteEl.srcObject !== stream) {
-          remoteEl.srcObject = stream;
-        }
-        remoteEl.muted = false;
-        remoteEl.play().catch(() => {});
-        setVideoStatusOverlay('Подключено (HD)', true);
-      };
-
-      pc.oniceconnectionstatechange = () => {
-        if (!videoPc) return;
-        const st = videoPc.iceConnectionState;
-        if (st === 'connected' || st === 'completed') {
-          setVideoStatusOverlay('Подключено (HD)', true);
-        } else if (st === 'checking') {
-          setVideoStatusOverlay('Соединение камер...', false);
-        } else if (st === 'disconnected') {
-          setVideoStatusOverlay('Восстановление видео...', false);
-        } else if (st === 'failed') {
-          setVideoStatusOverlay('Сеть блокирует прямое видео - выключите VPN или откройте Телемост', false);
-        }
-      };
-
-      return pc;
-    }
-
-    async function startTeacherVideoOffer() {
-      if (state.selectedRole !== 'teacher' || !state.videoActive || !localMediaStream || isCreatingVideoOffer) return;
-      isCreatingVideoOffer = true;
-      setVideoStatusOverlay('Подключение к собеседнику...', false);
-      try {
-        const pc = ensureVideoPeer();
-        const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
-        await pc.setLocalDescription(offer);
-        sendFastSync({ type: 'vid_offer', sdp: offer });
-      } catch (e) {
-        setVideoStatusOverlay('Ошибка запуска звонка', false);
-      } finally {
-        isCreatingVideoOffer = false;
-      }
-    }
-
-    async function handleIncomingVideoSignal(data) {
-      if (data.type === 'vid_ready') {
-        if (!state.videoActive) return;
-        if (state.selectedRole === 'teacher') {
-          await startTeacherVideoOffer();
-        } else if (!data.reply) {
-          sendFastSync({ type: 'vid_ready', role: 'student', reply: true });
-        }
-        return;
-      }
-      if (data.type === 'vid_offer' && state.selectedRole === 'student') {
-        if (!state.videoActive || !localMediaStream) return;
-        setVideoStatusOverlay('Подключение к учителю...', false);
-        try {
-          const pc = ensureVideoPeer();
-          await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
-          for (const c of pendingVideoIce) {
-            try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (e) {}
-          }
-          pendingVideoIce = [];
-          const ans = await pc.createAnswer();
-          await pc.setLocalDescription(ans);
-          sendFastSync({ type: 'vid_answer', sdp: ans });
-        } catch (e) {}
-        return;
-      }
-      if (data.type === 'vid_answer' && state.selectedRole === 'teacher' && videoPc) {
-        try {
-          await videoPc.setRemoteDescription(new RTCSessionDescription(data.sdp));
-          for (const c of pendingVideoIce) {
-            try { await videoPc.addIceCandidate(new RTCIceCandidate(c)); } catch (e) {}
-          }
-          pendingVideoIce = [];
-        } catch (e) {}
-        return;
-      }
-      if (data.type === 'vid_ice' && data.candidate) {
-        if (videoPc && videoPc.remoteDescription) {
-          try { await videoPc.addIceCandidate(new RTCIceCandidate(data.candidate)); } catch (e) {}
-        } else {
-          pendingVideoIce.push(data.candidate);
-        }
-        return;
-      }
-      if (data.type === 'vid_bye') {
-        closeVideoPeerOnly();
-        if (state.videoActive) setVideoStatusOverlay('Собеседник отключил камеру', false);
-      }
-    }
-
-    async function startVideoCall() {
-      const remoteEl = document.getElementById('remoteVideoEl');
-      const localEl = document.getElementById('localVideoEl');
+    function startVideoCall() {
+      const remoteFrame = document.getElementById('remoteVideoFrame');
+      const localFrame = document.getElementById('localVideoFrame');
       const localPip = document.getElementById('localPipBox');
       const placeholder = document.getElementById('videoIdlePlaceholder');
       const btn = document.getElementById('startCallBtn');
       const label = document.getElementById('startCallLabel');
 
-      try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast('Браузер не поддерживает доступ к камере', 'error');
-          return;
-        }
-        try {
-          localMediaStream = await navigator.mediaDevices.getUserMedia({
-            video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
-            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-          });
-        } catch (err1) {
-          try {
-            localMediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-          } catch (err2) {
-            localMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            showToast('Камера не найдена - подключён только микрофон', 'info');
-          }
-        }
-      } catch (e) {
-        showToast('Разрешите доступ к камере и микрофону в браузере', 'error');
-        return;
-      }
-
       state.videoActive = true;
       state.micOn = true;
       state.camOn = true;
-      state.screenOn = false;
       updateMediaButtonsUI();
 
-      localEl.srcObject = localMediaStream;
-      localEl.muted = true;
-      localEl.play().catch(() => {});
-
-      remoteEl.classList.remove('hidden');
+      remoteFrame.src = getRemoteViewUrl();
+      localFrame.src = getLocalPushUrl();
+      remoteFrame.classList.remove('hidden');
       localPip.classList.remove('hidden');
       placeholder.classList.add('hidden');
       document.getElementById('incomingCallBanner').classList.add('hidden');
       document.getElementById('callQualityTag').classList.remove('hidden');
-      setVideoStatusOverlay('Ожидание камеры собеседника...', false);
 
       btn.className = 'flex-1 py-2 px-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors';
       label.textContent = 'Завершить звонок';
@@ -3310,43 +3155,33 @@
       const curSt = getStudentById(state.studentId);
       const myName = state.selectedRole === 'teacher' ? 'Евгений' : getStudentShortName(curSt);
       sendFastSync({ type: 'call_invite', from: myName });
-      sendFastSync({ type: 'vid_ready', role: state.selectedRole });
-      showToast('Камера и микрофон включены', 'success');
+      showToast('Камера и видеосвязь запущены', 'success');
     }
 
     function stopVideoCall(notify = true) {
-      const remoteEl = document.getElementById('remoteVideoEl');
-      const localEl = document.getElementById('localVideoEl');
+      const remoteFrame = document.getElementById('remoteVideoFrame');
+      const localFrame = document.getElementById('localVideoFrame');
       const localPip = document.getElementById('localPipBox');
       const placeholder = document.getElementById('videoIdlePlaceholder');
       const btn = document.getElementById('startCallBtn');
       const label = document.getElementById('startCallLabel');
 
-      if (state.videoActive) sendFastSync({ type: 'vid_bye' });
+      sendLocalVdoCommand({ close: true });
+      try { if (remoteFrame && remoteFrame.contentWindow) remoteFrame.contentWindow.postMessage({ close: true }, '*'); } catch (e) {}
+
       if (state.screenOn) sendFastSync({ type: 'screen_share', active: false });
-
-      closeVideoPeerOnly();
-      if (localMediaStream) {
-        localMediaStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
-        localMediaStream = null;
-      }
-      if (screenMediaStream) {
-        screenMediaStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
-        screenMediaStream = null;
-      }
-
       state.videoActive = false;
       state.micOn = true;
       state.camOn = true;
       state.screenOn = false;
       updateMediaButtonsUI();
 
-      if (localEl) localEl.srcObject = null;
-      if (remoteEl) { remoteEl.srcObject = null; remoteEl.classList.add('hidden'); }
+      remoteFrame.src = 'about:blank';
+      localFrame.src = 'about:blank';
+      remoteFrame.classList.add('hidden');
       localPip.classList.add('hidden');
       placeholder.classList.remove('hidden');
       document.getElementById('callQualityTag').classList.add('hidden');
-      setVideoStatusOverlay('не запущено', false);
 
       btn.className = 'flex-1 py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors';
       label.textContent = 'Включить видеосвязь';
@@ -4078,49 +3913,21 @@
       state.camOn = !state.camOn; sendLocalVdoCommand({ camera: state.camOn }); updateMediaButtonsUI();
       showToast(state.camOn ? 'Камера включена' : 'Камера выключена');
     });
-    document.getElementById('toggleScreenBtn').addEventListener('click', async () => {
-      if (!state.videoActive || !localMediaStream) {
-        showToast('Сначала нажмите «Включить видеосвязь»', 'info');
-        return;
-      }
-      const btn = document.getElementById('toggleScreenBtn');
-      const localEl = document.getElementById('localVideoEl');
+    document.getElementById('toggleScreenBtn').addEventListener('click', () => {
       const curSt = getStudentById(state.studentId);
       const myName = state.selectedRole === 'teacher' ? 'Евгений' : getStudentShortName(curSt);
-
-      if (!state.screenOn) {
-        try {
-          screenMediaStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-          const screenTrack = screenMediaStream.getVideoTracks()[0];
-          state.screenOn = true;
-          if (videoPc) {
-            const sender = videoPc.getSenders().find(s => s.track && s.track.kind === 'video');
-            if (sender) await sender.replaceTrack(screenTrack);
-          }
-          if (localEl) { localEl.srcObject = screenMediaStream; localEl.classList.remove('-scale-x-100'); }
-          btn.className = 'p-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition-colors';
-          sendFastSync({ type: 'screen_share', active: true, from: myName });
-          showToast('Демонстрация экрана включена', 'success');
-          screenTrack.onended = () => { if (state.screenOn) document.getElementById('toggleScreenBtn').click(); };
-        } catch (e) {
-          showToast('Демонстрация экрана отменена', 'info');
-        }
-      } else {
-        state.screenOn = false;
-        if (screenMediaStream) {
-          screenMediaStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
-          screenMediaStream = null;
-        }
-        const camTrack = localMediaStream.getVideoTracks()[0];
-        if (videoPc && camTrack) {
-          const sender = videoPc.getSenders().find(s => s.track && s.track.kind === 'video');
-          if (sender) await sender.replaceTrack(camTrack);
-        }
-        if (localEl) { localEl.srcObject = localMediaStream; localEl.classList.add('-scale-x-100'); }
-        btn.className = 'p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition-colors';
-        sendFastSync({ type: 'screen_share', active: false, from: myName });
-        showToast('Возврат к веб-камере', 'info');
+      if (!state.videoActive) {
+        startVideoCall();
       }
+      state.screenOn = !state.screenOn;
+      const localFrame = document.getElementById('localVideoFrame');
+      sendLocalVdoCommand({ close: true });
+      setTimeout(() => {
+        localFrame.src = state.screenOn ? getLocalScreenPushUrl() : getLocalPushUrl();
+      }, 150);
+      updateMediaButtonsUI();
+      sendFastSync({ type: 'screen_share', active: state.screenOn, from: myName });
+      showToast(state.screenOn ? '🖥️ Выберите экран или окно для показа' : '🎥 Возврат на веб-камеру', 'info');
     });
 
     document.getElementById('toggleWideVideoBtn').addEventListener('click', () => {
@@ -4152,7 +3959,7 @@
       if (voiceRecorder && voiceRecorder.state === 'recording') voiceRecorder.stop();
     });
 
-    document.getElementById('openVideoNewTabBtn').addEventListener('click', () => window.open((state.backupCallUrl && state.backupCallUrl.startsWith('https://')) ? state.backupCallUrl : 'https://telemost.yandex.ru/', '_blank', 'noopener,noreferrer'));
+    document.getElementById('openVideoNewTabBtn').addEventListener('click', () => window.open(getRemoteViewUrl(), '_blank', 'noopener,noreferrer'));
 
     document.getElementById('stCountry').addEventListener('change', (e) => {
       const country = e.target.value;
@@ -4302,7 +4109,15 @@
     });
 
     document.getElementById('openCallSettingsBtn').addEventListener('click', () => document.getElementById('callSettingsModal').classList.remove('hidden'));
-
+    document.getElementById('videoRelayToggle').addEventListener('change', (e) => {
+      state.videoRelayMode = !!e.target.checked;
+      saveState();
+      if (state.videoActive) {
+        stopVideoCall(false);
+        setTimeout(() => startVideoCall(), 250);
+      }
+      showToast(state.videoRelayMode ? 'Включён режим TURN TCP 443 для видео' : 'Включён авто-режим видео (AutoRelay)', 'success');
+    });
     document.getElementById('saveCustomWsBtn').addEventListener('click', () => {
       const rawUrl = (document.getElementById('customWsUrlInput').value || '').trim();
       if (rawUrl && !rawUrl.startsWith('https://') && !rawUrl.startsWith('wss://')) {
