@@ -869,7 +869,7 @@
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="font-bold text-slate-700">Канал синхронизации</span>
-            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V17 Firebase + TURN Video</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V18 Firebase + Full ScreenShare</span>
           </div>
           <div id="roomIdDisplay" class="font-mono text-indigo-600 break-all">...</div>
           <div id="brokerStatusDisplay" class="text-[11px] text-slate-600 leading-relaxed">Статус: подключение...</div>
@@ -1051,6 +1051,7 @@
       micOn: true,
       camOn: true,
       screenOn: false,
+      remoteScreenActive: false,
       wideVideo: false,
       lessonSessionActive: false,
       lessonStartedAt: null,
@@ -1080,7 +1081,7 @@
     };
 
     // ==================== TRIPLE-ACTIVE CROSS-WIFI SYNC V10 (P2P + EMQX 8084 + HiveMQ 8884 + Eclipse 443) ====================
-    const SYNC_VERSION = 'v17';
+    const SYNC_VERSION = 'v18';
     const DEFAULT_SYNC_WS_URL = 'https://englishspace-sync-default-rtdb.europe-west1.firebasedatabase.app';
     const MQTT_BROKERS = [
       { id: 'emqx', name: 'EMQX (8084)', url: 'wss://broker.emqx.io:8084/mqtt' },
@@ -3034,9 +3035,15 @@
       } else if (data.type === 'clear_draw') clearCanvas(false);
       else if (data.type === 'whiteboard') setWhiteboard(!!data.on, false);
       else if (data.type === 'screen_share') {
+        state.remoteScreenActive = !!data.active;
         const badge = document.getElementById('remoteScreenBadge');
         if (badge) badge.classList.toggle('hidden', !data.active);
-        if (data.active) showToast(`🖥️ ${data.from || 'Партнёр'} включил демонстрацию экрана`, 'success');
+        const remoteFrame = document.getElementById('remoteVideoFrame');
+        if (state.videoActive && remoteFrame) {
+          remoteFrame.src = getRemoteViewUrl(state.remoteScreenActive);
+        }
+        setWideVideoMode(state.remoteScreenActive);
+        if (data.active) showToast(`🖥️ ${data.from || 'Партнёр'} включил демонстрацию экрана (полный обзор)`, 'success');
         else showToast('Демонстрация экрана завершена');
       } else if (data.type === 'chat_file_meta') {
         incomingFileTransfers[data.fileId] = { meta: data, chunks: new Array(data.total), received: 0 };
@@ -3106,12 +3113,32 @@
 
     function getLocalScreenPushUrl() {
       const { myPushId } = getVideoStreamIds();
-      return `https://vdo.ninja/?push=${encodeURIComponent(myPushId)}&screenshare&autostart&cleanoutput&denoise&autogain&hideheader&transparent&cover&ln=ru${getVdoNetworkParams()}`;
+      return `https://vdo.ninja/?push=${encodeURIComponent(myPushId)}&screenshare&autostart&cleanoutput&denoise&autogain&hideheader&transparent&ln=ru${getVdoNetworkParams()}`;
     }
 
-    function getRemoteViewUrl() {
+    function getRemoteViewUrl(isScreenShare = false) {
       const { partnerViewId } = getVideoStreamIds();
-      return `https://vdo.ninja/?view=${encodeURIComponent(partnerViewId)}&autoplay&cleanoutput&transparent&cover&ln=ru${getVdoNetworkParams()}`;
+      const fitParam = isScreenShare ? '' : '&cover';
+      return `https://vdo.ninja/?view=${encodeURIComponent(partnerViewId)}&autoplay&cleanoutput&transparent${fitParam}&ln=ru${getVdoNetworkParams()}`;
+    }
+
+    function setWideVideoMode(enableWide) {
+      state.wideVideo = !!enableWide;
+      const panel = document.getElementById('leftVideoPanel');
+      const main = document.getElementById('lessonMainArea');
+      if (!panel || !main) return;
+      if (state.wideVideo) {
+        panel.classList.remove('md:w-1/3', 'md:max-w-[520px]');
+        panel.classList.add('md:w-[72%]', 'md:max-w-none');
+        main.classList.remove('md:w-2/3');
+        main.classList.add('md:w-[28%]');
+      } else {
+        panel.classList.remove('md:w-[72%]', 'md:w-3/5', 'md:max-w-none');
+        panel.classList.add('md:w-1/3', 'md:max-w-[520px]');
+        main.classList.remove('md:w-[28%]', 'md:w-2/5');
+        main.classList.add('md:w-2/3');
+      }
+      setTimeout(resizeCanvas, 240);
     }
 
     function updateMediaButtonsUI() {
@@ -3157,9 +3184,11 @@
       state.micOn = true;
       state.camOn = true;
       state.screenOn = false;
+      state.remoteScreenActive = false;
+      if (state.wideVideo) setWideVideoMode(false);
       updateMediaButtonsUI();
 
-      remoteFrame.src = getRemoteViewUrl();
+      remoteFrame.src = getRemoteViewUrl(state.remoteScreenActive);
       localFrame.src = getLocalPushUrl();
       remoteFrame.classList.remove('hidden');
       localPip.classList.remove('hidden');
@@ -3946,23 +3975,7 @@
       showToast(state.screenOn ? '🖥️ Выберите экран или окно для показа' : '🎥 Возврат на веб-камеру', 'info');
     });
 
-    document.getElementById('toggleWideVideoBtn').addEventListener('click', () => {
-      state.wideVideo = !state.wideVideo;
-      const panel = document.getElementById('leftVideoPanel');
-      const main = document.getElementById('lessonMainArea');
-      if (state.wideVideo) {
-        panel.classList.remove('md:w-1/3', 'md:max-w-[520px]');
-        panel.classList.add('md:w-3/5', 'md:max-w-none');
-        main.classList.remove('md:w-2/3');
-        main.classList.add('md:w-2/5');
-      } else {
-        panel.classList.remove('md:w-3/5', 'md:max-w-none');
-        panel.classList.add('md:w-1/3', 'md:max-w-[520px]');
-        main.classList.remove('md:w-2/5');
-        main.classList.add('md:w-2/3');
-      }
-      setTimeout(resizeCanvas, 240);
-    });
+    document.getElementById('toggleWideVideoBtn').addEventListener('click', () => setWideVideoMode(!state.wideVideo));
 
     document.getElementById('attachFileBtn').addEventListener('click', () => document.getElementById('chatFileInput').click());
     document.getElementById('chatFileInput').addEventListener('change', (e) => {
