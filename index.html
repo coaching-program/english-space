@@ -267,6 +267,7 @@
           <!-- BIG PARTNER VIDEO FRAME -->
           <video id="remoteVideoEl" autoplay playsinline class="hidden w-full h-full object-cover bg-slate-900"></video>
           <div id="videoConnStatusBadge" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 px-2.5 py-1 rounded-full bg-slate-950/80 text-amber-300 text-[11px] font-semibold backdrop-blur pointer-events-none text-center max-w-[90%]">Ожидание камеры собеседника...</div>
+          <button id="unmuteRemoteBtn" type="button" class="hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-2xl flex items-center gap-2 animate-pulse">🔊 Включить звук и видео собеседника</button>
 
           <!-- Idle Placeholder when call is off -->
           <div id="videoIdlePlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
@@ -865,7 +866,7 @@
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="font-bold text-slate-700">Канал синхронизации</span>
-            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V15 Native WebRTC + Firebase</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V16 Native WebRTC + Audio Fix</span>
           </div>
           <div id="roomIdDisplay" class="font-mono text-indigo-600 break-all">...</div>
           <div id="brokerStatusDisplay" class="text-[11px] text-slate-600 leading-relaxed">Статус: подключение...</div>
@@ -1073,7 +1074,7 @@
     };
 
     // ==================== TRIPLE-ACTIVE CROSS-WIFI SYNC V10 (P2P + EMQX 8084 + HiveMQ 8884 + Eclipse 443) ====================
-    const SYNC_VERSION = 'v15';
+    const SYNC_VERSION = 'v16';
     const DEFAULT_SYNC_WS_URL = 'https://englishspace-sync-default-rtdb.europe-west1.firebasedatabase.app';
     const MQTT_BROKERS = [
       { id: 'emqx', name: 'EMQX (8084)', url: 'wss://broker.emqx.io:8084/mqtt' },
@@ -3073,6 +3074,7 @@
     // ==================== NATIVE WEBRTC HD VIDEO + AUDIO + SCREEN SHARE OVER FIREBASE ====================
     let videoPc = null;
     let localMediaStream = null;
+    let remoteMediaStream = null;
     let screenMediaStream = null;
     let pendingVideoIce = [];
     let isCreatingVideoOffer = false;
@@ -3139,8 +3141,34 @@
         try { videoPc.ontrack = null; videoPc.onicecandidate = null; videoPc.oniceconnectionstatechange = null; videoPc.close(); } catch (e) {}
         videoPc = null;
       }
+      remoteMediaStream = null;
       const remoteEl = document.getElementById('remoteVideoEl');
       if (remoteEl) remoteEl.srcObject = null;
+      const unmuteBtn = document.getElementById('unmuteRemoteBtn');
+      if (unmuteBtn) unmuteBtn.classList.add('hidden');
+    }
+
+    function playRemoteVideoSafely() {
+      const remoteEl = document.getElementById('remoteVideoEl');
+      const unmuteBtn = document.getElementById('unmuteRemoteBtn');
+      if (!remoteEl || !remoteMediaStream) return;
+      if (remoteEl.srcObject !== remoteMediaStream) {
+        remoteEl.srcObject = remoteMediaStream;
+      }
+      remoteEl.classList.remove('hidden');
+      remoteEl.muted = false;
+      remoteEl.volume = 1.0;
+      const p = remoteEl.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          if (unmuteBtn) unmuteBtn.classList.add('hidden');
+        }).catch(() => {
+          // Browser blocked unmuted autoplay: immediately start muted so VIDEO appears right away, and show 1-click unmute button
+          remoteEl.muted = true;
+          remoteEl.play().catch(() => {});
+          if (unmuteBtn) unmuteBtn.classList.remove('hidden');
+        });
+      }
     }
 
     function ensureVideoPeer() {
@@ -3161,16 +3189,24 @@
         }
       };
 
+      remoteMediaStream = new MediaStream();
       pc.ontrack = (ev) => {
-        const remoteEl = document.getElementById('remoteVideoEl');
-        if (!remoteEl) return;
-        const stream = (ev.streams && ev.streams[0]) || new MediaStream([ev.track]);
-        if (remoteEl.srcObject !== stream) {
-          remoteEl.srcObject = stream;
+        if (!remoteMediaStream) remoteMediaStream = new MediaStream();
+        if (ev.streams && ev.streams[0]) {
+          ev.streams[0].getTracks().forEach(t => {
+            if (!remoteMediaStream.getTracks().some(existing => existing.id === t.id)) {
+              remoteMediaStream.addTrack(t);
+            }
+          });
+        } else if (ev.track) {
+          if (!remoteMediaStream.getTracks().some(existing => existing.id === ev.track.id)) {
+            remoteMediaStream.addTrack(ev.track);
+          }
         }
-        remoteEl.muted = false;
-        remoteEl.play().catch(() => {});
-        setVideoStatusOverlay('Подключено (HD)', true);
+        playRemoteVideoSafely();
+        const vCnt = remoteMediaStream.getVideoTracks().length;
+        const aCnt = remoteMediaStream.getAudioTracks().length;
+        setVideoStatusOverlay(`Подключено (HD) • Видео: ${vCnt}, Звук: ${aCnt}`, vCnt > 0 || aCnt > 0);
       };
 
       pc.oniceconnectionstatechange = () => {
@@ -3298,6 +3334,7 @@
       localEl.play().catch(() => {});
 
       remoteEl.classList.remove('hidden');
+      remoteEl.muted = false;
       localPip.classList.remove('hidden');
       placeholder.classList.add('hidden');
       document.getElementById('incomingCallBanner').classList.add('hidden');
@@ -4152,6 +4189,15 @@
       if (voiceRecorder && voiceRecorder.state === 'recording') voiceRecorder.stop();
     });
 
+    document.getElementById('unmuteRemoteBtn').addEventListener('click', () => {
+      const remoteEl = document.getElementById('remoteVideoEl');
+      if (remoteEl) {
+        remoteEl.muted = false;
+        remoteEl.volume = 1.0;
+        remoteEl.play().catch(() => {});
+      }
+      document.getElementById('unmuteRemoteBtn').classList.add('hidden');
+    });
     document.getElementById('openVideoNewTabBtn').addEventListener('click', () => window.open((state.backupCallUrl && state.backupCallUrl.startsWith('https://')) ? state.backupCallUrl : 'https://telemost.yandex.ru/', '_blank', 'noopener,noreferrer'));
 
     document.getElementById('stCountry').addEventListener('change', (e) => {
