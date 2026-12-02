@@ -1,0 +1,21 @@
+openapi: 3.0.0
+info:
+  title: EnglishSpace Sync WebSocket
+  version: 1.0.0
+paths:
+  /ws:
+    x-yc-apigateway-websocket-connect:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: ЗАМЕНИТЕ_НА_ID_ФУНКЦИИ
+        service_account_id: ЗАМЕНИТЕ_НА_ID_СЕРВИСНОГО_АККАУНТА
+    x-yc-apigateway-websocket-message:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: ЗАМЕНИТЕ_НА_ID_ФУНКЦИИ
+        service_account_id: ЗАМЕНИТЕ_НА_ID_СЕРВИСНОГО_АККАУНТА
+    x-yc-apigateway-websocket-disconnect:
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: ЗАМЕНИТЕ_НА_ID_ФУНКЦИИ
+        service_account_id: ЗАМЕНИТЕ_НА_ID_СЕРВИСНОГО_АККАУНТА
