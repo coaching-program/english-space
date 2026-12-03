@@ -887,7 +887,7 @@
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="font-bold text-slate-700">Канал синхронизации</span>
-            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V27 Full Studio Voice (All Words + Stories)</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V28 Studio Voice + Fixed Chat Links</span>
           </div>
           <div id="roomIdDisplay" class="font-mono text-indigo-600 break-all">...</div>
           <div id="brokerStatusDisplay" class="text-[11px] text-slate-600 leading-relaxed">Статус: подключение...</div>
@@ -1100,7 +1100,7 @@
     };
 
     // ==================== TRIPLE-ACTIVE CROSS-WIFI SYNC V10 (P2P + EMQX 8084 + HiveMQ 8884 + Eclipse 443) ====================
-    const SYNC_VERSION = 'v27';
+    const SYNC_VERSION = 'v28';
     const DEFAULT_SYNC_WS_URL = 'https://englishspace-sync-default-rtdb.europe-west1.firebasedatabase.app';
     const MQTT_BROKERS = [
       { id: 'emqx', name: 'EMQX (8084)', url: 'wss://broker.emqx.io:8084/mqtt' },
@@ -3668,7 +3668,7 @@
 
     function linkifyChatText(rawText, isMe) {
       const safe = escapeHtml(rawText || '');
-      const urlRe = new RegExp('https?://[^\s<>"]+', 'gi');
+      const urlRe = new RegExp('https?://[^\\s<>"]+', 'gi');
       return safe.replace(urlRe, (url) => {
         const cleanUrl = url.replace(/[.,!?;:)]+$/, '');
         const trailing = url.slice(cleanUrl.length);
