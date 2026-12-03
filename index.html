@@ -80,6 +80,7 @@
   </style>
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col">
+  <audio id="esNaturalAudioPlayer" referrerpolicy="no-referrer" preload="none" class="hidden"></audio>
 
   <!-- ==================== 1. ENTRY / STUDENTS & ADMIN SCREEN ==================== -->
   <div id="entryScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-indigo-50 via-white to-sky-50 flex flex-col items-center p-4 sm:p-8 overflow-y-auto">
@@ -886,7 +887,7 @@
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="font-bold text-slate-700">Канал синхронизации</span>
-            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V20 Clean Controls + Audio</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V22 Natural Human Voice All OS</span>
           </div>
           <div id="roomIdDisplay" class="font-mono text-indigo-600 break-all">...</div>
           <div id="brokerStatusDisplay" class="text-[11px] text-slate-600 leading-relaxed">Статус: подключение...</div>
@@ -1099,7 +1100,7 @@
     };
 
     // ==================== TRIPLE-ACTIVE CROSS-WIFI SYNC V10 (P2P + EMQX 8084 + HiveMQ 8884 + Eclipse 443) ====================
-    const SYNC_VERSION = 'v20';
+    const SYNC_VERSION = 'v22';
     const DEFAULT_SYNC_WS_URL = 'https://englishspace-sync-default-rtdb.europe-west1.firebasedatabase.app';
     const MQTT_BROKERS = [
       { id: 'emqx', name: 'EMQX (8084)', url: 'wss://broker.emqx.io:8084/mqtt' },
@@ -1234,21 +1235,113 @@
       } catch (e) {}
     }
 
+    let naturalAudioWatchdog = null;
+    let naturalAudioPlayId = 0;
+
+    function playNaturalHumanVoice(cleanText, onStartCb, onEndCb, onFallbackCb) {
+      const player = document.getElementById('esNaturalAudioPlayer');
+      const shortText = String(cleanText || '').trim().slice(0, 190);
+      if (!player || !shortText) {
+        if (onFallbackCb) onFallbackCb();
+        return;
+      }
+      const playId = ++naturalAudioPlayId;
+      clearTimeout(naturalAudioWatchdog);
+      try { player.pause(); player.currentTime = 0; } catch (e) {}
+
+      const sources = [
+        `https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=en-US&client=gtx&q=${encodeURIComponent(shortText)}`,
+        `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(shortText)}&type=2`
+      ];
+      let srcIdx = 0;
+      let started = false;
+
+      const tryNext = () => {
+        if (playId !== naturalAudioPlayId) return;
+        clearTimeout(naturalAudioWatchdog);
+        if (srcIdx >= sources.length) {
+          if (onFallbackCb) onFallbackCb();
+          return;
+        }
+        const url = sources[srcIdx++];
+        player.onplaying = () => {
+          if (playId !== naturalAudioPlayId) return;
+          started = true;
+          clearTimeout(naturalAudioWatchdog);
+          if (onStartCb) try { onStartCb(); } catch (e) {}
+        };
+        player.onended = () => {
+          if (playId !== naturalAudioPlayId) return;
+          clearTimeout(naturalAudioWatchdog);
+          if (onEndCb) try { onEndCb(); } catch (e) {}
+        };
+        player.onerror = () => {
+          if (playId !== naturalAudioPlayId) return;
+          if (!started) tryNext();
+        };
+        player.src = url;
+        naturalAudioWatchdog = setTimeout(() => {
+          if (playId === naturalAudioPlayId && !started) {
+            try { player.pause(); } catch (e) {}
+            tryNext();
+          }
+        }, 1300);
+        const p = player.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            if (playId === naturalAudioPlayId && !started) tryNext();
+          });
+        }
+      };
+
+      tryNext();
+    }
+
     function speakEnglish(text, broadcast = false) {
-      if (!('speechSynthesis' in window) || !text) return;
+      if (!text) return;
       clearTimeout(platformTtsWatchdog); clearTimeout(platformTtsDelay);
       const cleanText = String(text).replace(/[^a-zA-Z0-9\s'.,!?-]/g, '').trim();
       if (!cleanText) return;
       if (broadcast && state.syncEnabled) sendFastSync({ type: 'vocab_speak', text: cleanText });
-      let needCancel = false;
-      try { needCancel = !!(window.speechSynthesis.speaking || window.speechSynthesis.pending); if (needCancel) window.speechSynthesis.cancel(); } catch (e) {}
-      platformTtsDelay = setTimeout(() => executePlatformSpeak(cleanText, {}), needCancel ? 35 : 5);
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      playNaturalHumanVoice(cleanText, null, null, () => {
+        if ('speechSynthesis' in window) executePlatformSpeak(cleanText, {});
+      });
     }
 
     function patchIframeSpeechForInstantPlayback(win) {
       try {
-        if (!win || !('speechSynthesis' in win) || typeof win.openVoicePicker === 'function') return;
-        win.getBestUsVoice = () => pickBestHumanEnglishVoice(win.speechSynthesis.getVoices());
+        if (!win || !('speechSynthesis' in win)) return;
+        if (win.__esNaturalSpeechPatched) return;
+        win.__esNaturalSpeechPatched = true;
+        const synth = win.speechSynthesis;
+        const origSpeak = synth.speak.bind(synth);
+        const origCancel = synth.cancel.bind(synth);
+        win.getBestUsVoice = () => pickBestHumanEnglishVoice(synth.getVoices());
+
+        synth.cancel = function() {
+          naturalAudioPlayId++;
+          clearTimeout(naturalAudioWatchdog);
+          const p = document.getElementById('esNaturalAudioPlayer');
+          if (p) { try { p.pause(); } catch (e) {} }
+          try { origCancel(); } catch (e) {}
+        };
+
+        synth.speak = function(utt) {
+          if (!utt || typeof utt.text !== 'string') return origSpeak(utt);
+          if (utt.volume === 0) return origSpeak(utt);
+          const lang = String(utt.lang || 'en-US').toLowerCase();
+          if (lang && lang.indexOf('en') !== 0) return origSpeak(utt);
+          const cleanText = utt.text.replace(/[^a-zA-Z0-9\s'.,!?-]/g, '').trim();
+          if (!cleanText) return origSpeak(utt);
+
+          playNaturalHumanVoice(
+            cleanText,
+            () => { if (typeof utt.onstart === 'function') utt.onstart(); },
+            () => { if (typeof utt.onend === 'function') utt.onend(); },
+            () => { try { origSpeak(utt); } catch (e) {} }
+          );
+        };
       } catch (e) {}
     }
 
@@ -3447,6 +3540,20 @@
       return (bytes / (1024 * 1024)).toFixed(1) + ' МБ';
     }
 
+    function linkifyChatText(rawText, isMe) {
+      const safe = escapeHtml(rawText || '');
+      const urlRe = new RegExp('https?://[^\s<>"]+', 'gi');
+      return safe.replace(urlRe, (url) => {
+        const cleanUrl = url.replace(/[.,!?;:)]+$/, '');
+        const trailing = url.slice(cleanUrl.length);
+        const isTelemost = cleanUrl.toLowerCase().includes('telemost.yandex.ru');
+        if (isTelemost) {
+          return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-1 mb-0.5 px-3 py-1.5 rounded-xl ${isMe ? 'bg-white text-indigo-700 hover:bg-indigo-50' : 'bg-emerald-600 text-white hover:bg-emerald-700'} font-extrabold text-[11px] shadow-sm no-underline">📹 Открыть видеозвонок (Телемост) ↗</a>${trailing}`;
+        }
+        return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="underline font-bold break-all ${isMe ? 'text-amber-200 hover:text-white' : 'text-indigo-600 hover:text-indigo-800'}">${cleanUrl}</a>${trailing}`;
+      }).split('\n').join('<br>');
+    }
+
     function renderChat() {
       const list = state.chat[state.studentId] || [];
       const box = document.getElementById('chatMessages');
@@ -3505,7 +3612,7 @@
           <div class="px-3 py-2 rounded-2xl text-xs max-w-[90%] break-words ${
             isMe ? 'bg-indigo-600 text-white rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
           }">
-            ${m.text ? `<div>${escapeHtml(m.text)}</div>` : ''}
+            ${m.text ? `<div>${linkifyChatText(m.text, isMe)}</div>` : ''}
             ${mediaHtml}
           </div>
         `;
