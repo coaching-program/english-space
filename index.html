@@ -298,9 +298,7 @@
           <button id="toggleCamBtn" type="button" title="Вкл/выкл камеру" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition-colors">
             <i data-lucide="video" class="w-4 h-4"></i>
           </button>
-          <button id="unmuteSpeakerBtn" type="button" title="Включить звук собеседника (если браузер приглушил)" class="p-2 rounded-xl bg-slate-800 hover:bg-emerald-600 text-white transition-colors">
-            <i data-lucide="volume-2" class="w-4 h-4"></i>
-          </button>
+
           <button id="toggleScreenBtn" type="button" title="Демонстрация экрана (доступна учителю и ученику)" class="p-2 rounded-xl bg-slate-800 hover:bg-indigo-600 text-white transition-colors">
             <i data-lucide="monitor-up" class="w-4 h-4"></i>
           </button>
@@ -888,7 +886,7 @@
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="font-bold text-slate-700">Канал синхронизации</span>
-            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V19 Audio Fix + Fullscreen Lesson</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V20 Clean Controls + Audio</span>
           </div>
           <div id="roomIdDisplay" class="font-mono text-indigo-600 break-all">...</div>
           <div id="brokerStatusDisplay" class="text-[11px] text-slate-600 leading-relaxed">Статус: подключение...</div>
@@ -1101,7 +1099,7 @@
     };
 
     // ==================== TRIPLE-ACTIVE CROSS-WIFI SYNC V10 (P2P + EMQX 8084 + HiveMQ 8884 + Eclipse 443) ====================
-    const SYNC_VERSION = 'v19';
+    const SYNC_VERSION = 'v20';
     const DEFAULT_SYNC_WS_URL = 'https://englishspace-sync-default-rtdb.europe-west1.firebasedatabase.app';
     const MQTT_BROKERS = [
       { id: 'emqx', name: 'EMQX (8084)', url: 'wss://broker.emqx.io:8084/mqtt' },
@@ -3060,7 +3058,7 @@
         if (badge) badge.classList.toggle('hidden', !data.active);
         const remoteFrame = document.getElementById('remoteVideoFrame');
         if (state.videoActive && remoteFrame) {
-          remoteFrame.onload = () => setTimeout(unmuteRemoteSpeaker, 400);
+          remoteFrame.onload = () => { setTimeout(unmuteRemoteSpeaker, 500); setTimeout(unmuteRemoteSpeaker, 1500); setTimeout(unmuteRemoteSpeaker, 3000); };
       remoteFrame.src = getRemoteViewUrl(state.remoteScreenActive);
         }
         setWideVideoMode(state.remoteScreenActive);
@@ -3129,12 +3127,12 @@
 
     function getLocalPushUrl() {
       const { myPushId } = getVideoStreamIds();
-      return `https://vdo.ninja/?push=${encodeURIComponent(myPushId)}&webcam&autostart&cleanoutput&aec=1&echocancellation=1&denoise=1&autogain=1&mutespeaker&hideheader&transparent&cover&ln=ru${getVdoNetworkParams()}`;
+      return `https://vdo.ninja/?push=${encodeURIComponent(myPushId)}&webcam&autostart&cleanoutput&aec=1&denoise&autogain&hideheader&transparent&cover&ln=ru${getVdoNetworkParams()}`;
     }
 
     function getLocalScreenPushUrl() {
       const { myPushId } = getVideoStreamIds();
-      return `https://vdo.ninja/?push=${encodeURIComponent(myPushId)}&screenshare&autostart&cleanoutput&aec=1&echocancellation=1&denoise=1&autogain=1&mutespeaker&hideheader&transparent&ln=ru${getVdoNetworkParams()}`;
+      return `https://vdo.ninja/?push=${encodeURIComponent(myPushId)}&screenshare&autostart&cleanoutput&aec=1&denoise&autogain&hideheader&transparent&ln=ru${getVdoNetworkParams()}`;
     }
 
     function getRemoteViewUrl(isScreenShare = false) {
@@ -4041,10 +4039,7 @@
     document.getElementById('minimizeVideoBtn').addEventListener('click', () => setVideoMinimized(true));
     document.getElementById('restoreVideoBtn').addEventListener('click', () => setVideoMinimized(false));
     document.getElementById('minDockMicBtn').addEventListener('click', () => document.getElementById('toggleMicBtn').click());
-    document.getElementById('unmuteSpeakerBtn').addEventListener('click', () => {
-      unmuteRemoteSpeaker();
-      showToast('Звук собеседника включён (если тихо - кликните 1 раз по видео собеседника)', 'success');
-    });
+
 
     document.getElementById('attachFileBtn').addEventListener('click', () => document.getElementById('chatFileInput').click());
     document.getElementById('chatFileInput').addEventListener('change', (e) => {
