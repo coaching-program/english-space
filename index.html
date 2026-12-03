@@ -887,7 +887,7 @@
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="font-bold text-slate-700">Канал синхронизации</span>
-            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V22 Natural Human Voice All OS</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px]">V23 Single Studio US Voice</span>
           </div>
           <div id="roomIdDisplay" class="font-mono text-indigo-600 break-all">...</div>
           <div id="brokerStatusDisplay" class="text-[11px] text-slate-600 leading-relaxed">Статус: подключение...</div>
@@ -1100,7 +1100,7 @@
     };
 
     // ==================== TRIPLE-ACTIVE CROSS-WIFI SYNC V10 (P2P + EMQX 8084 + HiveMQ 8884 + Eclipse 443) ====================
-    const SYNC_VERSION = 'v22';
+    const SYNC_VERSION = 'v23';
     const DEFAULT_SYNC_WS_URL = 'https://englishspace-sync-default-rtdb.europe-west1.firebasedatabase.app';
     const MQTT_BROKERS = [
       { id: 'emqx', name: 'EMQX (8084)', url: 'wss://broker.emqx.io:8084/mqtt' },
@@ -1247,54 +1247,62 @@
       }
       const playId = ++naturalAudioPlayId;
       clearTimeout(naturalAudioWatchdog);
-      try { player.pause(); player.currentTime = 0; } catch (e) {}
+      // Stop any previous audio or system speech cleanly before starting
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      try { player.pause(); player.onplaying = null; player.onended = null; player.onerror = null; } catch (e) {}
 
-      const sources = [
-        `https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=en-US&client=gtx&q=${encodeURIComponent(shortText)}`,
-        `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(shortText)}&type=2`
-      ];
-      let srcIdx = 0;
+      const url = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(shortText)}&type=2`;
       let started = false;
+      let fellBack = false;
 
-      const tryNext = () => {
-        if (playId !== naturalAudioPlayId) return;
+      const triggerFallbackOnce = () => {
+        if (playId !== naturalAudioPlayId || started || fellBack) return;
+        fellBack = true;
         clearTimeout(naturalAudioWatchdog);
-        if (srcIdx >= sources.length) {
-          if (onFallbackCb) onFallbackCb();
-          return;
-        }
-        const url = sources[srcIdx++];
-        player.onplaying = () => {
-          if (playId !== naturalAudioPlayId) return;
-          started = true;
-          clearTimeout(naturalAudioWatchdog);
-          if (onStartCb) try { onStartCb(); } catch (e) {}
-        };
-        player.onended = () => {
-          if (playId !== naturalAudioPlayId) return;
-          clearTimeout(naturalAudioWatchdog);
-          if (onEndCb) try { onEndCb(); } catch (e) {}
-        };
-        player.onerror = () => {
-          if (playId !== naturalAudioPlayId) return;
-          if (!started) tryNext();
-        };
-        player.src = url;
-        naturalAudioWatchdog = setTimeout(() => {
-          if (playId === naturalAudioPlayId && !started) {
-            try { player.pause(); } catch (e) {}
-            tryNext();
-          }
-        }, 1300);
-        const p = player.play();
-        if (p && typeof p.catch === 'function') {
-          p.catch(() => {
-            if (playId === naturalAudioPlayId && !started) tryNext();
-          });
-        }
+        try {
+          player.onplaying = null; player.onended = null; player.onerror = null;
+          player.pause();
+          player.removeAttribute('src');
+          player.load();
+        } catch (e) {}
+        if (onFallbackCb) onFallbackCb();
       };
 
-      tryNext();
+      player.onplaying = () => {
+        if (playId !== naturalAudioPlayId || fellBack) return;
+        started = true;
+        clearTimeout(naturalAudioWatchdog);
+        if (onStartCb) try { onStartCb(); } catch (e) {}
+      };
+
+      player.onended = () => {
+        if (playId !== naturalAudioPlayId || fellBack) return;
+        clearTimeout(naturalAudioWatchdog);
+        if (onEndCb) try { onEndCb(); } catch (e) {}
+      };
+
+      player.onerror = () => {
+        if (playId !== naturalAudioPlayId || started || fellBack) return;
+        triggerFallbackOnce();
+      };
+
+      player.src = url;
+      naturalAudioWatchdog = setTimeout(() => {
+        if (playId === naturalAudioPlayId && !started && !fellBack) {
+          triggerFallbackOnce();
+        }
+      }, 2200);
+
+      const p = player.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch((err) => {
+          // Ignore AbortError from rapid clicks; only fallback on real playback failure
+          if (err && err.name === 'AbortError') return;
+          if (playId === naturalAudioPlayId && !started && !fellBack) {
+            triggerFallbackOnce();
+          }
+        });
+      }
     }
 
     function speakEnglish(text, broadcast = false) {
@@ -1303,7 +1311,6 @@
       const cleanText = String(text).replace(/[^a-zA-Z0-9\s'.,!?-]/g, '').trim();
       if (!cleanText) return;
       if (broadcast && state.syncEnabled) sendFastSync({ type: 'vocab_speak', text: cleanText });
-      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
       playNaturalHumanVoice(cleanText, null, null, () => {
         if ('speechSynthesis' in window) executePlatformSpeak(cleanText, {});
       });
@@ -1311,9 +1318,23 @@
 
     function patchIframeSpeechForInstantPlayback(win) {
       try {
-        if (!win || !('speechSynthesis' in win)) return;
+        if (!win) return;
         if (win.__esNaturalSpeechPatched) return;
         win.__esNaturalSpeechPatched = true;
+
+        // Directly override lesson's speakVocabWord if present so internal watchdogs never double-fire
+        if (typeof win.speakVocabWord === 'function') {
+          win.speakVocabWord = function(text) {
+            if (!text) return;
+            const cleanText = String(text).replace(/[^a-zA-Z0-9\s'.,!?-]/g, '').trim();
+            if (!cleanText) return;
+            playNaturalHumanVoice(cleanText, null, null, () => {
+              if ('speechSynthesis' in window) executePlatformSpeak(cleanText, {});
+            });
+          };
+        }
+
+        if (!('speechSynthesis' in win)) return;
         const synth = win.speechSynthesis;
         const origSpeak = synth.speak.bind(synth);
         const origCancel = synth.cancel.bind(synth);
@@ -1329,7 +1350,7 @@
 
         synth.speak = function(utt) {
           if (!utt || typeof utt.text !== 'string') return origSpeak(utt);
-          if (utt.volume === 0) return origSpeak(utt);
+          if (utt.volume === 0) return; // Skip silent warmup
           const lang = String(utt.lang || 'en-US').toLowerCase();
           if (lang && lang.indexOf('en') !== 0) return origSpeak(utt);
           const cleanText = utt.text.replace(/[^a-zA-Z0-9\s'.,!?-]/g, '').trim();
